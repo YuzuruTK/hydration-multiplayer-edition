@@ -27,9 +27,9 @@ export default function ChangelogPanel() {
     <div className="changelog-content">
       <div className="changelog-panel-heading">
         <span className="changelog-panel-icon"><ScrollText size={17} /></span>
-        <div><span className="eyebrow">PATCH NOTES</span><h2>Novidades do jogo</h2></div>
+        <div><span className="eyebrow">ATUALIZAÇÕES</span><h2>Novidades</h2></div>
       </div>
-      <p className="changelog-intro">Confira o que chegou ao Hydration e o que estamos preparando para as próximas versões.</p>
+      <p className="changelog-intro">Confira as novidades do Hydration e o que estamos preparando para as próximas versões.</p>
       {CHANGELOG_ENTRIES.map((entry) => (
         <section className="changelog-version" key={entry.version}>
           <div className="changelog-version-heading">
