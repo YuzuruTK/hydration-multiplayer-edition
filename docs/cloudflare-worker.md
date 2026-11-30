@@ -63,4 +63,6 @@ Execute a migration remota apenas quando estiver pronto para inicializar o D1 re
 - `DELETE /api/water/:id`
 - `GET /api/ranking?period=day|week|month`
 
-O frontend ainda precisa ser conectado aos endpoints; o protótipo atual usa localStorage.
+A interface oficial consome as rotas de autenticação, perfil, recipientes, consumo diário e ranking. O `localStorage` é reservado aos dados locais da demonstração.
+
+A rota de ranking retorna os 100 primeiros participantes em `entries` e a posição global do usuário autenticado em `currentUser`, mesmo quando ele está fora dos 100 primeiros. A ordenação usa consumo decrescente, nome sem distinção de maiúsculas/minúsculas e ID como desempate.
