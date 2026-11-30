@@ -306,13 +306,25 @@ function App() {
     window.setTimeout(() => setRefreshing(false), 650);
   }
 
-  const rankingRows: RankingEntry[] = [
+  // Os participantes fictícios existem somente para ilustrar o ranking na demonstração.
+  const isDemoMode = state.user?.id === 'demo-user';
+  const demoRankingRows: RankingEntry[] = isDemoMode ? [
     { id: 'ana', name: 'Ana Clara', day: 2150, week: 12800, month: 48500 },
     { id: 'lucas', name: 'Lucas Martins', day: 1900, week: 11600, month: 43800 },
     { id: 'marina', name: 'Marina Costa', day: 1650, week: 10900, month: 41200 },
-    { id: 'you', name: state.user?.name ?? 'Você', day: totalToday, week: totalToday * 4.2, month: totalToday * 17, isYou: true },
     { id: 'pedro', name: 'Pedro Henrique', day: 950, week: 8200, month: 36800 },
     { id: 'bia', name: 'Beatriz Lima', day: 800, week: 7600, month: 33100 },
+  ] : [];
+  const rankingRows: RankingEntry[] = [
+    ...demoRankingRows,
+    {
+      id: state.user?.id ?? 'you',
+      name: state.user?.name ?? 'Você',
+      day: totalToday,
+      week: totalToday * 4.2,
+      month: totalToday * 17,
+      isYou: true,
+    },
   ];
   const sortedRanking = [...rankingRows].sort((a, b) => {
     const amountA = rankingPeriod === 'day' ? a.day : rankingPeriod === 'week' ? a.week : a.month;
@@ -535,7 +547,7 @@ function App() {
                   })}
                 </div>
               </div>
-              <p className="ranking-footnote"><Sparkles size={14} /> Ranking demonstrativo nesta versão. Os valores serão compartilhados entre usuários quando o backend estiver conectado.</p>
+              <p className="ranking-footnote"><Sparkles size={14} /> {isDemoMode ? 'Modo demonstração: participantes fictícios ilustram o ranking.' : 'Participantes fictícios são exibidos somente no modo demonstração.'}</p>
               {lastRefresh && <span className="refresh-label">Atualizado às {new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(lastRefresh)}</span>}
             </section>
           )}
