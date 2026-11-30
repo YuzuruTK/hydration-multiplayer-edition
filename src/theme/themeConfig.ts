@@ -20,6 +20,14 @@ export type ThemeName = (typeof THEME_NAMES)[number];
 
 export type VesselStyle = 'droplet' | 'rocks-glass' | 'potion' | 'chalice' | 'fireball-bottle';
 
+export type ThemeIconName = 'brand' | 'home' | 'ranking' | 'activity' | 'goal' | 'containerGlass' | 'containerBottle' | 'containerCup';
+
+export interface ThemeAssets {
+  brand: string;
+  watermark: string;
+  icons?: Partial<Record<ThemeIconName, string>>;
+}
+
 export interface ThemeArtwork {
   vesselAsset?: string;
   mascotAsset?: string;
@@ -54,6 +62,7 @@ export interface ThemeConfig {
     vesselMotion: 'float' | 'still' | 'bubbles';
     motifs: readonly string[];
   };
+  assets: ThemeAssets;
   artwork?: ThemeArtwork;
 }
 
@@ -81,6 +90,7 @@ export const THEME_CONFIG: Record<ThemeName, ThemeConfig> = {
       containerBottle: CupSoda,
       containerCup: Waves,
     },
+    assets: { brand: '/assets/themes/shared/hydra-mark.svg', watermark: '/assets/themes/shared/hydra-mark.svg' },
     visual: {
       iconTreatment: 'fluid',
       surfaceTreatment: 'clear-glass',
@@ -105,6 +115,7 @@ export const THEME_CONFIG: Record<ThemeName, ThemeConfig> = {
       containerBottle: CupSoda,
       containerCup: Wine,
     },
+    assets: { brand: '/assets/themes/shared/hydra-mark.svg', watermark: '/assets/themes/shared/hydra-mark.svg' },
     visual: {
       iconTreatment: 'minimal',
       surfaceTreatment: 'smoked-glass',
@@ -129,6 +140,7 @@ export const THEME_CONFIG: Record<ThemeName, ThemeConfig> = {
       containerBottle: FlaskConical,
       containerCup: CupSoda,
     },
+    assets: { brand: '/assets/themes/shared/hydra-mark.svg', watermark: '/assets/themes/shared/hydra-mark.svg' },
     visual: {
       iconTreatment: 'botanical',
       surfaceTreatment: 'potion-glass',
@@ -153,6 +165,7 @@ export const THEME_CONFIG: Record<ThemeName, ThemeConfig> = {
       containerBottle: Wine,
       containerCup: Wine,
     },
+    assets: { brand: '/assets/themes/shared/hydra-mark.svg', watermark: '/assets/themes/shared/hydra-mark.svg' },
     visual: {
       iconTreatment: 'gothic',
       surfaceTreatment: 'gothic-glass',
@@ -177,6 +190,7 @@ export const THEME_CONFIG: Record<ThemeName, ThemeConfig> = {
       containerBottle: CupSoda,
       containerCup: GlassWater,
     },
+    assets: { brand: '/assets/themes/shared/hydra-mark.svg', watermark: '/assets/themes/shared/hydra-mark.svg' },
     visual: {
       iconTreatment: 'bold',
       surfaceTreatment: 'monochrome-line-art',
