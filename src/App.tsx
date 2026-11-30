@@ -21,6 +21,7 @@ import HistoryPage from './pages/HistoryPage';
 import ProfilePage from './pages/ProfilePage';
 import AuthPage from './pages/AuthPage';
 import ChangelogPanel from './components/ChangelogPanel';
+import ThemeIcon from './components/ThemeIcon';
 
 
 type MainScreen = 'home' | 'ranking' | 'history' | 'profile';
@@ -161,13 +162,13 @@ interface DemoRankingEntry {
 
 function App() {
   const { theme, setTheme, config: themeConfig } = useTheme();
-  const HomeIcon = themeConfig.icons.home;
-  const RankingIcon = themeConfig.icons.ranking;
-  const ActivityIcon = themeConfig.icons.activity;
-  const GoalIcon = themeConfig.icons.goal;
-  const GlassIcon = themeConfig.icons.containerGlass;
-  const BottleIcon = themeConfig.icons.containerBottle;
-  const CupIcon = themeConfig.icons.containerCup;
+  const HomeIcon = (props: { size?: number; strokeWidth?: number }) => <ThemeIcon name="home" fallback={themeConfig.icons.home} {...props} />;
+  const RankingIcon = (props: { size?: number; strokeWidth?: number }) => <ThemeIcon name="ranking" fallback={themeConfig.icons.ranking} {...props} />;
+  const ActivityIcon = (props: { size?: number; strokeWidth?: number }) => <ThemeIcon name="activity" fallback={themeConfig.icons.activity} {...props} />;
+  const GoalIcon = (props: { size?: number; strokeWidth?: number }) => <ThemeIcon name="goal" fallback={themeConfig.icons.goal} {...props} />;
+  const GlassIcon = (props: { size?: number; strokeWidth?: number }) => <ThemeIcon name="containerGlass" fallback={themeConfig.icons.containerGlass} {...props} />;
+  const BottleIcon = (props: { size?: number; strokeWidth?: number }) => <ThemeIcon name="containerBottle" fallback={themeConfig.icons.containerBottle} {...props} />;
+  const CupIcon = (props: { size?: number; strokeWidth?: number }) => <ThemeIcon name="containerCup" fallback={themeConfig.icons.containerCup} {...props} />
   const [state, setState] = useState<PersistedState>(loadState);
   const isDemoMode = state.user?.id === 'demo-user';
   const [isInitializing, setIsInitializing] = useState(true);
