@@ -142,12 +142,13 @@ export async function enforceRateLimit(
   request: Request,
   limiter: { limit(options: { key: string }): Promise<{ success: boolean }> } | undefined,
   message: string,
+  key?: string,
 ): Promise<void> {
   if (!limiter) {
     throw new Error('A proteção contra tentativas excessivas não está configurada.');
   }
   const clientIp = request.headers.get('CF-Connecting-IP') ?? 'unknown';
-  const result = await limiter.limit({ key: clientIp });
+  const result = await limiter.limit({ key: key ?? clientIp });
   if (!result.success) {
     throw new HttpError(429, 'RATE_LIMITED', message);
   }
