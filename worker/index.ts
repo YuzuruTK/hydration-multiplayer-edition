@@ -1,5 +1,5 @@
 import { requireAuthenticatedUser, type AuthenticatedUser } from './lib/auth';
-import { assertSameOrigin, errorResponse, json, methodNotAllowed, notFound } from './lib/http';
+import { assertSameOrigin, enforceRateLimit, errorResponse, json, methodNotAllowed, notFound } from './lib/http';
 import { getAuthSession, login, logout, register } from './routes/auth';
 import { createContainer, listContainers, removeContainer, updateContainer } from './routes/containers';
 import { getProfile, updateProfile } from './routes/profile';
@@ -7,6 +7,14 @@ import { getRanking } from './routes/ranking';
 import { createWaterLog, getTodayWater, getWaterHistory, removeWaterLog, updateWaterLog } from './routes/water';
 async function authenticated(request: Request, env: Env, handler: (user: AuthenticatedUser) => Promise<Response> | Response): Promise<Response> {
   const user = await requireAuthenticatedUser(request, env);
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    await enforceRateLimit(
+      request,
+      env.API_WRITE_LIMITER,
+      'Muitas operações em sequência. Aguarde um minuto e tente novamente.',
+      user.id,
+    );
+  }
   return handler(user);
 }
 async function handleApi(request: Request, env: Env): Promise<Response> {

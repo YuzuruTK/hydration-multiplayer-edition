@@ -12,6 +12,13 @@ O projeto está dividido em etapas:
 
 O ranking global oficial e o histórico de hidratação consultam os dados registrados no D1. O histórico permite explorar 7, 30 ou 90 dias, com totais, médias, metas alcançadas, melhor dia e registros detalhados. O perfil permite atualizar nome, peso, altura e meta diária.
 
+## Próximas funcionalidades planejadas
+
+As funcionalidades abaixo ainda não foram implementadas:
+
+- **Exportação e exclusão de conta:** permitir que o usuário exporte seus dados e solicite a exclusão da conta e dos registros associados.
+- **Gamificação:** adicionar conquistas, objetivos, recompensas por consistência e progressão.
+
 ## Executar localmente
 
 Requisitos: Node.js 20.19 ou superior.
@@ -21,9 +28,10 @@ npm install
 npm run dev
 ```
 
-Para validar a versão de produção:
+Para validar a versão de produção e executar os testes:
 
 ```bash
+npm test
 npm run build
 npm run preview
 ```
@@ -34,6 +42,6 @@ Consulte [docs/cloudflare-worker.md](docs/cloudflare-worker.md) para:
 - Configuração do Worker e do D1.
 - Configuração do secret `JWT_SECRET`.
 - Migrations locais/remotas e deploy.
-- Rotas e decisões de segurança.
+- Rotas, autenticação, limites de requisição e decisões de segurança.
 
 O backend usa autenticação própria com JWT. Não depende de Cloudflare Access, Supabase ou de autenticação OTP.

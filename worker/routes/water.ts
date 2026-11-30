@@ -1,6 +1,6 @@
 import type { AuthenticatedUser } from '../lib/auth';
 import { getDateKey, getDateKeyDistance, getDateRange, parseDateKey, getTodayRange } from '../lib/time';
-import { HttpError, json, readJson, requireString } from '../lib/http';
+import { HttpError, json, readJson, rejectUnknownFields, requireString } from '../lib/http';
 
 interface WaterLogRow {
   id: string;
@@ -120,6 +120,7 @@ export async function createWaterLog(
   user: AuthenticatedUser,
 ): Promise<Response> {
   const body = await readJson(request);
+  rejectUnknownFields(body, ['containerId']);
   const containerId = requireString(body.containerId, 'containerId', 1, 80);
   const container = await env.DB.prepare(
     'SELECT id, name, volume_ml AS amountMl FROM containers ' +
@@ -151,7 +152,11 @@ export async function updateWaterLog(
   logId: string,
 ): Promise<Response> {
   const body = await readJson(request);
+  rejectUnknownFields(body, ['consumedAt']);
   const consumedAtInput = requireString(body.consumedAt, 'consumedAt', 20, 40);
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(consumedAtInput)) {
+    throw new HttpError(400, 'INVALID_CONSUMED_AT', 'Informe uma data e horário ISO 8601 válidos.');
+  }
   const consumedAtDate = new Date(consumedAtInput);
   if (Number.isNaN(consumedAtDate.getTime())) {
     throw new HttpError(400, 'INVALID_CONSUMED_AT', 'Informe uma data e horário válidos.');

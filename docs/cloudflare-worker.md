@@ -2,15 +2,24 @@
 
 Frontend React e API são servidos pelo mesmo Worker; D1 guarda contas e dados de hidratação.
 
-## Auth (padrão Thought Box)
+## Autenticação e segurança
 
 - Cadastro público com e-mail e senha.
 - Hash PBKDF2-HMAC-SHA-256 com 100.000 iterações e salt aleatório de 16 bytes, armazenado em `users.password_hash`.
 - Login emite JWT HS256 com validade de 24 horas.
+- O JWT valida assinatura, algoritmo, tipo, usuário, emissão e expiração; tokens com claims inválidos ou validade acima de 24 horas são rejeitados.
 - API privada recebe `Authorization: Bearer <token>`.
-- O secret de assinatura é configurado como Worker secret `JWT_SECRET`.
-- Sem Cloudflare Access, Supabase ou tabela extra de sessão.
-- Nesta versão não há confirmação de e-mail nem recuperação de senha; adicionar rate limit antes de escalar o cadastro público.
+- O secret de assinatura é configurado como Worker secret `JWT_SECRET` e deve conter pelo menos 32 bytes aleatórios.
+- O login permite até 10 tentativas por IP a cada 60 segundos.
+- O cadastro permite até 3 tentativas por IP a cada 60 segundos.
+- Operações autenticadas de escrita permitem até 60 chamadas por usuário a cada 60 segundos.
+- Corpos JSON são limitados a 16 KiB, lidos em fluxo, e campos desconhecidos são rejeitados nas operações de escrita.
+- Alterações de perfil, recipientes e registros de consumo são vinculadas ao ID do usuário autenticado.
+- As respostas da API não são armazenadas em cache.
+
+O JWT é stateless: o endpoint de logout confirma a operação, enquanto o frontend remove o token local. Um token já emitido continua válido até expirar; revogação imediata exigiria armazenamento de sessões ou uma lista de bloqueio, que não faz parte desta versão.
+
+Ainda não há confirmação de e-mail nem recuperação de senha. Os limites de autenticação usam o recurso Rate Limiting do Cloudflare e são aplicados por endereço IP. A contagem é aproximada e independente por localização da rede Cloudflare; não equivale a um bloqueio global rígido.
 
 ## Configuração
 
@@ -18,19 +27,24 @@ Worker: `hydration-multiplayer-edition`
 D1: `hydratation-multiplayer-edition` (nome legado do recurso já provisionado no Cloudflare; mantido para preservar a conexão com o banco existente)
 Binding D1: `DB`
 Binding assets: `ASSETS`
+Bindings de limite: `AUTH_LOGIN_LIMITER`, `AUTH_REGISTER_LIMITER` e `API_WRITE_LIMITER`
 Fuso: `America/Sao_Paulo`
 
-Configure o secret:
+Configure um secret forte (32 bytes aleatórios ou mais):
 
 ```bash
+openssl rand -base64 32
 npx wrangler secret put JWT_SECRET
 ```
+
+Cole o valor gerado quando o Wrangler solicitar. Nunca coloque o secret no código, no README ou em variáveis versionadas.
 
 ## Desenvolvimento local
 
 ```bash
 npm install
 npm run build
+npm test
 npm run db:migrate:local
 npm run dev:worker
 ```
@@ -45,7 +59,7 @@ npm run build
 npm run deploy
 ```
 
-Execute a migration remota apenas quando estiver pronto para inicializar o D1 real.
+Execute a migration remota apenas quando estiver pronto para inicializar o D1 real. Os bindings de Rate Limiting estão declarados em `wrangler.jsonc`; confirme que estão disponíveis no ambiente Cloudflare usado para o deploy.
 
 ## API
 
@@ -88,8 +102,7 @@ Caso `0001_initial_schema.sql` esteja pendente, aplique as migrations:
 npx wrangler d1 migrations apply hydratation-multiplayer-edition --remote
 ```
 
-A rota de cadastro agora retorna um erro explícito quando detectar tabelas ou colunas ausentes, e os logs do Worker registram a mensagem interna do D1 para facilitar a investigação de outras falhas.
-
+A rota de cadastro retorna um erro explícito quando detectar tabelas ou colunas ausentes.
 
 ## Perfil da conta
 

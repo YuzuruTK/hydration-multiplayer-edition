@@ -1,5 +1,5 @@
 import type { AuthenticatedUser } from '../lib/auth';
-import { HttpError, json, readJson, requireInteger, requireString } from '../lib/http';
+import { HttpError, json, readJson, rejectUnknownFields, requireInteger, requireString } from '../lib/http';
 
 export function getProfile(user: AuthenticatedUser): Response {
   return json({ user });
@@ -11,6 +11,7 @@ export async function updateProfile(
   user: AuthenticatedUser,
 ): Promise<Response> {
   const body = await readJson(request);
+  rejectUnknownFields(body, ['name', 'weightKg', 'heightCm', 'dailyGoalMl']);
   if (Object.keys(body).length === 0) {
     throw new HttpError(400, 'EMPTY_UPDATE', 'Informe ao menos um campo para atualizar.');
   }
