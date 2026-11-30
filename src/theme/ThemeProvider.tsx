@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type PropsWithChildren } from 'react';
 import { isThemeName, THEME_CONFIG, type ThemeName } from './themeConfig';
 
-export type { ThemeName } from './themeConfig';
+export type { ThemeName, ThemeIconName } from './themeConfig';
 
 interface ThemeContextValue {
   theme: ThemeName;
