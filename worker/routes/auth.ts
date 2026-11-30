@@ -35,7 +35,16 @@ export async function register(request: Request, env: Env): Promise<Response> {
         .bind(crypto.randomUUID(), id, createdAt, crypto.randomUUID(), id, createdAt, crypto.randomUUID(), id, createdAt),
     ]);
   } catch (error) {
-    const message = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
+    const cause = error instanceof Error ? error.cause : undefined;
+    const causeMessage = cause instanceof Error
+      ? cause.message
+      : typeof cause === "string"
+        ? cause
+        : "";
+    const message = [
+      error instanceof Error ? error.message : String(error),
+      causeMessage,
+    ].join(" ").toLowerCase();
     if (message.includes("unique")) {
       throw new HttpError(409, "EMAIL_EXISTS", "Este e-mail já está cadastrado.");
     }
@@ -53,9 +62,9 @@ export async function register(request: Request, env: Env): Promise<Response> {
     console.error("D1 account registration failed.", {
       message: error instanceof Error ? error.message : String(error),
       name: error instanceof Error ? error.name : "UnknownError",
-      cause: error instanceof Error && error.cause instanceof Error
-        ? { name: error.cause.name, message: error.cause.message }
-        : undefined,
+      cause: cause instanceof Error
+        ? { name: cause.name, message: cause.message }
+        : cause === undefined ? undefined : String(cause),
     });
     throw error;
   }
