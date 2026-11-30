@@ -22,7 +22,17 @@ export function errorResponse(error: unknown): Response {
     return json({ error: { code: error.code, message: error.message } }, error.status);
   }
 
-  console.error('Unhandled API error:', error);
+  const details = error instanceof Error
+    ? {
+        name: error.name,
+        message: error.message,
+        stack: error.stack,
+        cause: error.cause instanceof Error
+          ? { name: error.cause.name, message: error.cause.message, stack: error.cause.stack }
+          : error.cause,
+      }
+    : { value: String(error) };
+  console.error('Unhandled API error:', details);
   return json(
     { error: { code: 'INTERNAL_ERROR', message: 'Ocorreu um erro inesperado.' } },
     500,
