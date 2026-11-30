@@ -31,6 +31,11 @@ export default function AuthPage(props: Props) {
     } else if (isReset) {
       handleResetPassword(event, authPassword, confirmation);
     } else {
+      if (isRegister && authPassword !== confirmation) {
+        event.preventDefault();
+        setAuthError('As senhas não coincidem.');
+        return;
+      }
       handleAuth(event);
     }
   }
@@ -74,10 +79,10 @@ export default function AuthPage(props: Props) {
               <input type="password" value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} placeholder={isReset ? 'Nova senha' : 'Sua senha'} autoComplete={isRegister || isReset ? 'new-password' : 'current-password'} minLength={8} maxLength={128} required />
             </label>
           )}
-          {isReset && (
+          {(isRegister || isReset) && (
             <label className="field-label">
-              Confirmar nova senha
-              <input type="password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} placeholder="Digite a nova senha novamente" autoComplete="new-password" minLength={8} maxLength={128} required />
+              {isReset ? 'Confirmar nova senha' : 'Confirmar senha'}
+              <input type="password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} placeholder="Digite a senha novamente" autoComplete="new-password" minLength={8} maxLength={128} required />
             </label>
           )}
           {isRegister && (
