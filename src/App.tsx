@@ -213,7 +213,7 @@ function App() {
 
     const email = authEmail.trim().toLowerCase();
     const password = authPassword;
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || password.length < 8 || password.length > 128) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8 || password.length > 128) {
       setAuthError('Informe um e-mail válido e uma senha entre 8 e 128 caracteres.');
       return;
     }
@@ -236,6 +236,7 @@ function App() {
       }
       await login(email, password);
       const account = await loadAccountData();
+      clearDemoState();
       setState({
         user: account.user,
         goalMl: account.user.dailyGoalMl,
@@ -264,9 +265,12 @@ function App() {
         setAppError(getErrorMessage(error));
       }
     }
+    clearDemoState();
+    clearSessionToken();
     setState(createInitialState());
     setScreen('home');
     setAuthError('');
+    setAppError('');
   }
 
   async function addWater(container: WaterContainer) {
