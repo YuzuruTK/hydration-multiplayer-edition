@@ -1,4 +1,4 @@
-import { Check, Clock3, Plus, Pencil, Trash2 } from 'lucide-react';
+import { Check, Clock3, Plus, Pencil, ScrollText, Trash2 } from 'lucide-react';
 import WaterGlass from '../components/WaterGlass';
 import HourlyWaterChart from '../components/HourlyWaterChart';
 import type { ContainerKind, WaterContainer, WaterLog } from '../types';
@@ -18,7 +18,7 @@ function ContainerIcon({ kind }: { kind: ContainerKind }) {
 
 export default function HomePage(props: Props) {
   const {
-    getGreeting, greetingName, openGoalModal, Settings2, formatMl, totalToday, goal,
+    getGreeting, greetingName, openGoalModal, openChangelog, Settings2, formatMl, totalToday, goal,
     progress, remaining, themeConfig, ActivityIcon, todayLogs, state, addWater,
     openEditContainer, removeContainer, openNewContainer, HomeIcon, openEditLog,
     deleteLog,
@@ -29,7 +29,10 @@ export default function HomePage(props: Props) {
                 <div>
                   <h1>{getGreeting()}, {greetingName}</h1>
                 </div>
-                <button type="button" className="button button-soft" onClick={openGoalModal}><Settings2 size={17} /> Meta diária</button>
+                <div className="page-heading-actions">
+                  <button type="button" className="button button-soft" onClick={openChangelog}><ScrollText size={16} /> Novidades</button>
+                  <button type="button" className="button button-soft" onClick={openGoalModal}><Settings2 size={17} /> Meta diária</button>
+                </div>
               </div>
 
               <section className="hero-grid">
