@@ -91,7 +91,7 @@ export function getTodayRange(now: Date, timeZone: string): PeriodRange {
 
 
 export function parseDateKey(value: string): DateParts | null {
-  const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(value);
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return null;
 
   const year = Number(match[1]);
