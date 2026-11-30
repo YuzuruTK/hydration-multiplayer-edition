@@ -6,11 +6,11 @@ Aplicativo de hidratação com registro rápido de consumo, metas diárias e ran
 
 O projeto está dividido em etapas:
 
-- **Frontend:** interface de login/cadastro e funcionalidades de hidratação ainda operam localmente no navegador.
+- **Frontend:** login, cadastro, sessão, perfil, recipientes e consumo diário conectados à API.
 - **Backend:** API REST em Cloudflare Workers, persistência em D1 e autenticação própria por e-mail e senha.
-- **Autenticação:** o Worker armazena hashes PBKDF2 das senhas e emite tokens JWT para as rotas privadas. O frontend ainda precisa ser conectado à API.
+- **Demonstração:** mantém dados locais e participantes fictícios, isolados das contas oficiais.
 
-A demonstração mantém dados locais e participantes fictícios apenas para apresentar a experiência. Esses dados não representam contas reais nem participam do ranking oficial.
+O ranking oficial e o histórico por período ainda estão em integração.
 
 ## Executar localmente
 

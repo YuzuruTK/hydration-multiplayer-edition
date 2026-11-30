@@ -17,7 +17,7 @@ export interface WaterContainer {
 
 export interface WaterLog {
   id: string;
-  containerId: string;
+  containerId: string | null;
   containerName: string;
   amountMl: number;
   consumedAt: string;

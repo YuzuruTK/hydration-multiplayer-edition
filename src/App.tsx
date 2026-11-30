@@ -19,7 +19,8 @@ import {
 } from 'lucide-react';
 import WaterGlass from './components/WaterGlass';
 import HourlyWaterChart from './components/HourlyWaterChart';
-import { loadState, saveState } from './lib/storage';
+import { clearDemoState, createInitialState, loadState, saveState } from './lib/storage';
+import { clearSessionToken, login, logout as apiLogout, registerAccount, restoreSession, loadAccountData, createContainer as apiCreateContainer, updateContainer as apiUpdateContainer, deleteContainer as apiDeleteContainer, createWaterLog, updateWaterLog, deleteWaterLog, updateProfile } from './lib/api';
 import type { ContainerKind, PersistedState, User, WaterContainer, WaterLog } from './types';
 import { useTheme, type ThemeName } from './theme/ThemeProvider';
 import { THEME_CONFIG, THEME_NAMES } from './theme/themeConfig';
@@ -62,6 +63,10 @@ function formatTime(date: Date): string {
 
 function formatMl(amount: number): string {
   return numberFormatter.format(Math.round(amount)) + ' ml';
+}
+
+function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : 'Ocorreu um erro inesperado. Tente novamente.';
 }
 
 function ContainerIcon({ kind }: { kind: ContainerKind }) {
@@ -108,6 +113,9 @@ function App() {
   const BottleIcon = themeConfig.icons.containerBottle;
   const CupIcon = themeConfig.icons.containerCup;
   const [state, setState] = useState<PersistedState>(loadState);
+  const [isInitializing, setIsInitializing] = useState(true);
+  const [isBusy, setIsBusy] = useState(false);
+  const [appError, setAppError] = useState('');
   const [screen, setScreen] = useState<MainScreen>('home');
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [authName, setAuthName] = useState('');
@@ -126,6 +134,52 @@ function App() {
   const [rankingPeriod, setRankingPeriod] = useState<RankingPeriod>('day');
   const [refreshing, setRefreshing] = useState(false);
   const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
+
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      clearDemoState();
+      setState(createInitialState());
+      setScreen('home');
+      setAuthError('Sua sessão expirou. Entre novamente.');
+      setIsInitializing(false);
+    };
+
+    window.addEventListener('hydration:session-expired', handleSessionExpired);
+    return () => window.removeEventListener('hydration:session-expired', handleSessionExpired);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    async function restoreAccount() {
+      if (state.user?.id === 'demo-user') {
+        clearSessionToken();
+        setIsInitializing(false);
+        return;
+      }
+
+      try {
+        const user = await restoreSession();
+        if (!active || !user) return;
+
+        const account = await loadAccountData();
+        if (!active) return;
+        setState({
+          user: account.user,
+          goalMl: account.user.dailyGoalMl,
+          containers: account.containers,
+          logs: account.today.logs,
+        });
+      } catch (error) {
+        if (active) setAuthError(getErrorMessage(error));
+      } finally {
+        if (active) setIsInitializing(false);
+      }
+    }
+
+    void restoreAccount();
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     saveState(state);
@@ -149,6 +203,9 @@ function App() {
   }
 
   function enterDemo() {
+    clearSessionToken();
+    setAuthError('');
+    setAppError('');
     const demoUser: User = {
       id: 'demo-user',
       name: 'Você',
@@ -163,50 +220,88 @@ function App() {
     }));
   }
 
-  function handleAuth(event: FormEvent<HTMLFormElement>) {
+  async function handleAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setAuthError('');
-    if (!authEmail.includes('@') || authPassword.trim().length < 4) {
-      setAuthError('Informe um e-mail válido e uma senha com pelo menos 4 caracteres.');
+
+    const email = authEmail.trim().toLowerCase();
+    const password = authPassword;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8 || password.length > 128) {
+      setAuthError('Informe um e-mail válido e uma senha entre 8 e 128 caracteres.');
       return;
     }
 
-    const name = authMode === 'register' ? authName.trim() : (authName.trim() || 'Você');
+    const name = authName.trim();
+    const weight = Number(authWeight);
     if (authMode === 'register' && !name) {
       setAuthError('Como podemos chamar você?');
       return;
     }
+    if (authMode === 'register' && (!Number.isInteger(weight) || weight < 30 || weight > 250)) {
+      setAuthError('Informe um peso inteiro entre 30 e 250 kg.');
+      return;
+    }
 
-    const weight = Math.max(30, Math.min(250, Number(authWeight) || 70));
-    const newUser: User = {
-      id: 'local-' + Date.now(),
-      name: name || 'Você',
-      email: authEmail.trim().toLowerCase(),
-      weightKg: weight,
-      heightCm: 170,
-    };
-
-    updateState((current) => ({
-      ...current,
-      user: newUser,
-      goalMl: authMode === 'register' ? Math.round(weight * 35) : current.goalMl,
-    }));
+    setIsBusy(true);
+    try {
+      if (authMode === 'register') {
+        await registerAccount({ name, email, password, weightKg: weight });
+      }
+      await login(email, password);
+      const account = await loadAccountData();
+      clearDemoState();
+      setState({
+        user: account.user,
+        goalMl: account.user.dailyGoalMl,
+        containers: account.containers,
+        logs: account.today.logs,
+      });
+      setScreen('home');
+      setAuthPassword('');
+      setAppError('');
+    } catch (error) {
+      clearSessionToken();
+      setAuthError(getErrorMessage(error));
+    } finally {
+      setIsBusy(false);
+    }
   }
 
-  function logout() {
-    updateState((current) => ({ ...current, user: null }));
+  async function logout() {
+    if (state.user?.id === 'demo-user') {
+      clearDemoState();
+      clearSessionToken();
+    } else {
+      try {
+        await apiLogout();
+      } catch (error) {
+        setAppError(getErrorMessage(error));
+      }
+    }
+    clearDemoState();
+    clearSessionToken();
+    setState(createInitialState());
     setScreen('home');
+    setAuthError('');
+    setAppError('');
   }
 
-  function addWater(container: WaterContainer) {
-    const newLog: WaterLog = {
-      id: 'log-' + Date.now() + '-' + Math.random().toString(16).slice(2),
-      containerId: container.id,
-      containerName: container.name,
-      amountMl: container.amountMl,
-      consumedAt: new Date().toISOString(),
-    };
-    updateState((current) => ({ ...current, logs: [...current.logs, newLog] }));
+  async function addWater(container: WaterContainer) {
+    setAppError('');
+    try {
+      const newLog: WaterLog = state.user?.id === 'demo-user'
+        ? {
+            id: 'log-' + Date.now() + '-' + Math.random().toString(16).slice(2),
+            containerId: container.id,
+            containerName: container.name,
+            amountMl: container.amountMl,
+            consumedAt: new Date().toISOString(),
+          }
+        : await createWaterLog(container.id);
+      updateState((current) => ({ ...current, logs: [...current.logs, newLog] }));
+    } catch (error) {
+      setAppError(getErrorMessage(error));
+    }
   }
 
   function openEditLog(log: WaterLog) {
@@ -215,26 +310,41 @@ function App() {
     setModal('log');
   }
 
-  function saveLogTime(event: FormEvent<HTMLFormElement>) {
+  async function saveLogTime(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!editingLog || logTimeInput.length !== 5 || logTimeInput[2] !== ':') return;
     const [hours, minutes] = logTimeInput.split(':').map(Number);
     if (!Number.isInteger(hours) || hours < 0 || hours > 23 || !Number.isInteger(minutes) || minutes < 0 || minutes > 59) return;
     const consumedAt = new Date(editingLog.consumedAt);
     consumedAt.setHours(hours, minutes, 0, 0);
-    updateState((current) => ({
-      ...current,
-      logs: current.logs.map((log) => log.id === editingLog.id ? { ...log, consumedAt: consumedAt.toISOString() } : log),
-    }));
-    setEditingLog(null);
-    setModal(null);
+
+    setAppError('');
+    try {
+      const updatedLog = state.user?.id === 'demo-user'
+        ? { ...editingLog, consumedAt: consumedAt.toISOString() }
+        : await updateWaterLog(editingLog.id, consumedAt.toISOString());
+      updateState((current) => ({
+        ...current,
+        logs: current.logs.map((log) => log.id === editingLog.id ? updatedLog : log),
+      }));
+      setEditingLog(null);
+      setModal(null);
+    } catch (error) {
+      setAppError(getErrorMessage(error));
+    }
   }
 
-  function deleteLog(logId: string) {
-    updateState((current) => ({
-      ...current,
-      logs: current.logs.filter((log) => log.id !== logId),
-    }));
+  async function deleteLog(logId: string) {
+    setAppError('');
+    try {
+      if (state.user?.id !== 'demo-user') await deleteWaterLog(logId);
+      updateState((current) => ({
+        ...current,
+        logs: current.logs.filter((log) => log.id !== logId),
+      }));
+    } catch (error) {
+      setAppError(getErrorMessage(error));
+    }
   }
 
   function openNewContainer() {
@@ -253,38 +363,47 @@ function App() {
     setModal('container');
   }
 
-  function saveContainer(event: FormEvent<HTMLFormElement>) {
+  async function saveContainer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const name = containerName.trim();
     const amount = Math.round(Number(containerAmount));
     if (!name || !Number.isFinite(amount) || amount < 1 || amount > 5000) return;
 
-    if (editingContainer) {
-      updateState((current) => ({
-        ...current,
-        containers: current.containers.map((container) => (
-          container.id === editingContainer.id
-            ? { ...container, name, amountMl: amount, kind: containerKind }
-            : container
-        )),
-      }));
-    } else {
-      const newContainer: WaterContainer = {
-        id: 'container-' + Date.now(),
-        name,
-        amountMl: amount,
-        kind: containerKind,
-      };
-      updateState((current) => ({ ...current, containers: [...current.containers, newContainer] }));
+    setAppError('');
+    try {
+      if (editingContainer) {
+        const savedContainer = state.user?.id === 'demo-user'
+          ? { ...editingContainer, name, amountMl: amount, kind: containerKind }
+          : await apiUpdateContainer(editingContainer.id, { name, amountMl: amount, kind: containerKind });
+        updateState((current) => ({
+          ...current,
+          containers: current.containers.map((container) => (
+            container.id === editingContainer.id ? savedContainer : container
+          )),
+        }));
+      } else {
+        const newContainer: WaterContainer = state.user?.id === 'demo-user'
+          ? { id: 'container-' + Date.now(), name, amountMl: amount, kind: containerKind }
+          : await apiCreateContainer({ name, amountMl: amount, kind: containerKind });
+        updateState((current) => ({ ...current, containers: [...current.containers, newContainer] }));
+      }
+      setModal(null);
+    } catch (error) {
+      setAppError(getErrorMessage(error));
     }
-    setModal(null);
   }
 
-  function removeContainer(containerId: string) {
-    updateState((current) => ({
-      ...current,
-      containers: current.containers.filter((container) => container.id !== containerId),
-    }));
+  async function removeContainer(containerId: string) {
+    setAppError('');
+    try {
+      if (state.user?.id !== 'demo-user') await apiDeleteContainer(containerId);
+      updateState((current) => ({
+        ...current,
+        containers: current.containers.filter((container) => container.id !== containerId),
+      }));
+    } catch (error) {
+      setAppError(getErrorMessage(error));
+    }
   }
 
   function openGoalModal() {
@@ -292,12 +411,19 @@ function App() {
     setModal('goal');
   }
 
-  function saveGoal(event: FormEvent<HTMLFormElement>) {
+  async function saveGoal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const amount = Math.round(Number(goalInput));
     if (!Number.isFinite(amount) || amount < 300 || amount > 6000) return;
-    updateState((current) => ({ ...current, goalMl: amount }));
-    setModal(null);
+
+    setAppError('');
+    try {
+      if (state.user?.id !== 'demo-user') await updateProfile({ dailyGoalMl: amount });
+      updateState((current) => ({ ...current, goalMl: amount }));
+      setModal(null);
+    } catch (error) {
+      setAppError(getErrorMessage(error));
+    }
   }
 
   function refreshRanking() {
@@ -333,6 +459,14 @@ function App() {
     const amountB = rankingPeriod === 'day' ? b.day : rankingPeriod === 'week' ? b.week : b.month;
     return amountB - amountA;
   });
+
+  if (isInitializing) {
+    return (
+      <div className="auth-page">
+        <div className="auth-panel"><p>Carregando sua sessão...</p></div>
+      </div>
+    );
+  }
 
   if (!state.user) {
     return (
@@ -378,8 +512,8 @@ function App() {
               </label>
             )}
             {authError && <p className="form-error">{authError}</p>}
-            <button className="button button-primary auth-submit" type="submit">
-              {authMode === 'register' ? 'Criar minha conta' : 'Entrar'} <ChevronRight size={18} />
+            <button className="button button-primary auth-submit" type="submit" disabled={isBusy}>
+              {isBusy ? 'Conectando...' : authMode === 'register' ? 'Criar minha conta' : 'Entrar'} <ChevronRight size={18} />
             </button>
           </form>
           <div className="auth-switch">
@@ -389,7 +523,7 @@ function App() {
             </button>
           </div>
           <button type="button" className="demo-link" onClick={enterDemo}>Entrar na demonstração <ArrowUpRight size={15} /></button>
-          <p className="prototype-note">Protótipo: autenticação e dados ainda são locais neste navegador.</p>
+          <p className="prototype-note">Contas oficiais sincronizam com o servidor. A demonstração usa dados locais.</p>
         </div>
       </div>
     );
@@ -430,6 +564,7 @@ function App() {
         </header>
 
         <main className="main-content">
+          {appError && <p className="form-error" role="alert">{appError}</p>}
           {screen === 'home' ? (
             <>
               <div className="page-heading">

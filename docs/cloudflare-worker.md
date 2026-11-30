@@ -59,6 +59,7 @@ Execute a migration remota apenas quando estiver pronto para inicializar o D1 re
 - `PATCH/DELETE /api/containers/:id`
 - `GET /api/water/today`
 - `POST /api/water`
+- `PATCH /api/water/:id` (altera o horário do registro)
 - `DELETE /api/water/:id`
 - `GET /api/ranking?period=day|week|month`
 
