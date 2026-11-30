@@ -5,6 +5,8 @@ interface DailyWaterChartProps {
 }
 
 const CHART_HEIGHT = 150;
+const LABEL_HEIGHT = 24;
+const PLOT_HEIGHT = CHART_HEIGHT - LABEL_HEIGHT;
 
 function formatAxisDate(dateKey: string): string {
   const date = new Date(dateKey + 'T12:00:00');
@@ -14,9 +16,9 @@ function formatAxisDate(dateKey: string): string {
 export default function DailyWaterChart({ days }: DailyWaterChartProps) {
   const maximum = Math.max(500, ...days.map((day) => day.totalMl), ...days.map((day) => day.goalMl));
   const scaleMaximum = Math.ceil(maximum / 500) * 500;
-  const goalPercent = days[0] && scaleMaximum > 0
-    ? Math.min((days[0].goalMl / scaleMaximum) * 100, 100)
-    : 0;
+  const goalBottom = days[0] && scaleMaximum > 0
+    ? LABEL_HEIGHT + (Math.min(days[0].goalMl / scaleMaximum, 1) * PLOT_HEIGHT)
+    : LABEL_HEIGHT;
   const chartWidth = Math.max(620, days.length * 24);
   const labelInterval = days.length <= 10 ? 1 : days.length <= 30 ? 5 : 15;
 
@@ -34,7 +36,7 @@ export default function DailyWaterChart({ days }: DailyWaterChartProps) {
           role="img"
           aria-label="Consumo diário de água durante o período selecionado"
         >
-          <div className="daily-history-goal-line" style={{ bottom: goalPercent + '%' }} />
+          <div className="daily-history-goal-line" style={{ bottom: goalBottom + 'px' }}><span>Meta</span></div>
           {days.map((day, index) => {
             const barHeight = Math.max(0, Math.min((day.totalMl / scaleMaximum) * 100, 100));
             const showLabel = index % labelInterval === 0 || index === days.length - 1;
