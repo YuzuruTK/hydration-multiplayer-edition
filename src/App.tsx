@@ -20,6 +20,7 @@ import RankingPage from './pages/RankingPage';
 import HistoryPage from './pages/HistoryPage';
 import ProfilePage from './pages/ProfilePage';
 import AuthPage from './pages/AuthPage';
+import ChangelogPanel from './components/ChangelogPanel';
 
 
 type MainScreen = 'home' | 'ranking' | 'history' | 'profile';
@@ -39,27 +40,7 @@ const shortDateFormatter = new Intl.DateTimeFormat('pt-BR', {
 const numberFormatter = new Intl.NumberFormat('pt-BR');
 const HISTORY_TIME_ZONE = 'America/Sao_Paulo';
 
-const CHANGELOG_ENTRIES = [
-  {
-    version: '0.1.0',
-    label: 'Em desenvolvimento',
-    date: 'Novembro de 2026',
-    items: [
-      'Gerenciamento de perfil e organização das telas principais.',
-      'Reforço da autenticação, validação da API e proteção dos dados.',
-      'Testes automatizados e melhorias na documentação do projeto.',
-    ],
-  },
-  {
-    version: 'Próxima versão',
-    label: 'Planejado',
-    date: '',
-    items: [
-      'Exportação dos dados e opção de exclusão da conta.',
-      'Conquistas, objetivos e elementos de gamificação.',
-    ],
-  },
-];
+
 
 function getDateKey(date: Date): string {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -161,15 +142,10 @@ function getErrorMessage(error: unknown): string {
 }
 
 function BrandMark() {
-  const { config } = useTheme();
-  const BrandIcon = config.icons.brand;
-
   return (
     <div className="brand-lockup">
-      <div className="brand-mark">
-        <BrandIcon size={22} fill={config.fillBrandIcon ? 'currentColor' : 'none'} strokeWidth={config.iconStrokeWidth} />
-      </div>
-      <div><strong>hydration</strong><span>um gole de cada vez</span></div>
+      <span className="brand-mark brand-mark-hydra" aria-hidden="true" />
+      <div><strong>Hydration</strong><span>Multiplayer Edition</span></div>
     </div>
   );
 }
@@ -798,19 +774,7 @@ function App() {
               <button type="button" className="icon-button" aria-label="Fechar" onClick={() => setModal(null)}><X size={19} /></button>
             </div>
             {modal === 'changelog' ? (
-              <div className="changelog-content">
-                <p className="changelog-intro">O Hydration está em construção. Aqui você acompanha, de forma resumida, o que já chegou e o que estamos preparando.</p>
-                {CHANGELOG_ENTRIES.map((entry) => (
-                  <section className="changelog-version" key={entry.version}>
-                    <div className="changelog-version-heading">
-                      <div><strong>{entry.version}</strong>{entry.date && <span>{entry.date}</span>}</div>
-                      <span className={entry.label === 'Planejado' ? 'changelog-status planned' : 'changelog-status'}>{entry.label}</span>
-                    </div>
-                    <ul>{entry.items.map((item) => <li key={item}>{item}</li>)}</ul>
-                  </section>
-                ))}
-                <p className="changelog-footnote">As funcionalidades planejadas podem mudar até o lançamento.</p>
-              </div>
+              <ChangelogPanel />
             ) : modal === 'goal' ? (
               <form className="modal-form" onSubmit={saveGoal}>
                 <label className="field-label">Sua meta diária (ml)<input type="number" min="300" max="6000" step="50" value={goalInput} onChange={(event) => setGoalInput(event.target.value)} autoFocus /></label>
