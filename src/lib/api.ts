@@ -33,6 +33,26 @@ export interface RankingResponse {
   currentUser: RankingEntry | null;
 }
 
+export interface HistoryDay {
+  date: string;
+  totalMl: number;
+  goalMl: number;
+  progressPercent: number;
+  logsCount: number;
+}
+
+export interface WaterHistoryResponse {
+  from: string;
+  to: string;
+  goalMl: number;
+  totalMl: number;
+  averageDailyMl: number;
+  goalReachedDays: number;
+  bestDay: { date: string; totalMl: number } | null;
+  days: HistoryDay[];
+  logs: WaterLog[];
+}
+
 export interface AccountData {
   user: ApiUser;
   containers: WaterContainer[];
@@ -246,4 +266,9 @@ export async function deleteWaterLog(id: string): Promise<void> {
 
 export async function getRanking(period: RankingPeriod): Promise<RankingResponse> {
   return request<RankingResponse>(`/api/ranking?period=${period}`);
+}
+
+export async function getWaterHistory(from: string, to: string): Promise<WaterHistoryResponse> {
+  const params = new URLSearchParams({ from, to });
+  return request<WaterHistoryResponse>(`/api/water/history?${params.toString()}`);
 }
