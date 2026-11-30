@@ -99,7 +99,7 @@ async function request<T>(
     );
   }
 
-  return payload as T;
+  return payload as unknown as T;
 }
 
 export async function registerAccount(data: {
