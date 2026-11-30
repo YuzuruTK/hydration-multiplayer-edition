@@ -35,9 +35,37 @@ export async function register(request: Request, env: Env): Promise<Response> {
         .bind(crypto.randomUUID(), id, createdAt, crypto.randomUUID(), id, createdAt, crypto.randomUUID(), id, createdAt),
     ]);
   } catch (error) {
-    if ((error instanceof Error ? error.message : "").toLowerCase().includes("unique")) {
+    const cause = error instanceof Error ? error.cause : undefined;
+    const causeMessage = cause instanceof Error
+      ? cause.message
+      : typeof cause === "string"
+        ? cause
+        : "";
+    const message = [
+      error instanceof Error ? error.message : String(error),
+      causeMessage,
+    ].join(" ").toLowerCase();
+    if (message.includes("unique")) {
       throw new HttpError(409, "EMAIL_EXISTS", "Este e-mail já está cadastrado.");
     }
+    if (message.includes("no such table") || message.includes("no such column")) {
+      console.error("Registration blocked because the D1 schema is missing or outdated.", {
+        message,
+        name: error instanceof Error ? error.name : "UnknownError",
+      });
+      throw new HttpError(
+        503,
+        "DATABASE_NOT_INITIALIZED",
+        "O banco de dados ainda não foi inicializado corretamente. Avise a equipe responsável para aplicar as migrations do D1.",
+      );
+    }
+    console.error("D1 account registration failed.", {
+      message: error instanceof Error ? error.message : String(error),
+      name: error instanceof Error ? error.name : "UnknownError",
+      cause: cause instanceof Error
+        ? { name: cause.name, message: cause.message }
+        : cause === undefined ? undefined : String(cause),
+    });
     throw error;
   }
   return json({ user: { id, name, email, weightKg, heightCm, dailyGoalMl: goal } }, 201);

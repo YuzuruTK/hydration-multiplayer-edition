@@ -346,3 +346,48 @@ h1, h2, h3, strong,
 
 /* Dragonade is a transparent bottle drawing with pure-black line art. */
 .hydration-vessel--dragonade .hydration-vessel-art{filter:none}
+
+
+/* Hydration history */
+.history-page { min-height: 70vh; }
+.history-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:22px 0 18px; }
+.history-stat-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.history-stat-card { display:flex; min-width:0; flex-direction:column; gap:8px; padding:16px; background:var(--color-surface); border:1px solid var(--color-border); border-radius:9px; }
+.history-stat-card>span { color:var(--color-text-muted); font-size:10px; }
+.history-stat-card>strong { color:var(--color-text); font-family:var(--font-display); font-size:clamp(17px,2vw,23px); line-height:1.15; overflow-wrap:anywhere; }
+.history-stat-card>strong small { color:var(--color-text-muted); font-size:11px; font-weight:500; }
+.history-stat-card>small { color:var(--color-text-muted); font-size:9px; }
+.daily-history-chart-card { padding:18px 18px 12px; background:var(--color-surface); border:1px solid var(--color-border); border-radius:9px; }
+.daily-history-chart-legend { display:flex; align-items:center; flex-wrap:wrap; gap:15px; margin-bottom:12px; color:var(--color-text-muted); font-size:9px; }
+.daily-history-chart-legend>span { display:inline-flex; align-items:center; gap:6px; }
+.history-legend-bar { display:inline-block; width:9px; height:9px; border-radius:2px; background:var(--color-primary); }
+.history-legend-goal { display:inline-block; width:18px; height:0; border-top:2px dashed var(--color-warning); }
+.daily-history-chart-legend .history-chart-scale { margin-left:auto; }
+.daily-history-chart-scroll { width:100%; overflow-x:auto; overflow-y:hidden; padding-bottom:4px; }
+.daily-history-chart { position:relative; display:grid; align-items:stretch; gap:6px; padding:0 6px; box-sizing:border-box; }
+.daily-history-bar-column { position:relative; display:flex; width:100%; height:100%; align-items:center; justify-content:flex-end; }
+.daily-history-bar-track { position:absolute; left:50%; transform:translateX(-50%); width:18px; bottom:24px; height:calc(100% - 24px); display:flex; align-items:flex-end; overflow:hidden; border-bottom:1px solid var(--color-border); background:var(--color-surface-soft); border-radius:3px 3px 0 0; }
+.daily-history-bar { display:block; width:100%; min-height:0; background:linear-gradient(180deg,var(--color-primary-muted),var(--color-primary)); border-radius:3px 3px 0 0; transition:height .25s ease; }
+.daily-history-bar-label { position:absolute; bottom:0; left:50%; width:40px; transform:translateX(-50%); color:var(--color-text-muted); font-size:8px; text-align:center; white-space:nowrap; }
+.daily-history-goal-line { position:absolute; z-index:2; left:6px; right:6px; height:0; border-top:1px dashed var(--color-warning); pointer-events:none; }
+.daily-history-goal-line span { position:absolute; right:0; bottom:3px; padding:2px 4px; color:var(--color-warning); background:var(--color-surface); font-size:7px; }
+.history-disclaimer { margin:8px 0 0; color:var(--color-text-muted); font-size:9px; line-height:1.5; }
+.history-records-section { margin-top:30px; }
+.history-day-list { display:grid; gap:16px; }
+.history-day-group { display:grid; gap:7px; }
+.history-day-heading { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:0 2px; }
+.history-day-heading strong { color:var(--color-text-secondary); font-size:11px; text-transform:capitalize; }
+.history-day-heading span { color:var(--color-text-muted); font-size:9px; text-align:right; }
+
+@media(max-width:760px) {
+  .history-toolbar { align-items:flex-start; flex-direction:column; }
+  .history-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .daily-history-chart-card { padding:15px 12px 10px; }
+  .daily-history-chart-legend .history-chart-scale { margin-left:0; }
+}
+@media(max-width:420px) {
+  .history-stat-card { padding:12px; gap:6px; }
+  .history-stat-card>span { font-size:9px; }
+  .history-stat-card>strong { font-size:17px; }
+  .history-day-heading { align-items:flex-start; flex-direction:column; gap:3px; }
+}

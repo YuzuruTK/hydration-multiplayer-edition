@@ -10,7 +10,7 @@ O projeto está dividido em etapas:
 - **Backend:** API REST em Cloudflare Workers, persistência em D1 e autenticação própria por e-mail e senha.
 - **Demonstração:** mantém dados locais e participantes fictícios, isolados das contas oficiais.
 
-O ranking global oficial já consulta os dados registrados no D1. O histórico por período ainda está em integração.
+O ranking global oficial e o histórico de hidratação consultam os dados registrados no D1. O histórico permite explorar 7, 30 ou 90 dias, com totais, médias, metas alcançadas, melhor dia e registros detalhados.
 
 ## Executar localmente
 
