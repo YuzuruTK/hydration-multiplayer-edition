@@ -19,6 +19,24 @@
       "migrations_dir": "./migrations"
     }
   ],
+  "ratelimits": [
+    {
+      "name": "AUTH_LOGIN_LIMITER",
+      "namespace": "1001",
+      "simple": {
+        "limit": 10,
+        "period": 60
+      }
+    },
+    {
+      "name": "AUTH_REGISTER_LIMITER",
+      "namespace": "1002",
+      "simple": {
+        "limit": 3,
+        "period": 3600
+      }
+    }
+  ],
   "vars": {
     "APP_TIME_ZONE": "America/Sao_Paulo"
   },
