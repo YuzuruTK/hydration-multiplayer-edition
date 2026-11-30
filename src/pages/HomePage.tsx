@@ -21,7 +21,7 @@ export default function HomePage(props: Props) {
     getGreeting, greetingName, openGoalModal, Settings2, formatMl, totalToday, goal,
     progress, remaining, themeConfig, ActivityIcon, todayLogs, state, addWater,
     openEditContainer, removeContainer, openNewContainer, HomeIcon, openEditLog,
-    deleteLog, getInitials, useTheme,
+    deleteLog,
   } = props;
   return (
             <>
