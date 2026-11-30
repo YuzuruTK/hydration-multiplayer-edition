@@ -22,43 +22,66 @@ export function errorResponse(error: unknown): Response {
     return json({ error: { code: error.code, message: error.message } }, error.status);
   }
 
-  const details = error instanceof Error
-    ? {
-        name: error.name,
-        message: error.message,
-        stack: error.stack,
-        cause: error.cause instanceof Error
-          ? { name: error.cause.name, message: error.cause.message, stack: error.cause.stack }
-          : error.cause,
-      }
-    : { value: String(error) };
-  console.error('Unhandled API error:', details);
+  console.error('Unhandled API error');
   return json(
     { error: { code: 'INTERNAL_ERROR', message: 'Ocorreu um erro inesperado.' } },
     500,
   );
 }
 
+const MAX_JSON_BYTES = 16_384;
+
 export async function readJson(request: Request): Promise<Record<string, unknown>> {
-  const contentType = request.headers.get('Content-Type') ?? '';
-  if (!contentType.toLowerCase().includes('application/json')) {
+  const contentType = (request.headers.get('Content-Type') ?? '').split(';', 1)[0].trim().toLowerCase();
+  if (contentType !== 'application/json') {
     throw new HttpError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Envie o conteúdo como application/json.');
   }
 
-  const declaredLength = Number(request.headers.get('Content-Length') ?? 0);
-  if (declaredLength > 16_384) {
-    throw new HttpError(413, 'PAYLOAD_TOO_LARGE', 'A requisição é muito grande.');
+  const declaredLength = request.headers.get('Content-Length');
+  if (declaredLength !== null) {
+    const parsedLength = Number(declaredLength);
+    if (!Number.isSafeInteger(parsedLength) || parsedLength < 0) {
+      throw new HttpError(400, 'INVALID_CONTENT_LENGTH', 'O tamanho da requisição é inválido.');
+    }
+    if (parsedLength > MAX_JSON_BYTES) {
+      throw new HttpError(413, 'PAYLOAD_TOO_LARGE', 'A requisição é muito grande.');
+    }
+  }
+
+  const reader = request.body?.getReader();
+  if (!reader) {
+    throw new HttpError(400, 'INVALID_JSON', 'O corpo da requisição não contém JSON válido.');
+  }
+
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_JSON_BYTES) {
+        await reader.cancel();
+        throw new HttpError(413, 'PAYLOAD_TOO_LARGE', 'A requisição é muito grande.');
+      }
+      chunks.push(value);
+    }
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw new HttpError(400, 'INVALID_JSON', 'Não foi possível ler o corpo da requisição.');
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
   }
 
   let value: unknown;
   try {
-    const raw = await request.text();
-    if (new TextEncoder().encode(raw).byteLength > 16_384) {
-      throw new HttpError(413, 'PAYLOAD_TOO_LARGE', 'A requisição é muito grande.');
-    }
-    value = JSON.parse(raw);
-  } catch (error) {
-    if (error instanceof HttpError) throw error;
+    value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+  } catch {
     throw new HttpError(400, 'INVALID_JSON', 'O corpo da requisição não contém JSON válido.');
   }
 
@@ -66,6 +89,17 @@ export async function readJson(request: Request): Promise<Record<string, unknown
     throw new HttpError(400, 'INVALID_BODY', 'O corpo da requisição deve ser um objeto JSON.');
   }
   return value as Record<string, unknown>;
+}
+
+export function rejectUnknownFields(
+  body: Record<string, unknown>,
+  allowedFields: readonly string[],
+): void {
+  const allowed = new Set(allowedFields);
+  const unknown = Object.keys(body).find((field) => !allowed.has(field));
+  if (unknown) {
+    throw new HttpError(400, 'UNKNOWN_FIELD', 'O campo ' + unknown + ' não é aceito.');
+  }
 }
 
 export function requireString(
@@ -94,15 +128,29 @@ export function requireInteger(
   minimum: number,
   maximum: number,
 ): number {
-  const parsed = typeof value === 'number' ? value : Number(value);
-  if (!Number.isInteger(parsed) || parsed < minimum || parsed > maximum) {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum || value > maximum) {
     throw new HttpError(
       400,
       'VALIDATION_ERROR',
       'O campo ' + field + ' deve ser um número inteiro entre ' + minimum + ' e ' + maximum + '.',
     );
   }
-  return parsed;
+  return value;
+}
+
+export async function enforceRateLimit(
+  request: Request,
+  limiter: { limit(options: { key: string }): Promise<{ success: boolean }> } | undefined,
+  message: string,
+): Promise<void> {
+  if (!limiter) {
+    throw new Error('A proteção contra tentativas excessivas não está configurada.');
+  }
+  const clientIp = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+  const result = await limiter.limit({ key: clientIp });
+  if (!result.success) {
+    throw new HttpError(429, 'RATE_LIMITED', message);
+  }
 }
 
 export function assertSameOrigin(request: Request, env: Env): void {
