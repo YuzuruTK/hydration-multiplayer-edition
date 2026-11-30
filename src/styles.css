@@ -391,3 +391,37 @@ h1, h2, h3, strong,
   .history-stat-card>strong { font-size:17px; }
   .history-day-heading { align-items:flex-start; flex-direction:column; gap:3px; }
 }
+
+
+/* Profile management */
+.profile-page { min-height:70vh; }
+.profile-summary { display:flex; align-items:center; gap:15px; padding:18px 20px; margin-bottom:18px; background:var(--color-surface); border:1px solid var(--color-border); border-radius:10px; }
+.profile-avatar { width:54px; height:54px; flex:0 0 54px; display:grid; place-items:center; border-radius:50%; color:var(--color-primary); background:var(--color-primary-soft); border:1px solid var(--color-primary-border); font-size:16px; font-weight:800; }
+.profile-summary-copy { min-width:0; display:grid; gap:3px; }
+.profile-summary-copy strong { color:var(--color-text); font-size:14px; overflow-wrap:anywhere; }
+.profile-summary-copy span { color:var(--color-text-muted); font-size:10px; overflow-wrap:anywhere; }
+.profile-summary-copy small { color:var(--color-primary); font-size:9px; }
+.profile-form { display:grid; gap:15px; }
+.profile-card { padding:20px; background:var(--color-surface); border:1px solid var(--color-border); border-radius:10px; }
+.profile-card .section-heading { margin-bottom:17px; }
+.profile-card .section-heading h2 { font-size:15px; }
+.profile-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
+.profile-field-wide { grid-column:1 / -1; }
+.profile-fields .field-label input,.profile-goal-field .field-label input { min-height:43px; padding:0 12px; color:var(--color-text); background:var(--color-surface-soft); border:1px solid var(--color-border); border-radius:8px; font-size:11px; }
+.profile-fields .field-label input[readonly] { color:var(--color-text-muted); background:var(--color-surface-overlay); cursor:not-allowed; }
+.profile-fields .field-label input:focus,.profile-goal-field .field-label input:focus { border-color:var(--color-primary-muted); box-shadow:0 0 0 3px var(--color-primary-glow-soft); outline:0; }
+.profile-goal-field { max-width:420px; display:grid; gap:9px; }
+.profile-actions { display:flex; justify-content:flex-end; gap:9px; }
+.profile-success { display:flex; align-items:center; gap:7px; margin:0; color:var(--color-success); font-size:10px; font-weight:700; }
+@media(max-width:600px) {
+  .profile-card { padding:15px; }
+  .profile-fields { gap:12px; }
+  .profile-summary { padding:15px; }
+}
+@media(max-width:420px) {
+  .profile-fields { grid-template-columns:1fr; }
+  .profile-field-wide { grid-column:auto; }
+  .profile-actions { flex-direction:column-reverse; }
+  .profile-actions .button { width:100%; }
+  .profile-card .section-heading { align-items:flex-start; flex-direction:column; gap:5px; }
+}
