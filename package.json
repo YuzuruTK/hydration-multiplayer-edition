@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && tsc -p tsconfig.worker.json && vite build",
+    "test": "vitest run",
     "preview": "vite preview",
     "dev:worker": "wrangler dev --port 8787 --var APP_ORIGIN:http://localhost:5173",
     "check:worker": "tsc -p tsconfig.worker.json",
@@ -30,6 +31,7 @@
     "vite": "^7.1.0",
     "@cloudflare/workers-types": "^5.20261125.1",
     "wrangler": "^4.168.0",
-    "@types/node": "^26.6.11"
+    "@types/node": "^26.6.11",
+    "vitest": "^3.2.4"
   }
 }
