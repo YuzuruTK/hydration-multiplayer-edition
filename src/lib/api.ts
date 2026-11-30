@@ -272,3 +272,20 @@ export async function getWaterHistory(from: string, to: string): Promise<WaterHi
   const params = new URLSearchParams({ from, to });
   return request<WaterHistoryResponse>(`/api/water/history?${params.toString()}`);
 }
+
+
+export async function requestPasswordReset(email: string): Promise<void> {
+  await request<{ message: string }>('/api/auth/forgot-password', {
+    method: 'POST',
+    authenticated: false,
+    body: { email },
+  });
+}
+
+export async function resetPassword(token: string, password: string): Promise<void> {
+  await request<{ message: string }>('/api/auth/reset-password', {
+    method: 'POST',
+    authenticated: false,
+    body: { token, password },
+  });
+}
