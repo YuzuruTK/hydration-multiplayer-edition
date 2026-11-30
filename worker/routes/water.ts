@@ -61,6 +61,36 @@ export async function createWaterLog(
   return json({ log }, 201);
 }
 
+export async function updateWaterLog(
+  request: Request,
+  env: Env,
+  user: AuthenticatedUser,
+  logId: string,
+): Promise<Response> {
+  const body = await readJson(request);
+  const consumedAtInput = requireString(body.consumedAt, 'consumedAt', 20, 40);
+  const consumedAtDate = new Date(consumedAtInput);
+  if (Number.isNaN(consumedAtDate.getTime())) {
+    throw new HttpError(400, 'INVALID_CONSUMED_AT', 'Informe uma data e horário válidos.');
+  }
+
+  const current = await env.DB.prepare(
+    'SELECT id, container_id AS containerId, container_name_snapshot AS containerName, ' +
+    'amount_ml AS amountMl FROM water_logs WHERE id = ? AND user_id = ? LIMIT 1',
+  ).bind(logId, user.id).first<Omit<WaterLogRow, 'consumedAt'>>();
+
+  if (!current) {
+    throw new HttpError(404, 'WATER_LOG_NOT_FOUND', 'Registro de consumo não encontrado.');
+  }
+
+  const consumedAt = consumedAtDate.toISOString();
+  await env.DB.prepare(
+    'UPDATE water_logs SET consumed_at = ? WHERE id = ? AND user_id = ?',
+  ).bind(consumedAt, logId, user.id).run();
+
+  return json({ log: { ...current, consumedAt } });
+}
+
 export async function removeWaterLog(
   env: Env,
   user: AuthenticatedUser,
