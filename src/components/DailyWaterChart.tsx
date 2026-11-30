@@ -19,7 +19,7 @@ export default function DailyWaterChart({ days }: DailyWaterChartProps) {
   const goalBottom = days[0] && scaleMaximum > 0
     ? LABEL_HEIGHT + (Math.min(days[0].goalMl / scaleMaximum, 1) * PLOT_HEIGHT)
     : LABEL_HEIGHT;
-  const chartWidth = Math.max(620, days.length * 24);
+  const chartWidth = Math.max(620, days.length * 24 + Math.max(0, days.length - 1) * 6 + 12);
   const chartColumns = days.length <= 7 ? 'repeat(7, minmax(0, 1fr))' : 'repeat(' + days.length + ', 24px)';
   const labelInterval = days.length <= 10 ? 1 : days.length <= 30 ? 5 : 15;
 
