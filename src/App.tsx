@@ -503,6 +503,7 @@ function App() {
         name: entry.name,
         position: index + 1,
         totalMl: entry[rankingPeriod],
+        isYou: entry.isYou,
       }))
     : rankingEntries.map((entry) => ({
         ...entry,
