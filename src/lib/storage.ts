@@ -34,7 +34,7 @@ export function loadState(): PersistedState {
     }
 
     const restored: PersistedState = {
-      user: saved.user,
+      user: saved.user ?? null,
       goalMl: Number(saved.goalMl) > 0 ? Number(saved.goalMl) : 2450,
       containers: Array.isArray(saved.containers) ? saved.containers : defaultContainers,
       logs: Array.isArray(saved.logs) ? saved.logs : [],
