@@ -46,17 +46,6 @@ export interface ThemeAssets {
   icons?: Partial<Record<ThemeIconName, string>>;
 }
 
-export interface ThemeArtwork {
-  vesselAsset?: string;
-  mascotAsset?: string;
-  mascotPlacement?: {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-  };
-}
-
 export interface ThemeConfig {
   name: string;
   selectorLabel: string;
@@ -81,7 +70,6 @@ export interface ThemeConfig {
     motifs: readonly string[];
   };
   assets: ThemeAssets;
-  artwork?: ThemeArtwork;
 }
 
 /**
