@@ -2,10 +2,11 @@ import { Check, Clock3, Plus, Pencil, Trash2 } from 'lucide-react';
 import WaterGlass from '../components/WaterGlass';
 import HourlyWaterChart from '../components/HourlyWaterChart';
 import type { ContainerKind } from '../types';
+import { useTheme } from '../theme/ThemeProvider';
 
 type Props = Record<string, any>;
 
-function ContainerIcon({ kind, useTheme }: { kind: ContainerKind; useTheme: () => any }) {
+function ContainerIcon({ kind }: { kind: ContainerKind }) {
   const { config } = useTheme();
   const Icon = kind === 'bottle'
     ? config.icons.containerBottle
