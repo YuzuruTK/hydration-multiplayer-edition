@@ -14,7 +14,7 @@ import {
 import { clearDemoState, createInitialState, loadState, saveState } from './lib/storage';
 import { clearSessionToken, login, logout as apiLogout, registerAccount, restoreSession, loadAccountData, createContainer as apiCreateContainer, updateContainer as apiUpdateContainer, deleteContainer as apiDeleteContainer, createWaterLog, updateWaterLog, deleteWaterLog, updateProfile, getRanking, getWaterHistory } from './lib/api';
 import type { RankingEntry, RankingPeriod, WaterHistoryResponse } from './lib/api';
-import type { PersistedState, User, WaterContainer, WaterLog } from './types';
+import type { ContainerKind, PersistedState, User, WaterContainer, WaterLog } from './types';
 import { useTheme, type ThemeName } from './theme/ThemeProvider';
 import { THEME_CONFIG, THEME_NAMES } from './theme/themeConfig';
 import HomePage from './pages/HomePage';
