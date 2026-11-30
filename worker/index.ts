@@ -4,7 +4,7 @@ import { getAuthSession, login, logout, register } from './routes/auth';
 import { createContainer, listContainers, removeContainer, updateContainer } from './routes/containers';
 import { getProfile, updateProfile } from './routes/profile';
 import { getRanking } from './routes/ranking';
-import { createWaterLog, getTodayWater, removeWaterLog, updateWaterLog } from './routes/water';
+import { createWaterLog, getTodayWater, getWaterHistory, removeWaterLog, updateWaterLog } from './routes/water';
 async function authenticated(request: Request, env: Env, handler: (user: AuthenticatedUser) => Promise<Response> | Response): Promise<Response> {
   const user = await requireAuthenticatedUser(request, env);
   return handler(user);
@@ -35,6 +35,7 @@ async function handleApi(request: Request, env: Env): Promise<Response> {
     return methodNotAllowed(['PATCH', 'DELETE']);
   }
   if (pathname === '/api/water/today') return request.method === 'GET' ? authenticated(request, env, user => getTodayWater(env, user)) : methodNotAllowed(['GET']);
+  if (pathname === '/api/water/history') return request.method === 'GET' ? authenticated(request, env, user => getWaterHistory(request, env, user)) : methodNotAllowed(['GET']);
   if (pathname === '/api/water') return request.method === 'POST' ? authenticated(request, env, user => createWaterLog(request, env, user)) : methodNotAllowed(['POST']);
   const logMatch = pathname.match(/^\/api\/water\/([^/]+)$/);
   if (logMatch) {
