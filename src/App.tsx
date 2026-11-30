@@ -136,6 +136,19 @@ function App() {
   const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
 
   useEffect(() => {
+    const handleSessionExpired = () => {
+      clearDemoState();
+      setState(createInitialState());
+      setScreen('home');
+      setAuthError('Sua sessão expirou. Entre novamente.');
+      setIsInitializing(false);
+    };
+
+    window.addEventListener('hydration:session-expired', handleSessionExpired);
+    return () => window.removeEventListener('hydration:session-expired', handleSessionExpired);
+  }, []);
+
+  useEffect(() => {
     let active = true;
 
     async function restoreAccount() {
