@@ -725,7 +725,7 @@ function App() {
               </div>
 
               <div className="ranking-table-card">
-                <div className="ranking-table-heading"><h2>Classificação</h2><span className="people-count"><UserRound size={15} /> {isDemoMode ? displayedRanking.length + ' pessoas' : rankingEntries.length === 100 ? 'Top 100' : rankingEntries.length + ' pessoas'}</span></div>
+                <div className="ranking-table-heading"><h2>Classificação</h2><span className="people-count"><UserRound size={15} /> {isDemoMode ? displayedRanking.length + ' pessoas' : currentUserOutsideTop100 ? 'Top 100 + você' : rankingEntries.length === 100 ? 'Top 100' : rankingEntries.length + ' pessoas'}</span></div>
                 <div className="ranking-table">
                   {!isDemoMode && rankingLoading ? (
                     <div className="empty-state"><div><strong>Carregando ranking...</strong><p>Buscando os resultados mais recentes.</p></div></div>
