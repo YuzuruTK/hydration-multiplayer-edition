@@ -76,6 +76,6 @@ export default function ProfilePage(props: Props) {
                 </div>
               </form>
             </section>
-          )}
+
   );
 }
