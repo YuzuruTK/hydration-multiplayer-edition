@@ -1,5 +1,5 @@
 import type { AuthenticatedUser } from '../lib/auth';
-import { HttpError, json, readJson, requireInteger, requireString } from '../lib/http';
+import { HttpError, json, readJson, rejectUnknownFields, requireInteger, requireString } from '../lib/http';
 
 type ContainerKind = 'glass' | 'bottle' | 'cup';
 interface ContainerRow {
@@ -31,6 +31,7 @@ export async function createContainer(
   user: AuthenticatedUser,
 ): Promise<Response> {
   const body = await readJson(request);
+  rejectUnknownFields(body, ['name', 'amountMl', 'kind']);
   const name = requireString(body.name, 'name', 1, 32);
   const amountMl = requireInteger(body.amountMl, 'amountMl', 1, 5000);
   const kind = parseKind(body.kind);
@@ -50,6 +51,7 @@ export async function updateContainer(
   containerId: string,
 ): Promise<Response> {
   const body = await readJson(request);
+  rejectUnknownFields(body, ['name', 'amountMl', 'kind']);
   if (Object.keys(body).length === 0) {
     throw new HttpError(400, 'EMPTY_UPDATE', 'Informe ao menos um campo para atualizar.');
   }
