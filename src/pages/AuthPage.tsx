@@ -26,6 +26,7 @@ export default function AuthPage(props: Props) {
       <section className="auth-world" aria-label="Hydration Multiplayer Edition">
         <div className="auth-hydra-watermark" aria-hidden="true" />
         <header className="auth-world-heading">
+          <span className="auth-world-brand-mark" aria-hidden="true" />
           <span className="auth-world-kicker">MULTIPLAYER EXPERIENCE</span>
           <h1>HYDRATION <span>MULTIPLAYER EDITION</span></h1>
           <p>Entre na disputa. Evolua no seu ritmo.</p>
