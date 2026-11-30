@@ -26,6 +26,11 @@ import type { RankingEntry, RankingPeriod, WaterHistoryResponse } from './lib/ap
 import type { ContainerKind, PersistedState, User, WaterContainer, WaterLog } from './types';
 import { useTheme, type ThemeName } from './theme/ThemeProvider';
 import { THEME_CONFIG, THEME_NAMES } from './theme/themeConfig';
+import HomePage from './pages/HomePage';
+import RankingPage from './pages/RankingPage';
+import HistoryPage from './pages/HistoryPage';
+import ProfilePage from './pages/ProfilePage';
+
 
 type MainScreen = 'home' | 'ranking' | 'history' | 'profile';
 type ModalType = 'container' | 'goal' | 'log' | null;
@@ -700,6 +705,20 @@ function App() {
     ? [...sortedRanking, currentUserOutsideTop100]
     : sortedRanking;
 
+  const screenProps = {
+    getGreeting, greetingName, openGoalModal, Settings2, formatMl, totalToday, goal,
+    progress, remaining, themeConfig, ActivityIcon, todayLogs, state, addWater,
+    openEditContainer, removeContainer, openNewContainer, HomeIcon, openEditLog,
+    deleteLog, useTheme: () => useTheme(), refreshRanking, isDemoMode, refreshing,
+    rankingLoading, rankingPeriod, setRankingPeriod, today, shortDateFormatter,
+    currentUserOutsideTop100, displayedRanking, rankingError, RankingIcon,
+    lastRefresh, setHistoryRefreshVersion, historyDayCount, setHistoryDayCount,
+    historyData, formatHistoryDate, historyError, getDateKey,
+    HISTORY_TIME_ZONE, historyLastRefresh, saveProfile, profileName, setProfileName,
+    profileWeight, setProfileWeight, profileHeight, setProfileHeight, profileGoal,
+    setProfileGoal, profileSaved, openProfile, profileSaving,
+  };
+
   if (isInitializing) {
     return (
       <div className="auth-page">
@@ -811,317 +830,10 @@ function App() {
 
         <main className="main-content">
           {appError && <p className="form-error" role="alert">{appError}</p>}
-          {screen === 'home' ? (
-            <>
-              <div className="page-heading">
-                <div>
-                  <h1>{getGreeting()}, {greetingName}</h1>
-                </div>
-                <button type="button" className="button button-soft" onClick={openGoalModal}><Settings2 size={17} /> Meta diária</button>
-              </div>
-
-              <section className="hero-grid">
-                <div className="hydration-card">
-                  <div className="hydration-card-copy">
-                    <span className="card-kicker"><span className="kicker-dot" /> HOJE</span>
-                    <div className="consumed-amount">{formatMl(totalToday)}</div>
-                    <div className="goal-caption">de {formatMl(goal)} da sua meta diária</div>
-                    <div className="progress-track"><div className="progress-fill" style={{ width: Math.min(progress, 100) + '%' }} /></div>
-                    <div className="progress-foot"><strong>{Math.round(progress)}% concluído</strong><span>{remaining > 0 ? formatMl(remaining) + ' restantes' : 'Meta alcançada!'}</span></div>
-                    {totalToday >= goal && <div className="goal-reached"><Check size={15} /> Você chegou à sua meta de hoje!</div>}
-                  </div>
-                  <div className="hydration-visual">
-                    <div className="visual-orbit orbit-one" />
-                    <div className="visual-orbit orbit-two" />
-                    <div className="visual-sparkle sparkle-a">✦</div>
-                    <div className="visual-sparkle sparkle-b">✧</div>
-                    <WaterGlass progress={progress} consumedMl={totalToday} goalMl={goal} />
-                    <div className="glass-label"><ActivityIcon size={14} strokeWidth={themeConfig.iconStrokeWidth} /> cada gole conta</div>
-                  </div>
-                </div>
-
-
-              </section>
-
-              <section className="content-section hourly-chart-section">
-                <div className="section-heading"><h2>Consumo por hora</h2><span className="section-side-note">ml registrados hoje</span></div>
-                <HourlyWaterChart logs={todayLogs} />
-              </section>
-
-              <section className="content-section">
-                <div className="section-heading">
-                  <h2>Registrar água</h2>
-                </div>
-                <div className="container-grid">
-                  {state.containers.map((container) => (
-                    <div className="container-card" key={container.id}>
-                      <button type="button" className="container-add" onClick={() => addWater(container)} aria-label={'Adicionar ' + formatMl(container.amountMl) + ' com ' + container.name}>
-                        <div className={'container-illustration ' + container.kind}><ContainerIcon kind={container.kind} /></div>
-                        <strong>{container.name}</strong>
-                        <span>{formatMl(container.amountMl)}</span>
-                        <span className="add-hint"><Plus size={15} /> Adicionar</span>
-                      </button>
-                      <div className="container-actions">
-                        <button type="button" aria-label={'Editar ' + container.name} onClick={() => openEditContainer(container)}><Pencil size={13} /></button>
-                        <button type="button" aria-label={'Excluir ' + container.name} onClick={() => removeContainer(container.id)}><Trash2 size={13} /></button>
-                      </div>
-                    </div>
-                  ))}
-                  <button type="button" className="container-card add-container-card" onClick={openNewContainer}>
-                    <span className="add-container-icon"><Plus size={22} /></span><strong>Novo recipiente</strong><span>Personalize do seu jeito</span>
-                  </button>
-                </div>
-              </section>
-
-              <section className="content-section activity-section">
-                <div className="section-heading activity-heading">
-                  <h2>Registros de hoje</h2>
-                  <span className="activity-count">{todayLogs.length}</span>
-                </div>
-                {todayLogs.length === 0 ? (
-                  <div className="empty-state">
-                    <div className="empty-icon"><HomeIcon size={24} strokeWidth={themeConfig.iconStrokeWidth} /></div>
-                    <div><strong>Seu primeiro gole está esperando!</strong><p>Quando você registrar água, ela vai aparecer aqui.</p></div>
-                  </div>
-                ) : (
-                  <div className="activity-list">
-                    {todayLogs.map((log) => (
-                      <div className="activity-row" key={log.id}>
-                        <div className="activity-icon"><ActivityIcon size={18} strokeWidth={themeConfig.iconStrokeWidth} /></div>
-                        <div className="activity-copy"><strong>{log.containerName}</strong><span><Clock3 size={13} /> {new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(log.consumedAt))}</span></div>
-                        <strong className="activity-amount">+{formatMl(log.amountMl)}</strong>
-                        <button type="button" className="activity-edit" aria-label={'Editar horário de ' + log.containerName} onClick={() => openEditLog(log)}><Pencil size={15} /></button>
-                        <button type="button" className="activity-delete" aria-label="Remover registro" onClick={() => deleteLog(log.id)}><Trash2 size={15} /></button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </section>
-            </>
-          ) : screen === 'ranking' ? (
-            <section className="ranking-page">
-              <div className="page-heading">
-                <div><h1>Ranking</h1></div>
-                <button type="button" className="button button-soft" onClick={refreshRanking} disabled={isDemoMode ? refreshing : rankingLoading}><RefreshCw size={16} className={(isDemoMode ? refreshing : rankingLoading) ? 'spin' : ''} /> Atualizar</button>
-              </div>
-              <div className="ranking-toolbar">
-                <div className="period-tabs" role="tablist" aria-label="Período do ranking">
-                  <button type="button" role="tab" aria-selected={rankingPeriod === 'day'} className={rankingPeriod === 'day' ? 'period-tab active' : 'period-tab'} onClick={() => setRankingPeriod('day')}>Hoje</button>
-                  <button type="button" role="tab" aria-selected={rankingPeriod === 'week'} className={rankingPeriod === 'week' ? 'period-tab active' : 'period-tab'} onClick={() => setRankingPeriod('week')}>Esta semana</button>
-                  <button type="button" role="tab" aria-selected={rankingPeriod === 'month'} className={rankingPeriod === 'month' ? 'period-tab active' : 'period-tab'} onClick={() => setRankingPeriod('month')}>Este mês</button>
-                </div>
-                <span className="ranking-period-note"><CalendarDays size={14} /> {rankingPeriod === 'day' ? shortDateFormatter.format(today) : rankingPeriod === 'week' ? 'Segunda a domingo' : 'Mês atual'}</span>
-              </div>
-
-              <div className="ranking-table-card">
-                <div className="ranking-table-heading"><h2>Classificação</h2><span className="people-count"><UserRound size={15} /> {isDemoMode ? displayedRanking.length + ' pessoas' : currentUserOutsideTop100 ? 'Top 100 + você' : rankingEntries.length === 100 ? 'Top 100' : rankingEntries.length + ' pessoas'}</span></div>
-                <div className="ranking-table">
-                  {!isDemoMode && rankingLoading ? (
-                    <div className="empty-state"><div><strong>Carregando ranking...</strong><p>Buscando os resultados mais recentes.</p></div></div>
-                  ) : !isDemoMode && rankingError ? (
-                    <div className="empty-state" role="alert">
-                      <div className="empty-icon"><RankingIcon size={24} strokeWidth={themeConfig.iconStrokeWidth} /></div>
-                      <div><strong>Não foi possível carregar o ranking</strong><p>{rankingError}</p></div>
-                    </div>
-                  ) : displayedRanking.length > 0 ? displayedRanking.map((entry) => (
-                    <div className={entry.isYou ? 'ranking-row is-you' : 'ranking-row'} key={entry.id}>
-                      <span className={'rank-position ' + (entry.position <= 3 ? 'top-rank' : '')}>{String(entry.position).padStart(2, '0')}</span>
-                      <div className="rank-avatar">{getInitials(entry.name)}</div>
-                      <div className="rank-user"><strong>{entry.name}</strong>{entry.isYou && <span>Essa é sua posição</span>}</div>
-                      <strong className="rank-volume">{formatMl(entry.totalMl)}</strong>
-                      {entry.isYou ? <span className="you-badge">VOCÊ</span> : <span className="rank-trend"><ArrowUpRight size={14} /></span>}
-                    </div>
-                  )) : (
-                    <div className="empty-state">
-                      <div className="empty-icon"><RankingIcon size={24} strokeWidth={themeConfig.iconStrokeWidth} /></div>
-                      <div><strong>{isDemoMode ? 'Ranking demonstrativo vazio' : 'Ainda não há participantes no ranking'}</strong><p>{isDemoMode ? 'Os participantes de demonstração aparecerão aqui.' : 'Os resultados aparecerão conforme os usuários registrarem seus consumos.'}</p></div>
-                    </div>
-                  )}
-                </div>
-              </div>
-              <p className="ranking-footnote"><Sparkles size={14} /> {isDemoMode ? 'Modo demonstração: participantes e totais ilustrativos.' : 'Ranking atualizado a partir dos consumos registrados.'}</p>
-              {lastRefresh && <span className="refresh-label">Atualizado às {new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(lastRefresh)}</span>}
-            </section>
-          ) : screen === 'history' ? (
-            <section className="history-page">
-              <div className="page-heading">
-                <div>
-                  <h1>Histórico</h1>
-                  <p>Acompanhe seus registros e sua evolução ao longo dos dias.</p>
-                </div>
-                <button
-                  type="button"
-                  className="button button-soft"
-                  onClick={() => setHistoryRefreshVersion((current) => current + 1)}
-                  disabled={historyLoading}
-                >
-                  <RefreshCw size={16} className={historyLoading ? 'spin' : ''} /> Atualizar
-                </button>
-              </div>
-
-              <div className="history-toolbar">
-                <div className="period-tabs" role="group" aria-label="Intervalo do histórico">
-                  <button type="button" className={historyDayCount === 7 ? 'period-tab active' : 'period-tab'} aria-pressed={historyDayCount === 7} onClick={() => setHistoryDayCount(7)}>7 dias</button>
-                  <button type="button" className={historyDayCount === 30 ? 'period-tab active' : 'period-tab'} aria-pressed={historyDayCount === 30} onClick={() => setHistoryDayCount(30)}>30 dias</button>
-                  <button type="button" className={historyDayCount === 90 ? 'period-tab active' : 'period-tab'} aria-pressed={historyDayCount === 90} onClick={() => setHistoryDayCount(90)}>90 dias</button>
-                </div>
-                <span className="ranking-period-note"><CalendarDays size={14} /> {historyData ? formatHistoryDate(historyData.from, { day: '2-digit', month: 'short' }) + ' — ' + formatHistoryDate(historyData.to, { day: '2-digit', month: 'short', year: 'numeric' }) : 'Últimos dias'}</span>
-              </div>
-
-              {historyLoading ? (
-                <div className="empty-state"><div><strong>Carregando histórico...</strong><p>Buscando seus registros e estatísticas.</p></div></div>
-              ) : historyError ? (
-                <div className="empty-state" role="alert">
-                  <div className="empty-icon"><CalendarDays size={24} strokeWidth={themeConfig.iconStrokeWidth} /></div>
-                  <div><strong>Não foi possível carregar o histórico</strong><p>{historyError}</p></div>
-                </div>
-              ) : historyData ? (
-                <>
-                  <div className="history-stat-grid">
-                    <article className="history-stat-card">
-                      <span>Total no período</span>
-                      <strong>{formatMl(historyData.totalMl)}</strong>
-                      <small>{historyData.days.reduce((sum, day) => sum + day.logsCount, 0)} registros</small>
-                    </article>
-                    <article className="history-stat-card">
-                      <span>Média diária</span>
-                      <strong>{formatMl(historyData.averageDailyMl)}</strong>
-                      <small>Inclui dias sem registro</small>
-                    </article>
-                    <article className="history-stat-card">
-                      <span>Metas alcançadas</span>
-                      <strong>{historyData.goalReachedDays}<small> / {historyData.days.length} dias</small></strong>
-                      <small>Considerando a meta atual</small>
-                    </article>
-                    <article className="history-stat-card">
-                      <span>Melhor dia</span>
-                      <strong>{historyData.bestDay ? formatMl(historyData.bestDay.totalMl) : '—'}</strong>
-                      <small>{historyData.bestDay ? formatHistoryDate(historyData.bestDay.date, { day: '2-digit', month: 'short' }) : 'Sem consumos no período'}</small>
-                    </article>
-                  </div>
-
-                  <section className="content-section">
-                    <div className="section-heading">
-                      <h2>Consumo por dia</h2>
-                      <span className="section-side-note">Cada barra representa um dia</span>
-                    </div>
-                    <DailyWaterChart days={historyData.days} />
-                    <p className="history-disclaimer">O cálculo de metas passadas usa sua meta diária atual, pois alterações anteriores não são armazenadas por dia.</p>
-                  </section>
-
-                  <section className="content-section history-records-section">
-                    <div className="section-heading">
-                      <h2>Registros do período</h2>
-                      <span className="section-side-note">{historyData.logs.length} registros</span>
-                    </div>
-                    {historyData.logs.length === 0 ? (
-                      <div className="empty-state">
-                        <div className="empty-icon"><CalendarDays size={24} strokeWidth={themeConfig.iconStrokeWidth} /></div>
-                        <div><strong>Nenhum consumo nesse período</strong><p>Quando você registrar água, seus consumos aparecerão aqui.</p></div>
-                      </div>
-                    ) : (
-                      <div className="history-day-list">
-                        {[...historyData.days].reverse().filter((day) => day.logsCount > 0).map((day) => {
-                          const dayLogs = historyData.logs
-                            .filter((log) => getDateKey(new Date(log.consumedAt)) === day.date)
-                            .sort((a, b) => new Date(b.consumedAt).getTime() - new Date(a.consumedAt).getTime());
-                          return (
-                            <section className="history-day-group" key={day.date}>
-                              <div className="history-day-heading">
-                                <strong>{formatHistoryDate(day.date)}</strong>
-                                <span>{formatMl(day.totalMl)} · {day.logsCount} registros</span>
-                              </div>
-                              <div className="activity-list">
-                                {dayLogs.map((log) => (
-                                  <div className="activity-row" key={log.id}>
-                                    <div className="activity-icon"><ActivityIcon size={18} strokeWidth={themeConfig.iconStrokeWidth} /></div>
-                                    <div className="activity-copy">
-                                      <strong>{log.containerName}</strong>
-                                      <span><Clock3 size={13} /> {new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: HISTORY_TIME_ZONE }).format(new Date(log.consumedAt))}</span>
-                                    </div>
-                                    <strong className="activity-amount">+{formatMl(log.amountMl)}</strong>
-                                  </div>
-                                ))}
-                              </div>
-                            </section>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </section>
-                </>
-              ) : null}
-              {historyLastRefresh && <span className="refresh-label">Atualizado às {new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(historyLastRefresh)}</span>}
-            </section>
-          ) : (
-            <section className="profile-page">
-              <div className="page-heading">
-                <div>
-                  <h1>Meu perfil</h1>
-                  <p>Gerencie suas informações pessoais e sua meta de hidratação.</p>
-                </div>
-              </div>
-
-              <div className="profile-summary">
-                <div className="profile-avatar">{getInitials(state.user.name)}</div>
-                <div className="profile-summary-copy">
-                  <strong>{state.user.name}</strong>
-                  <span>{state.user.email}</span>
-                  <small>Conta {isDemoMode ? 'de demonstração' : 'oficial'}</small>
-                </div>
-              </div>
-
-              <form className="profile-form" onSubmit={saveProfile}>
-                <section className="profile-card">
-                  <div className="section-heading">
-                    <h2>Informações pessoais</h2>
-                    <span className="section-side-note">Seus dados básicos</span>
-                  </div>
-                  <div className="profile-fields">
-                    <label className="field-label profile-field-wide">
-                      Nome de exibição
-                      <input value={profileName} onChange={(event) => setProfileName(event.target.value)} maxLength={60} autoComplete="name" required />
-                    </label>
-                    <label className="field-label profile-field-wide">
-                      E-mail
-                      <input value={state.user.email} readOnly aria-readonly="true" />
-                      <span className="field-hint">O e-mail da conta não pode ser alterado nesta versão.</span>
-                    </label>
-                    <label className="field-label">
-                      Peso (kg)
-                      <input type="number" min="30" max="250" step="1" value={profileWeight} onChange={(event) => setProfileWeight(event.target.value)} required />
-                    </label>
-                    <label className="field-label">
-                      Altura (cm)
-                      <input type="number" min="100" max="250" step="1" value={profileHeight} onChange={(event) => setProfileHeight(event.target.value)} required />
-                    </label>
-                  </div>
-                </section>
-
-                <section className="profile-card">
-                  <div className="section-heading">
-                    <h2>Meta de hidratação</h2>
-                    <span className="section-side-note">Personalize seu objetivo diário</span>
-                  </div>
-                  <div className="profile-goal-field">
-                    <label className="field-label">
-                      Meta diária (ml)
-                      <input type="number" min="300" max="6000" step="50" value={profileGoal} onChange={(event) => setProfileGoal(event.target.value)} required />
-                    </label>
-                    <p className="field-hint">A meta é pessoal e pode ser ajustada quando quiser. A estimativa inicial considera seu peso, mas não substitui orientação profissional.</p>
-                  </div>
-                </section>
-
-                {profileSaved && <p className="profile-success" role="status"><Check size={15} /> Perfil atualizado com sucesso.</p>}
-                <div className="profile-actions">
-                  <button type="button" className="button button-outline" onClick={openProfile}>Descartar alterações</button>
-                  <button type="submit" className="button button-primary" disabled={profileSaving}>
-                    <Check size={16} /> {profileSaving ? 'Salvando...' : 'Salvar perfil'}
-                  </button>
-                </div>
-              </form>
-            </section>
-          )}
+          {screen === 'home' && <HomePage {...screenProps} />}
+          {screen === 'ranking' && <RankingPage {...screenProps} />}
+          {screen === 'history' && <HistoryPage {...screenProps} />}
+          {screen === 'profile' && <ProfilePage {...screenProps} />}
         </main>
         <footer className="app-footer"><span>Feito com cuidado <span className="footer-heart">♥</span></span><span>HYDRATION · PROTÓTIPO</span></footer>
       </div>
