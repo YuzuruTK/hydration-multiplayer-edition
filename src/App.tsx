@@ -19,14 +19,15 @@ import {
 } from 'lucide-react';
 import WaterGlass from './components/WaterGlass';
 import HourlyWaterChart from './components/HourlyWaterChart';
+import DailyWaterChart from './components/DailyWaterChart';
 import { clearDemoState, createInitialState, loadState, saveState } from './lib/storage';
-import { clearSessionToken, login, logout as apiLogout, registerAccount, restoreSession, loadAccountData, createContainer as apiCreateContainer, updateContainer as apiUpdateContainer, deleteContainer as apiDeleteContainer, createWaterLog, updateWaterLog, deleteWaterLog, updateProfile, getRanking } from './lib/api';
-import type { RankingEntry, RankingPeriod } from './lib/api';
+import { clearSessionToken, login, logout as apiLogout, registerAccount, restoreSession, loadAccountData, createContainer as apiCreateContainer, updateContainer as apiUpdateContainer, deleteContainer as apiDeleteContainer, createWaterLog, updateWaterLog, deleteWaterLog, updateProfile, getRanking, getWaterHistory } from './lib/api';
+import type { RankingEntry, RankingPeriod, WaterHistoryResponse } from './lib/api';
 import type { ContainerKind, PersistedState, User, WaterContainer, WaterLog } from './types';
 import { useTheme, type ThemeName } from './theme/ThemeProvider';
 import { THEME_CONFIG, THEME_NAMES } from './theme/themeConfig';
 
-type MainScreen = 'home' | 'ranking';
+type MainScreen = 'home' | 'ranking' | 'history';
 type ModalType = 'container' | 'goal' | 'log' | null;
 
 const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
@@ -41,6 +42,79 @@ const shortDateFormatter = new Intl.DateTimeFormat('pt-BR', {
 });
 
 const numberFormatter = new Intl.NumberFormat('pt-BR');
+const HISTORY_TIME_ZONE = 'America/Sao_Paulo';
+
+function getDateKey(date: Date): string {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: HISTORY_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return values.year + '-' + values.month + '-' + values.day;
+}
+
+function shiftDateKey(dateKey: string, offset: number): string {
+  const [year, month, day] = dateKey.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day + offset, 12));
+  return [
+    String(date.getUTCFullYear()).padStart(4, '0'),
+    String(date.getUTCMonth() + 1).padStart(2, '0'),
+    String(date.getUTCDate()).padStart(2, '0'),
+  ].join('-');
+}
+
+function buildLocalHistory(logs: WaterLog[], goalMl: number, dayCount: number): WaterHistoryResponse {
+  const to = getDateKey(new Date());
+  const from = shiftDateKey(to, -(dayCount - 1));
+  const totals = new Map<string, { totalMl: number; logsCount: number }>();
+
+  for (let index = 0; index < dayCount; index += 1) {
+    totals.set(shiftDateKey(from, index), { totalMl: 0, logsCount: 0 });
+  }
+
+  const filteredLogs = logs.filter((log) => {
+    const key = getDateKey(new Date(log.consumedAt));
+    const day = totals.get(key);
+    if (!day) return false;
+    day.totalMl += log.amountMl;
+    day.logsCount += 1;
+    return true;
+  });
+
+  const days = Array.from(totals, ([date, values]) => ({
+    date,
+    totalMl: values.totalMl,
+    goalMl,
+    progressPercent: goalMl > 0 ? Math.round((values.totalMl / goalMl) * 100) : 0,
+    logsCount: values.logsCount,
+  }));
+  const totalMl = days.reduce((sum, day) => sum + day.totalMl, 0);
+  const bestDay = days.reduce<(typeof days)[number] | null>(
+    (best, day) => !best || day.totalMl > best.totalMl ? day : best,
+    null,
+  );
+
+  return {
+    from,
+    to,
+    goalMl,
+    totalMl,
+    averageDailyMl: Math.round(totalMl / dayCount),
+    goalReachedDays: days.filter((day) => day.totalMl >= goalMl).length,
+    bestDay: bestDay && bestDay.totalMl > 0
+      ? { date: bestDay.date, totalMl: bestDay.totalMl }
+      : null,
+    days,
+    logs: filteredLogs,
+  };
+}
+
+function formatHistoryDate(dateKey: string, options: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long' }): string {
+  return new Intl.DateTimeFormat('pt-BR', { ...options, timeZone: HISTORY_TIME_ZONE })
+    .format(new Date(dateKey + 'T12:00:00'));
+}
 
 function isSameDay(left: string | Date, right: Date): boolean {
   return new Date(left).toDateString() === right.toDateString();
@@ -140,6 +214,12 @@ function App() {
   const [rankingRefreshVersion, setRankingRefreshVersion] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
+  const [historyDayCount, setHistoryDayCount] = useState<7 | 30 | 90>(30);
+  const [historyData, setHistoryData] = useState<WaterHistoryResponse | null>(null);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState('');
+  const [historyRefreshVersion, setHistoryRefreshVersion] = useState(0);
+  const [historyLastRefresh, setHistoryLastRefresh] = useState<Date | null>(null);
 
   useEffect(() => {
     const handleSessionExpired = () => {
@@ -223,6 +303,47 @@ function App() {
 
     return () => { active = false; };
   }, [state.user?.id, isDemoMode, screen, rankingPeriod, rankingRefreshVersion]);
+
+  useEffect(() => {
+    if (!state.user || screen !== 'history') {
+      setHistoryData(null);
+      setHistoryError('');
+      setHistoryLoading(false);
+      return;
+    }
+
+    const to = getDateKey(new Date());
+    const from = shiftDateKey(to, -(historyDayCount - 1));
+
+    if (isDemoMode) {
+      setHistoryData(buildLocalHistory(state.logs, state.goalMl, historyDayCount));
+      setHistoryError('');
+      setHistoryLastRefresh(new Date());
+      setHistoryLoading(false);
+      return;
+    }
+
+    let active = true;
+    setHistoryLoading(true);
+    setHistoryError('');
+
+    getWaterHistory(from, to)
+      .then((result) => {
+        if (!active) return;
+        setHistoryData(result);
+        setHistoryLastRefresh(new Date());
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        setHistoryData(null);
+        setHistoryError(getErrorMessage(error));
+      })
+      .finally(() => {
+        if (active) setHistoryLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [state.user?.id, state.logs, state.goalMl, isDemoMode, screen, historyDayCount, historyRefreshVersion]);
 
   const today = new Date();
   const todayLogs = useMemo(
@@ -599,6 +720,9 @@ function App() {
           <button type="button" className={screen === 'ranking' ? 'nav-item active' : 'nav-item'} onClick={() => setScreen('ranking')}>
             <RankingIcon size={19} strokeWidth={themeConfig.iconStrokeWidth} /> <span>Ranking</span><span className="nav-pill">Ao vivo</span>
           </button>
+          <button type="button" className={screen === 'history' ? 'nav-item active' : 'nav-item'} onClick={() => setScreen('history')}>
+            <CalendarDays size={19} strokeWidth={themeConfig.iconStrokeWidth} /> <span>Histórico</span>
+          </button>
         </nav>
 
       </aside>
@@ -710,7 +834,7 @@ function App() {
                 )}
               </section>
             </>
-          ) : (
+          ) : screen === 'ranking' ? (
             <section className="ranking-page">
               <div className="page-heading">
                 <div><h1>Ranking</h1></div>
@@ -753,6 +877,117 @@ function App() {
               </div>
               <p className="ranking-footnote"><Sparkles size={14} /> {isDemoMode ? 'Modo demonstração: participantes e totais ilustrativos.' : 'Ranking atualizado a partir dos consumos registrados.'}</p>
               {lastRefresh && <span className="refresh-label">Atualizado às {new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(lastRefresh)}</span>}
+            </section>
+          ) : (
+            <section className="history-page">
+              <div className="page-heading">
+                <div>
+                  <h1>Histórico</h1>
+                  <p>Acompanhe seus registros e sua evolução ao longo dos dias.</p>
+                </div>
+                <button
+                  type="button"
+                  className="button button-soft"
+                  onClick={() => setHistoryRefreshVersion((current) => current + 1)}
+                  disabled={historyLoading}
+                >
+                  <RefreshCw size={16} className={historyLoading ? 'spin' : ''} /> Atualizar
+                </button>
+              </div>
+
+              <div className="history-toolbar">
+                <div className="period-tabs" role="group" aria-label="Intervalo do histórico">
+                  <button type="button" className={historyDayCount === 7 ? 'period-tab active' : 'period-tab'} aria-pressed={historyDayCount === 7} onClick={() => setHistoryDayCount(7)}>7 dias</button>
+                  <button type="button" className={historyDayCount === 30 ? 'period-tab active' : 'period-tab'} aria-pressed={historyDayCount === 30} onClick={() => setHistoryDayCount(30)}>30 dias</button>
+                  <button type="button" className={historyDayCount === 90 ? 'period-tab active' : 'period-tab'} aria-pressed={historyDayCount === 90} onClick={() => setHistoryDayCount(90)}>90 dias</button>
+                </div>
+                <span className="ranking-period-note"><CalendarDays size={14} /> {historyData ? formatHistoryDate(historyData.from, { day: '2-digit', month: 'short' }) + ' — ' + formatHistoryDate(historyData.to, { day: '2-digit', month: 'short', year: 'numeric' }) : 'Últimos dias'}</span>
+              </div>
+
+              {historyLoading ? (
+                <div className="empty-state"><div><strong>Carregando histórico...</strong><p>Buscando seus registros e estatísticas.</p></div></div>
+              ) : historyError ? (
+                <div className="empty-state" role="alert">
+                  <div className="empty-icon"><CalendarDays size={24} strokeWidth={themeConfig.iconStrokeWidth} /></div>
+                  <div><strong>Não foi possível carregar o histórico</strong><p>{historyError}</p></div>
+                </div>
+              ) : historyData ? (
+                <>
+                  <div className="history-stat-grid">
+                    <article className="history-stat-card">
+                      <span>Total no período</span>
+                      <strong>{formatMl(historyData.totalMl)}</strong>
+                      <small>{historyData.days.reduce((sum, day) => sum + day.logsCount, 0)} registros</small>
+                    </article>
+                    <article className="history-stat-card">
+                      <span>Média diária</span>
+                      <strong>{formatMl(historyData.averageDailyMl)}</strong>
+                      <small>Inclui dias sem registro</small>
+                    </article>
+                    <article className="history-stat-card">
+                      <span>Metas alcançadas</span>
+                      <strong>{historyData.goalReachedDays}<small> / {historyData.days.length} dias</small></strong>
+                      <small>Considerando a meta atual</small>
+                    </article>
+                    <article className="history-stat-card">
+                      <span>Melhor dia</span>
+                      <strong>{historyData.bestDay ? formatMl(historyData.bestDay.totalMl) : '—'}</strong>
+                      <small>{historyData.bestDay ? formatHistoryDate(historyData.bestDay.date, { day: '2-digit', month: 'short' }) : 'Sem consumos no período'}</small>
+                    </article>
+                  </div>
+
+                  <section className="content-section">
+                    <div className="section-heading">
+                      <h2>Consumo por dia</h2>
+                      <span className="section-side-note">Cada barra representa um dia</span>
+                    </div>
+                    <DailyWaterChart days={historyData.days} />
+                    <p className="history-disclaimer">O cálculo de metas passadas usa sua meta diária atual, pois alterações anteriores não são armazenadas por dia.</p>
+                  </section>
+
+                  <section className="content-section history-records-section">
+                    <div className="section-heading">
+                      <h2>Registros do período</h2>
+                      <span className="section-side-note">{historyData.logs.length} registros</span>
+                    </div>
+                    {historyData.logs.length === 0 ? (
+                      <div className="empty-state">
+                        <div className="empty-icon"><CalendarDays size={24} strokeWidth={themeConfig.iconStrokeWidth} /></div>
+                        <div><strong>Nenhum consumo nesse período</strong><p>Quando você registrar água, seus consumos aparecerão aqui.</p></div>
+                      </div>
+                    ) : (
+                      <div className="history-day-list">
+                        {[...historyData.days].reverse().filter((day) => day.logsCount > 0).map((day) => {
+                          const dayLogs = historyData.logs
+                            .filter((log) => getDateKey(new Date(log.consumedAt)) === day.date)
+                            .sort((a, b) => new Date(b.consumedAt).getTime() - new Date(a.consumedAt).getTime());
+                          return (
+                            <section className="history-day-group" key={day.date}>
+                              <div className="history-day-heading">
+                                <strong>{formatHistoryDate(day.date)}</strong>
+                                <span>{formatMl(day.totalMl)} · {day.logsCount} registros</span>
+                              </div>
+                              <div className="activity-list">
+                                {dayLogs.map((log) => (
+                                  <div className="activity-row" key={log.id}>
+                                    <div className="activity-icon"><ActivityIcon size={18} strokeWidth={themeConfig.iconStrokeWidth} /></div>
+                                    <div className="activity-copy">
+                                      <strong>{log.containerName}</strong>
+                                      <span><Clock3 size={13} /> {new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: HISTORY_TIME_ZONE }).format(new Date(log.consumedAt))}</span>
+                                    </div>
+                                    <strong className="activity-amount">+{formatMl(log.amountMl)}</strong>
+                                  </div>
+                                ))}
+                              </div>
+                            </section>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </section>
+                </>
+              ) : null}
+              {historyLastRefresh && <span className="refresh-label">Atualizado às {new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(historyLastRefresh)}</span>}
             </section>
           )}
         </main>
