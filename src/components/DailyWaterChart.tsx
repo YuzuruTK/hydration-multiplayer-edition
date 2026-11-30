@@ -9,8 +9,8 @@ const LABEL_HEIGHT = 24;
 const PLOT_HEIGHT = CHART_HEIGHT - LABEL_HEIGHT;
 
 function formatAxisDate(dateKey: string): string {
-  const date = new Date(dateKey + 'T12:00:00');
-  return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(date);
+  const date = new Date(dateKey + 'T12:00:00Z');
+  return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }).format(date);
 }
 
 export default function DailyWaterChart({ days }: DailyWaterChartProps) {
@@ -20,6 +20,7 @@ export default function DailyWaterChart({ days }: DailyWaterChartProps) {
     ? LABEL_HEIGHT + (Math.min(days[0].goalMl / scaleMaximum, 1) * PLOT_HEIGHT)
     : LABEL_HEIGHT;
   const chartWidth = Math.max(620, days.length * 24);
+  const chartColumns = days.length <= 7 ? 'repeat(7, minmax(0, 1fr))' : 'repeat(' + days.length + ', 24px)';
   const labelInterval = days.length <= 10 ? 1 : days.length <= 30 ? 5 : 15;
 
   return (
@@ -32,7 +33,7 @@ export default function DailyWaterChart({ days }: DailyWaterChartProps) {
       <div className="daily-history-chart-scroll">
         <div
           className="daily-history-chart"
-          style={{ width: chartWidth + 'px', height: CHART_HEIGHT + 'px' }}
+          style={{ width: days.length <= 7 ? '100%' : chartWidth + 'px', height: CHART_HEIGHT + 'px', gridTemplateColumns: chartColumns }}
           role="img"
           aria-label="Consumo diário de água durante o período selecionado"
         >
