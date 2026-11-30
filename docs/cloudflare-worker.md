@@ -70,7 +70,7 @@ A rota de ranking retorna os 100 primeiros participantes em `entries` e a posiç
 
 ## Histórico de hidratação
 
-A rota `GET /api/water/history` exige sessão autenticada e retorna apenas os registros do próprio usuário. Os parâmetros `from` e `to` são inclusivos, usam o formato `YYYY-MM-DD` e são interpretados em `America/Sao_Paulo`. O limite é de 90 dias por consulta.
+A rota `GET /api/water/history` exige sessão autenticada e retorna apenas os registros do próprio usuário. Ela consulta a tabela `water_logs` existente e não exige uma migration nova. Os parâmetros `from` e `to` são inclusivos, usam o formato `YYYY-MM-DD` e são interpretados em `America/Sao_Paulo`. O limite é de 90 dias por consulta.
 
 A resposta inclui totais e médias do intervalo, dias com meta alcançada, melhor dia, agregado diário (incluindo datas sem consumo) e os registros detalhados. O cálculo histórico de metas usa a meta diária atual, pois o banco ainda não mantém snapshots da meta para cada dia.
 
