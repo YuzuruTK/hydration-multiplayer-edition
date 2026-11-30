@@ -66,8 +66,5 @@ export default function AuthPage(props: Props) {
           <p className="prototype-note">Contas oficiais sincronizam com o servidor. A demonstração usa dados locais.</p>
         </div>
       </div>
-    );
-  }
-
   );
 }
