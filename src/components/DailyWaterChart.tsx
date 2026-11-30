@@ -1,0 +1,58 @@
+import type { HistoryDay } from '../lib/api';
+
+interface DailyWaterChartProps {
+  days: HistoryDay[];
+}
+
+const CHART_HEIGHT = 150;
+
+function formatAxisDate(dateKey: string): string {
+  const date = new Date(dateKey + 'T12:00:00');
+  return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(date);
+}
+
+export default function DailyWaterChart({ days }: DailyWaterChartProps) {
+  const maximum = Math.max(500, ...days.map((day) => day.totalMl), ...days.map((day) => day.goalMl));
+  const scaleMaximum = Math.ceil(maximum / 500) * 500;
+  const goalPercent = days[0] && scaleMaximum > 0
+    ? Math.min((days[0].goalMl / scaleMaximum) * 100, 100)
+    : 0;
+  const chartWidth = Math.max(620, days.length * 24);
+  const labelInterval = days.length <= 10 ? 1 : days.length <= 30 ? 5 : 15;
+
+  return (
+    <div className="daily-history-chart-card">
+      <div className="daily-history-chart-legend">
+        <span><i className="history-legend-bar" /> Consumo diário</span>
+        <span><i className="history-legend-goal" /> Meta atual</span>
+        <span className="history-chart-scale">Escala até {scaleMaximum.toLocaleString('pt-BR')} ml</span>
+      </div>
+      <div className="daily-history-chart-scroll">
+        <div
+          className="daily-history-chart"
+          style={{ width: chartWidth + 'px', height: CHART_HEIGHT + 'px' }}
+          role="img"
+          aria-label="Consumo diário de água durante o período selecionado"
+        >
+          <div className="daily-history-goal-line" style={{ bottom: goalPercent + '%' }} />
+          {days.map((day, index) => {
+            const barHeight = Math.max(0, Math.min((day.totalMl / scaleMaximum) * 100, 100));
+            const showLabel = index % labelInterval === 0 || index === days.length - 1;
+
+            return (
+              <div className="daily-history-bar-column" key={day.date} title={formatAxisDate(day.date) + ': ' + day.totalMl.toLocaleString('pt-BR') + ' ml'}>
+                <div className="daily-history-bar-track">
+                  <span className="daily-history-bar" style={{ height: barHeight + '%' }} />
+                </div>
+                <span className="daily-history-bar-label">{showLabel ? formatAxisDate(day.date) : ''}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      {days.every((day) => day.totalMl === 0) && (
+        <p className="hourly-chart-empty">Seus consumos registrados aparecerão aqui.</p>
+      )}
+    </div>
+  );
+}
