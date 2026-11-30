@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
-  ArrowUpRight,
   CalendarDays,
   Check,
-  ChevronRight,
   LogOut,
   Palette,
   Settings2,
