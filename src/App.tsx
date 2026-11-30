@@ -685,7 +685,7 @@ function App() {
     : sortedRanking;
 
   const screenProps = {
-    getGreeting, greetingName, openGoalModal, Settings2, formatMl, totalToday, goal,
+    getGreeting, greetingName, getInitials, openGoalModal, Settings2, formatMl, totalToday, goal,
     progress, remaining, themeConfig, ActivityIcon, todayLogs, state, addWater,
     openEditContainer, removeContainer, openNewContainer, HomeIcon, openEditLog,
     deleteLog, refreshRanking, isDemoMode, refreshing,
