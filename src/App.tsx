@@ -20,13 +20,13 @@ import {
 import WaterGlass from './components/WaterGlass';
 import HourlyWaterChart from './components/HourlyWaterChart';
 import { clearDemoState, createInitialState, loadState, saveState } from './lib/storage';
-import { clearSessionToken, login, logout as apiLogout, registerAccount, restoreSession, loadAccountData, createContainer as apiCreateContainer, updateContainer as apiUpdateContainer, deleteContainer as apiDeleteContainer, createWaterLog, updateWaterLog, deleteWaterLog, updateProfile } from './lib/api';
+import { clearSessionToken, login, logout as apiLogout, registerAccount, restoreSession, loadAccountData, createContainer as apiCreateContainer, updateContainer as apiUpdateContainer, deleteContainer as apiDeleteContainer, createWaterLog, updateWaterLog, deleteWaterLog, updateProfile, getRanking } from './lib/api';
+import type { RankingEntry, RankingPeriod } from './lib/api';
 import type { ContainerKind, PersistedState, User, WaterContainer, WaterLog } from './types';
 import { useTheme, type ThemeName } from './theme/ThemeProvider';
 import { THEME_CONFIG, THEME_NAMES } from './theme/themeConfig';
 
 type MainScreen = 'home' | 'ranking';
-type RankingPeriod = 'day' | 'week' | 'month';
 type ModalType = 'container' | 'goal' | 'log' | null;
 
 const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
@@ -94,7 +94,7 @@ function BrandMark() {
   );
 }
 
-interface RankingEntry {
+interface DemoRankingEntry {
   id: string;
   name: string;
   day: number;
@@ -113,6 +113,7 @@ function App() {
   const BottleIcon = themeConfig.icons.containerBottle;
   const CupIcon = themeConfig.icons.containerCup;
   const [state, setState] = useState<PersistedState>(loadState);
+  const isDemoMode = state.user?.id === 'demo-user';
   const [isInitializing, setIsInitializing] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
   const [appError, setAppError] = useState('');
@@ -132,6 +133,11 @@ function App() {
   const [containerKind, setContainerKind] = useState<ContainerKind>('glass');
   const [goalInput, setGoalInput] = useState('2450');
   const [rankingPeriod, setRankingPeriod] = useState<RankingPeriod>('day');
+  const [rankingEntries, setRankingEntries] = useState<RankingEntry[]>([]);
+  const [currentUserRanking, setCurrentUserRanking] = useState<RankingEntry | null>(null);
+  const [rankingLoading, setRankingLoading] = useState(false);
+  const [rankingError, setRankingError] = useState('');
+  const [rankingRefreshVersion, setRankingRefreshVersion] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
 
@@ -184,6 +190,39 @@ function App() {
   useEffect(() => {
     saveState(state);
   }, [state]);
+
+  useEffect(() => {
+    if (!state.user || isDemoMode || screen !== 'ranking') {
+      setRankingEntries([]);
+      setCurrentUserRanking(null);
+      setRankingError('');
+      setRankingLoading(false);
+      return;
+    }
+
+    let active = true;
+    setRankingLoading(true);
+    setRankingError('');
+
+    getRanking(rankingPeriod)
+      .then((result) => {
+        if (!active) return;
+        setRankingEntries(result.entries);
+        setCurrentUserRanking(result.currentUser);
+        setLastRefresh(new Date());
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        setRankingEntries([]);
+        setCurrentUserRanking(null);
+        setRankingError(getErrorMessage(error));
+      })
+      .finally(() => {
+        if (active) setRankingLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [state.user?.id, isDemoMode, screen, rankingPeriod, rankingRefreshVersion]);
 
   const today = new Date();
   const todayLogs = useMemo(
@@ -427,26 +466,27 @@ function App() {
   }
 
   function refreshRanking() {
-    setRefreshing(true);
-    setLastRefresh(new Date());
-    window.setTimeout(() => setRefreshing(false), 650);
+    if (isDemoMode) {
+      setRefreshing(true);
+      window.setTimeout(() => setRefreshing(false), 650);
+      return;
+    }
+    setRankingRefreshVersion((current) => current + 1);
   }
 
   // Os participantes fictícios existem somente para ilustrar o ranking na demonstração.
-  const isDemoMode = state.user?.id === 'demo-user';
-  const demoRankingRows: RankingEntry[] = isDemoMode ? [
+  const demoRankingRows: DemoRankingEntry[] = isDemoMode ? [
     { id: 'ana', name: 'Ana Clara', day: 2150, week: 12800, month: 48500 },
     { id: 'lucas', name: 'Lucas Martins', day: 1900, week: 11600, month: 43800 },
     { id: 'marina', name: 'Marina Costa', day: 1650, week: 10900, month: 41200 },
     { id: 'pedro', name: 'Pedro Henrique', day: 950, week: 8200, month: 36800 },
     { id: 'bia', name: 'Beatriz Lima', day: 800, week: 7600, month: 33100 },
   ] : [];
-  // O ranking local só existe como ilustração no modo demonstração.
-  // Contas oficiais aguardam a integração com o endpoint do servidor.
-  const rankingRows: RankingEntry[] = isDemoMode ? [
+  // Os totais fictícios continuam restritos à demonstração.
+  const demoRanking: DemoRankingEntry[] = isDemoMode ? [
     ...demoRankingRows,
     {
-      id: 'you',
+      id: 'demo-user',
       name: state.user?.name ?? 'Você',
       day: totalToday,
       week: totalToday * 4.2,
@@ -454,11 +494,29 @@ function App() {
       isYou: true,
     },
   ] : [];
-  const sortedRanking = [...rankingRows].sort((a, b) => {
-    const amountA = rankingPeriod === 'day' ? a.day : rankingPeriod === 'week' ? a.week : a.month;
-    const amountB = rankingPeriod === 'day' ? b.day : rankingPeriod === 'week' ? b.week : b.month;
-    return amountB - amountA;
-  });
+  const sortedDemoRanking = [...demoRanking].sort(
+    (a, b) => b[rankingPeriod] - a[rankingPeriod],
+  );
+  const sortedRanking: RankingEntry[] = isDemoMode
+    ? sortedDemoRanking.map((entry, index) => ({
+        id: entry.id,
+        name: entry.name,
+        position: index + 1,
+        totalMl: entry[rankingPeriod],
+        isYou: entry.isYou,
+      }))
+    : rankingEntries.map((entry) => ({
+        ...entry,
+        isYou: entry.id === state.user?.id,
+      }));
+  const currentUserOutsideTop100 = !isDemoMode &&
+    currentUserRanking !== null &&
+    !rankingEntries.some((entry) => entry.id === currentUserRanking.id)
+    ? { ...currentUserRanking, isYou: true }
+    : null;
+  const displayedRanking = currentUserOutsideTop100
+    ? [...sortedRanking, currentUserOutsideTop100]
+    : sortedRanking;
 
   if (isInitializing) {
     return (
@@ -656,7 +714,7 @@ function App() {
             <section className="ranking-page">
               <div className="page-heading">
                 <div><h1>Ranking</h1></div>
-                <button type="button" className="button button-soft" onClick={refreshRanking} disabled={!isDemoMode}><RefreshCw size={16} className={refreshing ? 'spin' : ''} /> Atualizar</button>
+                <button type="button" className="button button-soft" onClick={refreshRanking} disabled={isDemoMode ? refreshing : rankingLoading}><RefreshCw size={16} className={(isDemoMode ? refreshing : rankingLoading) ? 'spin' : ''} /> Atualizar</button>
               </div>
               <div className="ranking-toolbar">
                 <div className="period-tabs" role="tablist" aria-label="Período do ranking">
@@ -668,28 +726,32 @@ function App() {
               </div>
 
               <div className="ranking-table-card">
-                <div className="ranking-table-heading"><h2>Classificação</h2><span className="people-count"><UserRound size={15} /> {sortedRanking.length} pessoas</span></div>
+                <div className="ranking-table-heading"><h2>Classificação</h2><span className="people-count"><UserRound size={15} /> {isDemoMode ? displayedRanking.length + ' pessoas' : currentUserOutsideTop100 ? 'Top 100 + você' : rankingEntries.length === 100 ? 'Top 100' : rankingEntries.length + ' pessoas'}</span></div>
                 <div className="ranking-table">
-                  {sortedRanking.length > 0 ? sortedRanking.map((entry, index) => {
-                    const amount = rankingPeriod === 'day' ? entry.day : rankingPeriod === 'week' ? entry.week : entry.month;
-                    return (
-                      <div className={entry.isYou ? 'ranking-row is-you' : 'ranking-row'} key={entry.id}>
-                        <span className={'rank-position ' + (index < 3 ? 'top-rank' : '')}>{String(index + 1).padStart(2, '0')}</span>
-                        <div className="rank-avatar">{getInitials(entry.name)}</div>
-                        <div className="rank-user"><strong>{entry.name}</strong>{entry.isYou && <span>Essa é sua posição</span>}</div>
-                        <strong className="rank-volume">{formatMl(amount)}</strong>
-                        {entry.isYou ? <span className="you-badge">VOCÊ</span> : <span className="rank-trend"><ArrowUpRight size={14} /></span>}
-                      </div>
-                    );
-                  }) : (
+                  {!isDemoMode && rankingLoading ? (
+                    <div className="empty-state"><div><strong>Carregando ranking...</strong><p>Buscando os resultados mais recentes.</p></div></div>
+                  ) : !isDemoMode && rankingError ? (
+                    <div className="empty-state" role="alert">
+                      <div className="empty-icon"><RankingIcon size={24} strokeWidth={themeConfig.iconStrokeWidth} /></div>
+                      <div><strong>Não foi possível carregar o ranking</strong><p>{rankingError}</p></div>
+                    </div>
+                  ) : displayedRanking.length > 0 ? displayedRanking.map((entry) => (
+                    <div className={entry.isYou ? 'ranking-row is-you' : 'ranking-row'} key={entry.id}>
+                      <span className={'rank-position ' + (entry.position <= 3 ? 'top-rank' : '')}>{String(entry.position).padStart(2, '0')}</span>
+                      <div className="rank-avatar">{getInitials(entry.name)}</div>
+                      <div className="rank-user"><strong>{entry.name}</strong>{entry.isYou && <span>Essa é sua posição</span>}</div>
+                      <strong className="rank-volume">{formatMl(entry.totalMl)}</strong>
+                      {entry.isYou ? <span className="you-badge">VOCÊ</span> : <span className="rank-trend"><ArrowUpRight size={14} /></span>}
+                    </div>
+                  )) : (
                     <div className="empty-state">
                       <div className="empty-icon"><RankingIcon size={24} strokeWidth={themeConfig.iconStrokeWidth} /></div>
-                      <div><strong>Ranking oficial ainda não está conectado</strong><p>Os resultados compartilhados aparecerão aqui quando a sincronização com o servidor estiver ativa.</p></div>
+                      <div><strong>{isDemoMode ? 'Ranking demonstrativo vazio' : 'Ainda não há participantes no ranking'}</strong><p>{isDemoMode ? 'Os participantes de demonstração aparecerão aqui.' : 'Os resultados aparecerão conforme os usuários registrarem seus consumos.'}</p></div>
                     </div>
                   )}
                 </div>
               </div>
-              <p className="ranking-footnote"><Sparkles size={14} /> {isDemoMode ? 'Modo demonstração: participantes e totais ilustrativos.' : 'O ranking oficial será exibido após a conexão com o servidor.'}</p>
+              <p className="ranking-footnote"><Sparkles size={14} /> {isDemoMode ? 'Modo demonstração: participantes e totais ilustrativos.' : 'Ranking atualizado a partir dos consumos registrados.'}</p>
               {lastRefresh && <span className="refresh-label">Atualizado às {new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(lastRefresh)}</span>}
             </section>
           )}

@@ -15,6 +15,24 @@ export interface TodayWaterResponse {
   logs: WaterLog[];
 }
 
+export type RankingPeriod = 'day' | 'week' | 'month';
+
+export interface RankingEntry {
+  id: string;
+  name: string;
+  position: number;
+  totalMl: number;
+  isYou?: boolean;
+}
+
+export interface RankingResponse {
+  period: RankingPeriod;
+  startsAt: string;
+  endsAt: string;
+  entries: RankingEntry[];
+  currentUser: RankingEntry | null;
+}
+
 export interface AccountData {
   user: ApiUser;
   containers: WaterContainer[];
@@ -224,4 +242,8 @@ export async function updateWaterLog(id: string, consumedAt: string): Promise<Wa
 
 export async function deleteWaterLog(id: string): Promise<void> {
   await request(`/api/water/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
+export async function getRanking(period: RankingPeriod): Promise<RankingResponse> {
+  return request<RankingResponse>(`/api/ranking?period=${period}`);
 }
