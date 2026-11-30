@@ -37,7 +37,12 @@ async function handleApi(request: Request, env: Env): Promise<Response> {
   if (pathname === '/api/water/today') return request.method === 'GET' ? authenticated(request, env, user => getTodayWater(env, user)) : methodNotAllowed(['GET']);
   if (pathname === '/api/water') return request.method === 'POST' ? authenticated(request, env, user => createWaterLog(request, env, user)) : methodNotAllowed(['POST']);
   const logMatch = pathname.match(/^\/api\/water\/([^/]+)$/);
-  if (logMatch) {\n    const id = decodeURIComponent(logMatch[1]);\n    if (request.method === 'PATCH') return authenticated(request, env, user => updateWaterLog(request, env, user, id));\n    if (request.method === 'DELETE') return authenticated(request, env, user => removeWaterLog(env, user, id));\n    return methodNotAllowed(['PATCH', 'DELETE']);\n  }
+  if (logMatch) {
+    const id = decodeURIComponent(logMatch[1]);
+    if (request.method === 'PATCH') return authenticated(request, env, user => updateWaterLog(request, env, user, id));
+    if (request.method === 'DELETE') return authenticated(request, env, user => removeWaterLog(env, user, id));
+    return methodNotAllowed(['PATCH', 'DELETE']);
+  }
   if (pathname === '/api/ranking') return request.method === 'GET' ? authenticated(request, env, user => getRanking(request, env, user)) : methodNotAllowed(['GET']);
   return notFound();
 }
