@@ -56,7 +56,6 @@ export default function AuthPage(props: Props) {
           <div className="auth-form-heading">
             <span className="auth-form-kicker">BEM-VINDO DE VOLTA</span>
             <h2>{authMode === 'register' ? 'Criar conta' : 'Entrar'}</h2>
-            <p>Que bom ter você por aqui.</p>
           </div>
           <form className="auth-form" onSubmit={handleAuth}>
             {authMode === 'register' && (
