@@ -1,0 +1,208 @@
+/* Login refresh: a theme-aware game identity with a 70/30 composition. */
+.brand-mark-hydra {
+  display: block;
+  flex: 0 0 auto;
+  background: var(--color-primary);
+  -webkit-mask: var(--theme-watermark-asset, var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg'))) center / contain no-repeat;
+  mask: var(--theme-watermark-asset, var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg'))) center / contain no-repeat;
+}
+.auth-page {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(360px, 3fr);
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--color-background);
+}
+.auth-world {
+  min-width: 0;
+  min-height: 100svh;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(34px, 5vw, 76px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 42%, var(--color-primary-glow-soft), transparent 65%),
+    linear-gradient(145deg, var(--color-surface-soft), var(--color-background));
+  border-right: 1px solid var(--color-border);
+}
+.auth-hydra-watermark {
+  position: absolute;
+  z-index: -1;
+  inset: -7%;
+  background: var(--color-primary);
+  opacity: .075;
+  -webkit-mask: var(--theme-watermark-asset, var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg'))) center / min(90%, 900px) auto no-repeat;
+  mask: var(--theme-watermark-asset, var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg'))) center / min(90%, 900px) auto no-repeat;
+  pointer-events: none;
+}
+.auth-world-heading, .auth-world-changelog, .auth-world-changelog-link, .auth-world-signature {
+  position: relative;
+  z-index: 1;
+}
+.auth-world-heading {
+  width: min(100%, 760px);
+  margin: 0 auto 26px;
+  text-align: center;
+}
+.auth-world-kicker, .auth-form-kicker {
+  color: var(--color-primary);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .2em;
+}
+.auth-world-heading h1 {
+  display: grid;
+  gap: 5px;
+  margin: 13px 0 8px;
+  color: var(--color-text);
+  font-size: clamp(26px, 3.4vw, 43px);
+  font-weight: 900;
+  letter-spacing: .025em;
+  line-height: 1.08;
+}
+.auth-world-heading h1 span {
+  color: var(--color-primary);
+  font-size: .43em;
+  letter-spacing: .24em;
+}
+.auth-world-heading p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  letter-spacing: .04em;
+}
+.auth-world-changelog {
+  width: min(100%, 680px);
+  margin: 0 auto;
+}
+.auth-world-changelog .changelog-content {
+  max-height: min(42vh, 420px);
+  padding: 18px;
+  background: var(--color-surface-overlay);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-shadow: 0 18px 60px var(--color-shadow-overlay);
+}
+.auth-world-changelog .changelog-intro {
+  font-size: 11px;
+}
+.auth-world-changelog .changelog-version {
+  background: var(--color-surface-soft);
+}
+.auth-world-changelog-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 13px auto 0;
+  padding: 7px 10px;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  font-size: 10px;
+  cursor: pointer;
+}
+.auth-world-changelog-link:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary-muted);
+}
+.auth-world-signature {
+  position: absolute;
+  bottom: 22px;
+  left: 30px;
+  color: var(--color-text-subtle);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .2em;
+}
+.auth-side {
+  min-width: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(22px, 3vw, 46px);
+  background: var(--color-surface);
+}
+.auth-side .auth-panel {
+  width: 100%;
+  max-width: 430px;
+  padding: clamp(24px, 3vw, 38px);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface-overlay);
+  box-shadow: 0 18px 55px var(--color-shadow-overlay);
+}
+.auth-form-heading {
+  margin-bottom: 24px;
+}
+.auth-form-heading h2 {
+  margin: 8px 0 5px;
+  color: var(--color-text);
+  font-size: 25px;
+  letter-spacing: -.04em;
+}
+.auth-form-heading p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 11px;
+}
+.auth-side .auth-form {
+  margin-top: 0;
+}
+.auth-side .auth-submit {
+  min-height: 46px;
+}
+.auth-side .prototype-note {
+  line-height: 1.5;
+}
+.auth-quote {
+  max-width: 390px;
+  margin: 19px 8px 0;
+  color: var(--color-text-muted);
+  opacity: .72;
+  font-size: 10px;
+  font-style: italic;
+  line-height: 1.6;
+  text-align: center;
+}
+@media (max-width: 900px) {
+  .auth-page { grid-template-columns: minmax(0, 6fr) minmax(330px, 4fr); }
+  .auth-world { padding: 28px; }
+  .auth-side { padding: 22px; }
+}
+@media (max-width: 700px) {
+  .auth-page { display: flex; flex-direction: column; min-height: 100svh; overflow: visible; }
+  .auth-side { order: 0; min-height: auto; padding: 28px 18px 12px; }
+  .auth-side .auth-panel { max-width: 460px; padding: 25px 24px 20px; }
+  .auth-world { order: 1; min-height: auto; padding: 30px 18px 58px; border-right: 0; border-top: 1px solid var(--color-border); }
+  .auth-world-heading { margin-bottom: 20px; }
+  .auth-world-heading h1 { font-size: clamp(24px, 7vw, 34px); }
+  .auth-world-changelog .changelog-content { max-height: none; }
+  .auth-world-signature { bottom: 18px; left: 20px; }
+}
+@media (max-width: 420px) {
+  .auth-side { padding: 18px 12px 10px; }
+  .auth-side .auth-panel { padding: 22px 18px 18px; }
+  .auth-world { padding: 26px 12px 54px; }
+  .auth-world-changelog .changelog-content { padding: 13px; }
+}
+
+.auth-world-brand-mark {
+  display: block;
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 13px;
+  background: var(--color-primary);
+  opacity: .9;
+  -webkit-mask: var(--theme-watermark-asset, var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg'))) center / contain no-repeat;
+  mask: var(--theme-watermark-asset, var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg'))) center / contain no-repeat;
+}
