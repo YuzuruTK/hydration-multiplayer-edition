@@ -253,6 +253,8 @@ function App() {
     async function restoreAccount() {
       if (new URLSearchParams(window.location.search).has('reset')) {
         clearSessionToken();
+        clearDemoState();
+        setState(createInitialState());
         setIsInitializing(false);
         return;
       }
