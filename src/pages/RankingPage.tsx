@@ -53,6 +53,6 @@ export default function RankingPage(props: Props) {
               <p className="ranking-footnote"><Sparkles size={14} /> {isDemoMode ? 'Modo demonstração: participantes e totais ilustrativos.' : 'Ranking atualizado a partir dos consumos registrados.'}</p>
               {lastRefresh && <span className="refresh-label">Atualizado às {new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(lastRefresh)}</span>}
             </section>
-          ) : screen === 'history' ? (
+
   );
 }
