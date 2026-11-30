@@ -7,7 +7,6 @@ import {
   ChevronRight,
   LogOut,
   Palette,
-  Plus,
   Settings2,
   UserRound,
   X,
