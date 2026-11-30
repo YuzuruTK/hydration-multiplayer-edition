@@ -80,7 +80,7 @@ export async function readJson(request: Request): Promise<Record<string, unknown
 
   let value: unknown;
   try {
-    value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    value = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(bytes));
   } catch {
     throw new HttpError(400, 'INVALID_JSON', 'O corpo da requisição não contém JSON válido.');
   }
