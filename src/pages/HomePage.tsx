@@ -1,7 +1,7 @@
 import { Check, Clock3, Plus, Pencil, Trash2 } from 'lucide-react';
 import WaterGlass from '../components/WaterGlass';
 import HourlyWaterChart from '../components/HourlyWaterChart';
-import type { ContainerKind } from '../types';
+import type { ContainerKind, WaterContainer, WaterLog } from '../types';
 import { useTheme } from '../theme/ThemeProvider';
 
 type Props = Record<string, any>;
@@ -65,7 +65,7 @@ export default function HomePage(props: Props) {
                   <h2>Registrar água</h2>
                 </div>
                 <div className="container-grid">
-                  {state.containers.map((container) => (
+                  {state.containers.map((container: WaterContainer) => (
                     <div className="container-card" key={container.id}>
                       <button type="button" className="container-add" onClick={() => addWater(container)} aria-label={'Adicionar ' + formatMl(container.amountMl) + ' com ' + container.name}>
                         <div className={'container-illustration ' + container.kind}><ContainerIcon kind={container.kind} /></div>
@@ -97,7 +97,7 @@ export default function HomePage(props: Props) {
                   </div>
                 ) : (
                   <div className="activity-list">
-                    {todayLogs.map((log) => (
+                    {todayLogs.map((log: WaterLog) => (
                       <div className="activity-row" key={log.id}>
                         <div className="activity-icon"><ActivityIcon size={18} strokeWidth={themeConfig.iconStrokeWidth} /></div>
                         <div className="activity-copy"><strong>{log.containerName}</strong><span><Clock3 size={13} /> {new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(log.consumedAt))}</span></div>
