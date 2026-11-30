@@ -91,7 +91,10 @@ async function request<T>(
 
   const payload = await response.json().catch(() => null) as ApiErrorBody | null;
   if (!response.ok) {
-    if (response.status === 401 && options.authenticated !== false) clearSessionToken();
+    if (response.status === 401 && options.authenticated !== false) {
+      clearSessionToken();
+      window.dispatchEvent(new Event('hydration:session-expired'));
+    }
     throw new ApiError(
       response.status,
       payload?.error?.message ?? 'O servidor não conseguiu concluir a solicitação.',
@@ -116,6 +119,7 @@ export async function registerAccount(data: {
 }
 
 export async function login(email: string, password: string): Promise<ApiUser> {
+  clearSessionToken();
   const result = await request<{ token: string; user: ApiUser }>('/api/auth/login', {
     method: 'POST',
     authenticated: false,
