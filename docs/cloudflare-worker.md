@@ -11,14 +11,14 @@ Frontend React e API são servidos pelo mesmo Worker; D1 guarda contas e dados d
 - API privada recebe `Authorization: Bearer <token>`.
 - O secret de assinatura é configurado como Worker secret `JWT_SECRET` e deve conter pelo menos 32 bytes aleatórios.
 - O login permite até 10 tentativas por IP a cada 60 segundos.
-- O cadastro permite até 3 tentativas por IP a cada hora.
+- O cadastro permite até 3 tentativas por IP a cada 60 segundos.
 - Corpos JSON são limitados a 16 KiB, lidos em fluxo, e campos desconhecidos são rejeitados nas operações de escrita.
 - Alterações de perfil, recipientes e registros de consumo são vinculadas ao ID do usuário autenticado.
 - As respostas da API não são armazenadas em cache.
 
 O JWT é stateless: o endpoint de logout confirma a operação, enquanto o frontend remove o token local. Um token já emitido continua válido até expirar; revogação imediata exigiria armazenamento de sessões ou uma lista de bloqueio, que não faz parte desta versão.
 
-Ainda não há confirmação de e-mail nem recuperação de senha. Os limites de autenticação usam o recurso Rate Limiting do Cloudflare e são aplicados por endereço IP.
+Ainda não há confirmação de e-mail nem recuperação de senha. Os limites de autenticação usam o recurso Rate Limiting do Cloudflare e são aplicados por endereço IP. A contagem é aproximada e independente por localização da rede Cloudflare; não equivale a um bloqueio global rígido.
 
 ## Configuração
 
