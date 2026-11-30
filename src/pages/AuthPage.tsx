@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronRight } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, ScrollText } from 'lucide-react';
 
 type Props = Record<string, any>;
 
@@ -6,7 +6,7 @@ export default function AuthPage(props: Props) {
   const {
     BrandMark, handleAuth, authMode, authName, setAuthName, authEmail,
     setAuthEmail, authPassword, setAuthPassword, authWeight, setAuthWeight,
-    authError, isBusy, setAuthMode, setAuthError, enterDemo,
+    authError, isBusy, setAuthMode, setAuthError, enterDemo, openChangelog,
   } = props;
 
   return (
@@ -63,6 +63,7 @@ export default function AuthPage(props: Props) {
             </button>
           </div>
           <button type="button" className="demo-link" onClick={enterDemo}>Entrar na demonstração <ArrowUpRight size={15} /></button>
+          <button type="button" className="changelog-login-link" onClick={openChangelog}><ScrollText size={14} /> Ver novidades e atualizações</button>
           <p className="prototype-note">Contas oficiais sincronizam com o servidor. A demonstração usa dados locais.</p>
         </div>
       </div>

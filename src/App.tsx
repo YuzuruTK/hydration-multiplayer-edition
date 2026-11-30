@@ -23,7 +23,7 @@ import AuthPage from './pages/AuthPage';
 
 
 type MainScreen = 'home' | 'ranking' | 'history' | 'profile';
-type ModalType = 'container' | 'goal' | 'log' | null;
+type ModalType = 'container' | 'goal' | 'log' | 'changelog' | null;
 
 const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
   weekday: 'long',
@@ -38,6 +38,28 @@ const shortDateFormatter = new Intl.DateTimeFormat('pt-BR', {
 
 const numberFormatter = new Intl.NumberFormat('pt-BR');
 const HISTORY_TIME_ZONE = 'America/Sao_Paulo';
+
+const CHANGELOG_ENTRIES = [
+  {
+    version: '0.1.0',
+    label: 'Em desenvolvimento',
+    date: 'Novembro de 2026',
+    items: [
+      'Gerenciamento de perfil e organização das telas principais.',
+      'Reforço da autenticação, validação da API e proteção dos dados.',
+      'Testes automatizados e melhorias na documentação do projeto.',
+    ],
+  },
+  {
+    version: 'Próxima versão',
+    label: 'Planejado',
+    date: '',
+    items: [
+      'Exportação dos dados e opção de exclusão da conta.',
+      'Conquistas, objetivos e elementos de gamificação.',
+    ],
+  },
+];
 
 function getDateKey(date: Date): string {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -556,6 +578,10 @@ function App() {
     }
   }
 
+  function openChangelog() {
+    setModal('changelog');
+  }
+
   function openGoalModal() {
     setGoalInput(String(state.goalMl));
     setModal('goal');
@@ -685,7 +711,7 @@ function App() {
     : sortedRanking;
 
   const screenProps = {
-    getGreeting, greetingName, getInitials, openGoalModal, Settings2, formatMl, totalToday, goal,
+    getGreeting, greetingName, getInitials, openGoalModal, openChangelog, Settings2, formatMl, totalToday, goal,
     progress, remaining, themeConfig, ActivityIcon, todayLogs, state, addWater,
     openEditContainer, removeContainer, openNewContainer, HomeIcon, openEditLog,
     deleteLog, refreshRanking, isDemoMode, refreshing,
@@ -710,7 +736,7 @@ function App() {
     return <AuthPage {...{
       BrandMark, handleAuth, authMode, authName, setAuthName, authEmail,
       setAuthEmail, authPassword, setAuthPassword, authWeight, setAuthWeight,
-      authError, isBusy, setAuthMode, setAuthError, enterDemo,
+      authError, isBusy, setAuthMode, setAuthError, enterDemo, openChangelog,
     }} />;
   }
 
@@ -768,10 +794,24 @@ function App() {
         <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setModal(null); }}>
           <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
             <div className="modal-heading">
-              <div><span className="eyebrow">{modal === 'goal' ? 'SEU RITMO, SUAS REGRAS' : modal === 'log' ? 'AJUSTE SEU REGISTRO' : 'PERSONALIZE SEU DIA'}</span><h2 id="modal-title">{modal === 'goal' ? 'Ajustar meta diária' : modal === 'log' ? 'Editar horário' : editingContainer ? 'Editar recipiente' : 'Novo recipiente'}</h2></div>
+              <div><span className="eyebrow">{modal === 'changelog' ? 'ACOMPANHE O PROJETO' : modal === 'goal' ? 'SEU RITMO, SUAS REGRAS' : modal === 'log' ? 'AJUSTE SEU REGISTRO' : 'PERSONALIZE SEU DIA'}</span><h2 id="modal-title">{modal === 'changelog' ? 'Novidades do Hydration' : modal === 'goal' ? 'Ajustar meta diária' : modal === 'log' ? 'Editar horário' : editingContainer ? 'Editar recipiente' : 'Novo recipiente'}</h2></div>
               <button type="button" className="icon-button" aria-label="Fechar" onClick={() => setModal(null)}><X size={19} /></button>
             </div>
-            {modal === 'goal' ? (
+            {modal === 'changelog' ? (
+              <div className="changelog-content">
+                <p className="changelog-intro">O Hydration está em construção. Aqui você acompanha, de forma resumida, o que já chegou e o que estamos preparando.</p>
+                {CHANGELOG_ENTRIES.map((entry) => (
+                  <section className="changelog-version" key={entry.version}>
+                    <div className="changelog-version-heading">
+                      <div><strong>{entry.version}</strong>{entry.date && <span>{entry.date}</span>}</div>
+                      <span className={entry.label === 'Planejado' ? 'changelog-status planned' : 'changelog-status'}>{entry.label}</span>
+                    </div>
+                    <ul>{entry.items.map((item) => <li key={item}>{item}</li>)}</ul>
+                  </section>
+                ))}
+                <p className="changelog-footnote">As funcionalidades planejadas podem mudar até o lançamento.</p>
+              </div>
+            ) : modal === 'goal' ? (
               <form className="modal-form" onSubmit={saveGoal}>
                 <label className="field-label">Sua meta diária (ml)<input type="number" min="300" max="6000" step="50" value={goalInput} onChange={(event) => setGoalInput(event.target.value)} autoFocus /></label>
                 <div className="modal-tip"><GoalIcon size={18} strokeWidth={themeConfig.iconStrokeWidth} /><p>Uma estimativa inicial simples é 35 ml por kg de peso. Você pode ajustar esse valor como preferir; ele não substitui orientação profissional.</p></div>
