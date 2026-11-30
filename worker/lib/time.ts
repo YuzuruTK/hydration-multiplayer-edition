@@ -88,3 +88,55 @@ export function getPeriodRange(
 export function getTodayRange(now: Date, timeZone: string): PeriodRange {
   return getPeriodRange('day', now, timeZone);
 }
+
+
+export function parseDateKey(value: string): DateParts | null {
+  const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(value);
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day, 12));
+
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() + 1 !== month ||
+    date.getUTCDate() !== day
+  ) return null;
+
+  return { year, month, day };
+}
+
+export function getDateRange(from: string, to: string, timeZone: string): PeriodRange {
+  const startDate = parseDateKey(from);
+  const finalDate = parseDateKey(to);
+  if (!startDate || !finalDate) {
+    throw new RangeError('Intervalo de datas inválido.');
+  }
+
+  return {
+    start: localMidnightToUtc(startDate, timeZone),
+    end: localMidnightToUtc(addCalendarDays(finalDate, 1), timeZone),
+  };
+}
+
+export function getDateKey(date: Date, timeZone: string): string {
+  const parts = getDateParts(date, timeZone);
+  return [
+    String(parts.year).padStart(4, '0'),
+    String(parts.month).padStart(2, '0'),
+    String(parts.day).padStart(2, '0'),
+  ].join('-');
+}
+
+export function getDateKeyDistance(from: string, to: string): number | null {
+  const startDate = parseDateKey(from);
+  const endDate = parseDateKey(to);
+  if (!startDate || !endDate) return null;
+
+  return Math.round((
+    Date.UTC(endDate.year, endDate.month - 1, endDate.day) -
+    Date.UTC(startDate.year, startDate.month - 1, startDate.day)
+  ) / 86_400_000);
+}
