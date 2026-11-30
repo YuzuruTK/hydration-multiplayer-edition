@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { FormEvent } from 'react';
 import { ArrowUpRight, ChevronRight, ScrollText } from 'lucide-react';
 
 type Props = Record<string, any>;
@@ -24,7 +25,7 @@ export default function AuthPage(props: Props) {
     setConfirmation('');
   }
 
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     if (isForgot) {
       handleForgotPassword(event);
     } else if (isReset) {
