@@ -114,7 +114,7 @@ export const THEME_CONFIG: Record<ThemeName, ThemeConfig> = {
   },
   'ocean-green': {
     name: 'Ocean Green',
-    selectorLabel: 'Ocean Green · Osaka Jade',
+    selectorLabel: 'Osaka Jade',
     colorScheme: 'dark',
     vessel: 'potion',
     iconStrokeWidth: 1.8,
