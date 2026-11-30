@@ -1,4 +1,5 @@
 import { ArrowUpRight, CalendarDays, RefreshCw, Sparkles, UserRound } from 'lucide-react';
+import type { RankingEntry } from '../lib/api';
 
 type Props = Record<string, any>;
 
@@ -6,7 +7,7 @@ export default function RankingPage(props: Props) {
   const {
     refreshRanking, isDemoMode, refreshing, rankingLoading, rankingPeriod,
     setRankingPeriod, today, shortDateFormatter, currentUserOutsideTop100,
-    displayedRanking, rankingError, RankingIcon, themeConfig, getInitials,
+    displayedRanking, rankingEntries, rankingError, RankingIcon, themeConfig, getInitials,
     formatMl, lastRefresh,
   } = props;
   return (
@@ -34,7 +35,7 @@ export default function RankingPage(props: Props) {
                       <div className="empty-icon"><RankingIcon size={24} strokeWidth={themeConfig.iconStrokeWidth} /></div>
                       <div><strong>Não foi possível carregar o ranking</strong><p>{rankingError}</p></div>
                     </div>
-                  ) : displayedRanking.length > 0 ? displayedRanking.map((entry) => (
+                  ) : displayedRanking.length > 0 ? displayedRanking.map((entry: RankingEntry) => (
                     <div className={entry.isYou ? 'ranking-row is-you' : 'ranking-row'} key={entry.id}>
                       <span className={'rank-position ' + (entry.position <= 3 ? 'top-rank' : '')}>{String(entry.position).padStart(2, '0')}</span>
                       <div className="rank-avatar">{getInitials(entry.name)}</div>
