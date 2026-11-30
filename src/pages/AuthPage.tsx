@@ -1,6 +1,8 @@
-import { ArrowUpRight, ChevronRight, ScrollText } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, Palette, ScrollText } from 'lucide-react';
 import { useState } from 'react';
 import ChangelogPanel from '../components/ChangelogPanel';
+import { useTheme, type ThemeName } from '../theme/ThemeProvider';
+import { THEME_CONFIG, THEME_NAMES } from '../theme/themeConfig';
 
 const LOGIN_QUOTES = [
   'Às vezes até mesmo água pode ter um gosto bom quando se está com sede.',
@@ -19,6 +21,7 @@ export default function AuthPage(props: Props) {
     authError, isBusy, setAuthMode, setAuthError, enterDemo, openChangelog,
   } = props;
   const [quote] = useState(() => LOGIN_QUOTES[Math.floor(Math.random() * LOGIN_QUOTES.length)]);
+  const { theme, setTheme } = useTheme();
 
   return (
     <main className="auth-page">
@@ -40,6 +43,15 @@ export default function AuthPage(props: Props) {
       </section>
 
       <section className="auth-side">
+        <div className="auth-theme-picker">
+          <Palette size={15} aria-hidden="true" />
+          <label htmlFor="auth-theme-select">Tema</label>
+          <select id="auth-theme-select" aria-label="Tema visual" value={theme} onChange={(event) => setTheme(event.target.value as ThemeName)}>
+            {THEME_NAMES.map((themeName) => (
+              <option key={themeName} value={themeName}>{THEME_CONFIG[themeName].selectorLabel}</option>
+            ))}
+          </select>
+        </div>
         <div className="auth-panel">
           <div className="auth-form-heading">
             <span className="auth-form-kicker">BEM-VINDO DE VOLTA</span>
