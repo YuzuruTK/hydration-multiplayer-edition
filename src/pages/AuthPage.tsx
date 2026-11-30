@@ -4,11 +4,10 @@ import ChangelogPanel from '../components/ChangelogPanel';
 
 const LOGIN_QUOTES = [
   'Às vezes até mesmo água pode ter um gosto bom quando se está com sede.',
-  'Até os maiores aventureiros precisam recuperar suas energias.',
-  'A jornada é longa. Um gole de cada vez.',
+  'Um gole de cada vez já faz diferença.',
   'Dizem que até dragões precisam se hidratar.',
   'Nem toda poção lendária precisa brilhar.',
-  'A próxima fase pode esperar alguns segundos. Sua água, não.',
+  'Não precisa esperar a sede chegar para beber água.',
 ];
 
 type Props = Record<string, any>;
@@ -29,7 +28,7 @@ export default function AuthPage(props: Props) {
           <span className="auth-world-brand-mark" aria-hidden="true" />
           <span className="auth-world-kicker">MULTIPLAYER EXPERIENCE</span>
           <h1>HYDRATION <span>MULTIPLAYER EDITION</span></h1>
-          <p>Entre na disputa. Evolua no seu ritmo.</p>
+          <p>{new Date().getHours() >= 18 ? 'Bora tomar uma' : 'Beba Água'}</p>
         </header>
         <div className="auth-world-changelog">
           <ChangelogPanel />
@@ -44,8 +43,8 @@ export default function AuthPage(props: Props) {
         <div className="auth-panel">
           <div className="auth-form-heading">
             <span className="auth-form-kicker">BEM-VINDO DE VOLTA</span>
-            <h2>{authMode === 'register' ? 'Criar conta' : 'Entrar no jogo'}</h2>
-            <p>A sua próxima conquista começa aqui.</p>
+            <h2>{authMode === 'register' ? 'Criar conta' : 'Entrar'}</h2>
+            <p>Que bom ter você por aqui.</p>
           </div>
           <form className="auth-form" onSubmit={handleAuth}>
             {authMode === 'register' && (
