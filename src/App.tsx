@@ -785,7 +785,7 @@ function App() {
             <CalendarDays size={19} strokeWidth={themeConfig.iconStrokeWidth} /> <span>Histórico</span>
           </button>
           <button type="button" className={screen === 'profile' ? 'nav-item active' : 'nav-item'} onClick={openProfile}>
-            <UserRound size={19} strokeWidth={themeConfig.iconStrokeWidth} /> <span>Meu perfil</span>
+            <UserRound size={19} strokeWidth={themeConfig.iconStrokeWidth} /> <span>Perfil</span>
           </button>
         </nav>
 
