@@ -206,3 +206,39 @@
   -webkit-mask: var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg')) center / contain no-repeat;
   mask: var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg')) center / contain no-repeat;
 }
+
+ 
+.auth-theme-picker {
+  width: 100%;
+  max-width: 430px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0 auto 14px;
+  color: var(--color-text-muted);
+  font-size: 11px;
+}
+.auth-theme-picker svg {
+  color: var(--color-primary);
+}
+.auth-theme-picker select {
+  max-width: 150px;
+  padding: 7px 28px 7px 10px;
+  color: var(--color-text);
+  background: var(--color-surface-overlay);
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  font: inherit;
+  cursor: pointer;
+}
+.auth-theme-picker select:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+@media (max-width: 700px) {
+  .auth-theme-picker {
+    max-width: 460px;
+    margin-bottom: 12px;
+  }
+}
