@@ -54,6 +54,7 @@ const CHANGELOG_ENTRIES = [
   {
     version: 'Próxima versão',
     label: 'Planejado',
+    date: '',
     items: [
       'Exportação dos dados e opção de exclusão da conta.',
       'Conquistas, objetivos e elementos de gamificação.',
