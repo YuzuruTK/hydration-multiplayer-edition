@@ -89,3 +89,12 @@ npx wrangler d1 migrations apply hydratation-multiplayer-edition --remote
 ```
 
 A rota de cadastro agora retorna um erro explícito quando detectar tabelas ou colunas ausentes, e os logs do Worker registram a mensagem interna do D1 para facilitar a investigação de outras falhas.
+
+
+## Perfil da conta
+
+- `GET /api/me` retorna os dados do usuário autenticado.
+- `PATCH /api/me` atualiza nome, peso, altura e meta diária.
+- O endpoint valida nome (1–60 caracteres), peso (30–250 kg), altura (100–250 cm) e meta (300–6000 ml).
+- A atualização é restrita ao usuário da sessão e não exige migration.
+- O e-mail permanece somente leitura nesta versão; alteração de e-mail e senha não fazem parte do gerenciamento de perfil atual.
