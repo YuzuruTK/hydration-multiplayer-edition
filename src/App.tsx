@@ -113,7 +113,7 @@ function buildLocalHistory(logs: WaterLog[], goalMl: number, dayCount: number): 
 
 function formatHistoryDate(dateKey: string, options: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long' }): string {
   return new Intl.DateTimeFormat('pt-BR', { ...options, timeZone: HISTORY_TIME_ZONE })
-    .format(new Date(dateKey + 'T12:00:00'));
+    .format(new Date(dateKey + 'T12:00:00Z'));
 }
 
 function isSameDay(left: string | Date, right: Date): boolean {
