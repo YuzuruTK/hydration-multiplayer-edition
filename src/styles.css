@@ -643,3 +643,14 @@ h1, h2, h3, strong,
   .auth-world { padding: 26px 12px 54px; }
   .auth-world-changelog .changelog-content { padding: 13px; }
 }
+
+.auth-world-brand-mark {
+  display: block;
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 13px;
+  background: var(--color-primary);
+  opacity: .9;
+  -webkit-mask: url('/assets/hydra-mark.svg') center / contain no-repeat;
+  mask: url('/assets/hydra-mark.svg') center / contain no-repeat;
+}
