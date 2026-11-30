@@ -22,6 +22,7 @@ export interface RankingEntry {
   name: string;
   position: number;
   totalMl: number;
+  isYou?: boolean;
 }
 
 export interface RankingResponse {
