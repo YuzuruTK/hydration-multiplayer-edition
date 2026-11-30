@@ -12,6 +12,7 @@ Frontend React e API são servidos pelo mesmo Worker; D1 guarda contas e dados d
 - O secret de assinatura é configurado como Worker secret `JWT_SECRET` e deve conter pelo menos 32 bytes aleatórios.
 - O login permite até 10 tentativas por IP a cada 60 segundos.
 - O cadastro permite até 3 tentativas por IP a cada 60 segundos.
+- Operações autenticadas de escrita permitem até 60 chamadas por usuário a cada 60 segundos.
 - Corpos JSON são limitados a 16 KiB, lidos em fluxo, e campos desconhecidos são rejeitados nas operações de escrita.
 - Alterações de perfil, recipientes e registros de consumo são vinculadas ao ID do usuário autenticado.
 - As respostas da API não são armazenadas em cache.
@@ -26,7 +27,7 @@ Worker: `hydration-multiplayer-edition`
 D1: `hydratation-multiplayer-edition` (nome legado do recurso já provisionado no Cloudflare; mantido para preservar a conexão com o banco existente)
 Binding D1: `DB`
 Binding assets: `ASSETS`
-Bindings de limite: `AUTH_LOGIN_LIMITER` e `AUTH_REGISTER_LIMITER`
+Bindings de limite: `AUTH_LOGIN_LIMITER`, `AUTH_REGISTER_LIMITER` e `API_WRITE_LIMITER`
 Fuso: `America/Sao_Paulo`
 
 Configure um secret forte (32 bytes aleatórios ou mais):
