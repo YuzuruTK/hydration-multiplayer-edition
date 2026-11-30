@@ -90,7 +90,7 @@ export default function HistoryPage(props: Props) {
                       </div>
                     ) : (
                       <div className="history-day-list">
-                        {[...historyData.days].reverse().filter((day: HistoryDay) => day.logsCount > 0).map((day) => {
+                        {[...historyData.days].reverse().filter((day: HistoryDay) => day.logsCount > 0).map((day: HistoryDay) => {
                           const dayLogs = historyData.logs
                             .filter((log: WaterLog) => getDateKey(new Date(log.consumedAt)) === day.date)
                             .sort((a: WaterLog, b: WaterLog) => new Date(b.consumedAt).getTime() - new Date(a.consumedAt).getTime());
