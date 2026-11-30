@@ -3,8 +3,8 @@
   display: block;
   flex: 0 0 auto;
   background: var(--color-primary);
-  -webkit-mask: var(--theme-watermark-asset, var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg'))) center / contain no-repeat;
-  mask: var(--theme-watermark-asset, var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg'))) center / contain no-repeat;
+  -webkit-mask: var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg')) center / contain no-repeat;
+  mask: var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg')) center / contain no-repeat;
 }
 .auth-page {
   min-height: 100svh;
@@ -203,6 +203,6 @@
   margin: 0 auto 13px;
   background: var(--color-primary);
   opacity: .9;
-  -webkit-mask: var(--theme-watermark-asset, var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg'))) center / contain no-repeat;
-  mask: var(--theme-watermark-asset, var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg'))) center / contain no-repeat;
+  -webkit-mask: var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg')) center / contain no-repeat;
+  mask: var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg')) center / contain no-repeat;
 }
