@@ -1,4 +1,4 @@
-import { Activity, CalendarDays, Clock3, RefreshCw } from 'lucide-react';
+import { CalendarDays, Clock3, RefreshCw } from 'lucide-react';
 import DailyWaterChart from '../components/DailyWaterChart';
 
 type Props = Record<string, any>;
