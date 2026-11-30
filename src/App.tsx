@@ -5,25 +5,17 @@ import {
   CalendarDays,
   Check,
   ChevronRight,
-  Clock3,
   LogOut,
-  Pencil,
   Palette,
   Plus,
-  RefreshCw,
   Settings2,
-  Sparkles,
-  Trash2,
   UserRound,
   X,
 } from 'lucide-react';
-import WaterGlass from './components/WaterGlass';
-import HourlyWaterChart from './components/HourlyWaterChart';
-import DailyWaterChart from './components/DailyWaterChart';
 import { clearDemoState, createInitialState, loadState, saveState } from './lib/storage';
 import { clearSessionToken, login, logout as apiLogout, registerAccount, restoreSession, loadAccountData, createContainer as apiCreateContainer, updateContainer as apiUpdateContainer, deleteContainer as apiDeleteContainer, createWaterLog, updateWaterLog, deleteWaterLog, updateProfile, getRanking, getWaterHistory } from './lib/api';
 import type { RankingEntry, RankingPeriod, WaterHistoryResponse } from './lib/api';
-import type { ContainerKind, PersistedState, User, WaterContainer, WaterLog } from './types';
+import type { PersistedState, User, WaterContainer, WaterLog } from './types';
 import { useTheme, type ThemeName } from './theme/ThemeProvider';
 import { THEME_CONFIG, THEME_NAMES } from './theme/themeConfig';
 import HomePage from './pages/HomePage';
@@ -146,17 +138,6 @@ function formatMl(amount: number): string {
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Ocorreu um erro inesperado. Tente novamente.';
-}
-
-function ContainerIcon({ kind }: { kind: ContainerKind }) {
-  const { config } = useTheme();
-  const Icon = kind === 'bottle'
-    ? config.icons.containerBottle
-    : kind === 'cup'
-      ? config.icons.containerCup
-      : config.icons.containerGlass;
-
-  return <Icon size={21} strokeWidth={config.iconStrokeWidth} />;
 }
 
 function BrandMark() {
@@ -709,7 +690,7 @@ function App() {
     getGreeting, greetingName, openGoalModal, Settings2, formatMl, totalToday, goal,
     progress, remaining, themeConfig, ActivityIcon, todayLogs, state, addWater,
     openEditContainer, removeContainer, openNewContainer, HomeIcon, openEditLog,
-    deleteLog, useTheme: () => useTheme(), refreshRanking, isDemoMode, refreshing,
+    deleteLog, refreshRanking, isDemoMode, refreshing,
     rankingLoading, rankingPeriod, setRankingPeriod, today, shortDateFormatter,
     currentUserOutsideTop100, displayedRanking, rankingError, RankingIcon,
     lastRefresh, setHistoryRefreshVersion, historyDayCount, setHistoryDayCount,
