@@ -1,5 +1,7 @@
 import { CalendarDays, Clock3, RefreshCw } from 'lucide-react';
 import DailyWaterChart from '../components/DailyWaterChart';
+import type { HistoryDay } from '../lib/api';
+import type { WaterLog } from '../types';
 
 type Props = Record<string, any>;
 
@@ -19,7 +21,7 @@ export default function HistoryPage(props: Props) {
                 <button
                   type="button"
                   className="button button-soft"
-                  onClick={() => setHistoryRefreshVersion((current) => current + 1)}
+                  onClick={() => setHistoryRefreshVersion((current: number) => current + 1)}
                   disabled={historyLoading}
                 >
                   <RefreshCw size={16} className={historyLoading ? 'spin' : ''} /> Atualizar
@@ -48,7 +50,7 @@ export default function HistoryPage(props: Props) {
                     <article className="history-stat-card">
                       <span>Total no período</span>
                       <strong>{formatMl(historyData.totalMl)}</strong>
-                      <small>{historyData.days.reduce((sum, day) => sum + day.logsCount, 0)} registros</small>
+                      <small>{historyData.days.reduce((sum: number, day: HistoryDay) => sum + day.logsCount, 0)} registros</small>
                     </article>
                     <article className="history-stat-card">
                       <span>Média diária</span>
@@ -88,10 +90,10 @@ export default function HistoryPage(props: Props) {
                       </div>
                     ) : (
                       <div className="history-day-list">
-                        {[...historyData.days].reverse().filter((day) => day.logsCount > 0).map((day) => {
+                        {[...historyData.days].reverse().filter((day: HistoryDay) => day.logsCount > 0).map((day) => {
                           const dayLogs = historyData.logs
-                            .filter((log) => getDateKey(new Date(log.consumedAt)) === day.date)
-                            .sort((a, b) => new Date(b.consumedAt).getTime() - new Date(a.consumedAt).getTime());
+                            .filter((log: WaterLog) => getDateKey(new Date(log.consumedAt)) === day.date)
+                            .sort((a: WaterLog, b: WaterLog) => new Date(b.consumedAt).getTime() - new Date(a.consumedAt).getTime());
                           return (
                             <section className="history-day-group" key={day.date}>
                               <div className="history-day-heading">
@@ -99,7 +101,7 @@ export default function HistoryPage(props: Props) {
                                 <span>{formatMl(day.totalMl)} · {day.logsCount} registros</span>
                               </div>
                               <div className="activity-list">
-                                {dayLogs.map((log) => (
+                                {dayLogs.map((log: WaterLog) => (
                                   <div className="activity-row" key={log.id}>
                                     <div className="activity-icon"><ActivityIcon size={18} strokeWidth={themeConfig.iconStrokeWidth} /></div>
                                     <div className="activity-copy">
