@@ -20,7 +20,7 @@ import {
 import WaterGlass from './components/WaterGlass';
 import HourlyWaterChart from './components/HourlyWaterChart';
 import { clearDemoState, createInitialState, loadState, saveState } from './lib/storage';
-import { clearSessionToken, login, logout as apiLogout, registerAccount, loadAccountData, createContainer as apiCreateContainer, updateContainer as apiUpdateContainer, deleteContainer as apiDeleteContainer, createWaterLog, updateWaterLog, deleteWaterLog, updateProfile } from './lib/api';
+import { clearSessionToken, login, logout as apiLogout, registerAccount, restoreSession, loadAccountData, createContainer as apiCreateContainer, updateContainer as apiUpdateContainer, deleteContainer as apiDeleteContainer, createWaterLog, updateWaterLog, deleteWaterLog, updateProfile } from './lib/api';
 import type { ContainerKind, PersistedState, User, WaterContainer, WaterLog } from './types';
 import { useTheme, type ThemeName } from './theme/ThemeProvider';
 import { THEME_CONFIG, THEME_NAMES } from './theme/themeConfig';
@@ -63,6 +63,10 @@ function formatTime(date: Date): string {
 
 function formatMl(amount: number): string {
   return numberFormatter.format(Math.round(amount)) + ' ml';
+}
+
+function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : 'Ocorreu um erro inesperado. Tente novamente.';
 }
 
 function ContainerIcon({ kind }: { kind: ContainerKind }) {
@@ -142,7 +146,7 @@ function App() {
       }
 
       try {
-        const user = await (await import('./lib/api')).restoreSession();
+        const user = await restoreSession();
         if (!active || !user) return;
 
         const account = await loadAccountData();
