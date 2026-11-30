@@ -315,17 +315,19 @@ function App() {
     { id: 'pedro', name: 'Pedro Henrique', day: 950, week: 8200, month: 36800 },
     { id: 'bia', name: 'Beatriz Lima', day: 800, week: 7600, month: 33100 },
   ] : [];
-  const rankingRows: RankingEntry[] = [
+  // O ranking local só existe como ilustração no modo demonstração.
+  // Contas oficiais aguardam a integração com o endpoint do servidor.
+  const rankingRows: RankingEntry[] = isDemoMode ? [
     ...demoRankingRows,
     {
-      id: state.user?.id ?? 'you',
+      id: 'you',
       name: state.user?.name ?? 'Você',
       day: totalToday,
       week: totalToday * 4.2,
       month: totalToday * 17,
       isYou: true,
     },
-  ];
+  ] : [];
   const sortedRanking = [...rankingRows].sort((a, b) => {
     const amountA = rankingPeriod === 'day' ? a.day : rankingPeriod === 'week' ? a.week : a.month;
     const amountB = rankingPeriod === 'day' ? b.day : rankingPeriod === 'week' ? b.week : b.month;
@@ -519,7 +521,7 @@ function App() {
             <section className="ranking-page">
               <div className="page-heading">
                 <div><h1>Ranking</h1></div>
-                <button type="button" className="button button-soft" onClick={refreshRanking}><RefreshCw size={16} className={refreshing ? 'spin' : ''} /> Atualizar</button>
+                <button type="button" className="button button-soft" onClick={refreshRanking} disabled={!isDemoMode}><RefreshCw size={16} className={refreshing ? 'spin' : ''} /> Atualizar</button>
               </div>
               <div className="ranking-toolbar">
                 <div className="period-tabs" role="tablist" aria-label="Período do ranking">
@@ -533,7 +535,7 @@ function App() {
               <div className="ranking-table-card">
                 <div className="ranking-table-heading"><h2>Classificação</h2><span className="people-count"><UserRound size={15} /> {sortedRanking.length} pessoas</span></div>
                 <div className="ranking-table">
-                  {sortedRanking.map((entry, index) => {
+                  {sortedRanking.length > 0 ? sortedRanking.map((entry, index) => {
                     const amount = rankingPeriod === 'day' ? entry.day : rankingPeriod === 'week' ? entry.week : entry.month;
                     return (
                       <div className={entry.isYou ? 'ranking-row is-you' : 'ranking-row'} key={entry.id}>
@@ -544,10 +546,15 @@ function App() {
                         {entry.isYou ? <span className="you-badge">VOCÊ</span> : <span className="rank-trend"><ArrowUpRight size={14} /></span>}
                       </div>
                     );
-                  })}
+                  }) : (
+                    <div className="empty-state">
+                      <div className="empty-icon"><RankingIcon size={24} strokeWidth={themeConfig.iconStrokeWidth} /></div>
+                      <div><strong>Ranking oficial ainda não está conectado</strong><p>Os resultados compartilhados aparecerão aqui quando a sincronização com o servidor estiver ativa.</p></div>
+                    </div>
+                  )}
                 </div>
               </div>
-              <p className="ranking-footnote"><Sparkles size={14} /> {isDemoMode ? 'Modo demonstração: participantes fictícios ilustram o ranking.' : 'Participantes fictícios são exibidos somente no modo demonstração.'}</p>
+              <p className="ranking-footnote"><Sparkles size={14} /> {isDemoMode ? 'Modo demonstração: participantes e totais ilustrativos.' : 'O ranking oficial será exibido após a conexão com o servidor.'}</p>
               {lastRefresh && <span className="refresh-label">Atualizado às {new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(lastRefresh)}</span>}
             </section>
           )}
