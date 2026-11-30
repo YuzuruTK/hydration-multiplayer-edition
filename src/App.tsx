@@ -27,7 +27,7 @@ import type { ContainerKind, PersistedState, User, WaterContainer, WaterLog } fr
 import { useTheme, type ThemeName } from './theme/ThemeProvider';
 import { THEME_CONFIG, THEME_NAMES } from './theme/themeConfig';
 
-type MainScreen = 'home' | 'ranking' | 'history';
+type MainScreen = 'home' | 'ranking' | 'history' | 'profile';
 type ModalType = 'container' | 'goal' | 'log' | null;
 
 const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
@@ -220,6 +220,12 @@ function App() {
   const [historyError, setHistoryError] = useState('');
   const [historyRefreshVersion, setHistoryRefreshVersion] = useState(0);
   const [historyLastRefresh, setHistoryLastRefresh] = useState<Date | null>(null);
+  const [profileName, setProfileName] = useState('');
+  const [profileWeight, setProfileWeight] = useState('70');
+  const [profileHeight, setProfileHeight] = useState('170');
+  const [profileGoal, setProfileGoal] = useState('2450');
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileSaved, setProfileSaved] = useState(false);
 
   useEffect(() => {
     const handleSessionExpired = () => {
@@ -586,6 +592,61 @@ function App() {
     }
   }
 
+  function openProfile() {
+    if (!state.user) return;
+    setProfileName(state.user.name);
+    setProfileWeight(String(state.user.weightKg));
+    setProfileHeight(String(state.user.heightCm));
+    setProfileGoal(String(state.goalMl));
+    setProfileSaved(false);
+    setAppError('');
+    setScreen('profile');
+  }
+
+  async function saveProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const name = profileName.trim();
+    const weightKg = Number(profileWeight);
+    const heightCm = Number(profileHeight);
+    const dailyGoalMl = Number(profileGoal);
+
+    if (!name || name.length > 60) {
+      setAppError('Informe um nome entre 1 e 60 caracteres.');
+      return;
+    }
+    if (!Number.isInteger(weightKg) || weightKg < 30 || weightKg > 250) {
+      setAppError('Informe um peso inteiro entre 30 e 250 kg.');
+      return;
+    }
+    if (!Number.isInteger(heightCm) || heightCm < 100 || heightCm > 250) {
+      setAppError('Informe uma altura inteira entre 100 e 250 cm.');
+      return;
+    }
+    if (!Number.isInteger(dailyGoalMl) || dailyGoalMl < 300 || dailyGoalMl > 6000) {
+      setAppError('Informe uma meta entre 300 e 6000 ml.');
+      return;
+    }
+
+    setProfileSaving(true);
+    setProfileSaved(false);
+    setAppError('');
+    try {
+      const updatedUser = state.user?.id === 'demo-user'
+        ? { ...state.user, name, weightKg, heightCm }
+        : await updateProfile({ name, weightKg, heightCm, dailyGoalMl });
+      updateState((current) => ({
+        ...current,
+        user: updatedUser,
+        goalMl: dailyGoalMl,
+      }));
+      setProfileSaved(true);
+    } catch (error) {
+      setAppError(getErrorMessage(error));
+    } finally {
+      setProfileSaving(false);
+    }
+  }
+
   function refreshRanking() {
     if (isDemoMode) {
       setRefreshing(true);
@@ -722,6 +783,9 @@ function App() {
           </button>
           <button type="button" className={screen === 'history' ? 'nav-item active' : 'nav-item'} onClick={() => setScreen('history')}>
             <CalendarDays size={19} strokeWidth={themeConfig.iconStrokeWidth} /> <span>Histórico</span>
+          </button>
+          <button type="button" className={screen === 'profile' ? 'nav-item active' : 'nav-item'} onClick={openProfile}>
+            <UserRound size={19} strokeWidth={themeConfig.iconStrokeWidth} /> <span>Meu perfil</span>
           </button>
         </nav>
 
@@ -988,6 +1052,74 @@ function App() {
                 </>
               ) : null}
               {historyLastRefresh && <span className="refresh-label">Atualizado às {new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(historyLastRefresh)}</span>}
+            </section>
+          ) : (
+            <section className="profile-page">
+              <div className="page-heading">
+                <div>
+                  <h1>Meu perfil</h1>
+                  <p>Gerencie suas informações pessoais e sua meta de hidratação.</p>
+                </div>
+              </div>
+
+              <div className="profile-summary">
+                <div className="profile-avatar">{getInitials(state.user.name)}</div>
+                <div className="profile-summary-copy">
+                  <strong>{state.user.name}</strong>
+                  <span>{state.user.email}</span>
+                  <small>Conta {isDemoMode ? 'de demonstração' : 'oficial'}</small>
+                </div>
+              </div>
+
+              <form className="profile-form" onSubmit={saveProfile}>
+                <section className="profile-card">
+                  <div className="section-heading">
+                    <h2>Informações pessoais</h2>
+                    <span className="section-side-note">Seus dados básicos</span>
+                  </div>
+                  <div className="profile-fields">
+                    <label className="field-label profile-field-wide">
+                      Nome de exibição
+                      <input value={profileName} onChange={(event) => setProfileName(event.target.value)} maxLength={60} autoComplete="name" required />
+                    </label>
+                    <label className="field-label profile-field-wide">
+                      E-mail
+                      <input value={state.user.email} readOnly aria-readonly="true" />
+                      <span className="field-hint">O e-mail da conta não pode ser alterado nesta versão.</span>
+                    </label>
+                    <label className="field-label">
+                      Peso (kg)
+                      <input type="number" min="30" max="250" step="1" value={profileWeight} onChange={(event) => setProfileWeight(event.target.value)} required />
+                    </label>
+                    <label className="field-label">
+                      Altura (cm)
+                      <input type="number" min="100" max="250" step="1" value={profileHeight} onChange={(event) => setProfileHeight(event.target.value)} required />
+                    </label>
+                  </div>
+                </section>
+
+                <section className="profile-card">
+                  <div className="section-heading">
+                    <h2>Meta de hidratação</h2>
+                    <span className="section-side-note">Personalize seu objetivo diário</span>
+                  </div>
+                  <div className="profile-goal-field">
+                    <label className="field-label">
+                      Meta diária (ml)
+                      <input type="number" min="300" max="6000" step="50" value={profileGoal} onChange={(event) => setProfileGoal(event.target.value)} required />
+                    </label>
+                    <p className="field-hint">A meta é pessoal e pode ser ajustada quando quiser. A estimativa inicial considera seu peso, mas não substitui orientação profissional.</p>
+                  </div>
+                </section>
+
+                {profileSaved && <p className="profile-success" role="status"><Check size={15} /> Perfil atualizado com sucesso.</p>}
+                <div className="profile-actions">
+                  <button type="button" className="button button-outline" onClick={openProfile}>Descartar alterações</button>
+                  <button type="submit" className="button button-primary" disabled={profileSaving}>
+                    <Check size={16} /> {profileSaving ? 'Salvando...' : 'Salvar perfil'}
+                  </button>
+                </div>
+              </form>
             </section>
           )}
         </main>
