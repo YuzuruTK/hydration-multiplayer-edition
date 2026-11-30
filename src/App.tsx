@@ -6,7 +6,6 @@ import {
   LogOut,
   Palette,
   Settings2,
-  ScrollText,
   UserRound,
   X,
 } from 'lucide-react';
