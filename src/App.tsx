@@ -454,7 +454,7 @@ function App() {
     setAuthError('');
     setAuthNotice('');
     const email = authEmail.trim().toLowerCase();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setAuthError('Informe um e-mail válido.');
       return;
     }
