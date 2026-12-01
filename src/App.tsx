@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { clearDemoState, createInitialState, loadState, saveState } from './lib/storage';
-import { clearSessionToken, login, logout as apiLogout, registerAccount, restoreSession, loadAccountData, createContainer as apiCreateContainer, updateContainer as apiUpdateContainer, deleteContainer as apiDeleteContainer, createWaterLog, updateWaterLog, deleteWaterLog, updateProfile, getRanking, getWaterHistory } from './lib/api';
+import { clearSessionToken, login, logout as apiLogout, registerAccount, restoreSession, loadAccountData, createContainer as apiCreateContainer, updateContainer as apiUpdateContainer, deleteContainer as apiDeleteContainer, createWaterLog, updateWaterLog, deleteWaterLog, updateProfile, getRanking, getWaterHistory, requestPasswordReset, resetPassword } from './lib/api';
 import type { RankingEntry, RankingPeriod, WaterHistoryResponse } from './lib/api';
 import type { ContainerKind, PersistedState, User, WaterContainer, WaterLog } from './types';
 import { useTheme, type ThemeName } from './theme/ThemeProvider';
@@ -198,7 +198,8 @@ function App() {
   const [isBusy, setIsBusy] = useState(false);
   const [appError, setAppError] = useState('');
   const [screen, setScreen] = useState<MainScreen>('home');
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [authMode, setAuthMode] = useState<'login' | 'register' | 'forgot' | 'reset'>(() => new URLSearchParams(window.location.search).has('reset') ? 'reset' : 'login');
+  const [authNotice, setAuthNotice] = useState('');
   const [authName, setAuthName] = useState('');
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
@@ -250,6 +251,14 @@ function App() {
     let active = true;
 
     async function restoreAccount() {
+      if (new URLSearchParams(window.location.search).has('reset')) {
+        clearSessionToken();
+        clearDemoState();
+        setState(createInitialState());
+        setIsInitializing(false);
+        return;
+      }
+
       if (state.user?.id === 'demo-user') {
         clearSessionToken();
         setIsInitializing(false);
@@ -395,6 +404,7 @@ function App() {
   async function handleAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setAuthError('');
+    setAuthNotice('');
 
     const email = authEmail.trim().toLowerCase();
     const password = authPassword;
@@ -433,6 +443,53 @@ function App() {
       setAppError('');
     } catch (error) {
       clearSessionToken();
+      setAuthError(getErrorMessage(error));
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  async function handleForgotPassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAuthError('');
+    setAuthNotice('');
+    const email = authEmail.trim().toLowerCase();
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+      setAuthError('Informe um e-mail válido.');
+      return;
+    }
+    setIsBusy(true);
+    try {
+      await requestPasswordReset(email);
+      setAuthNotice('Se o e-mail estiver cadastrado, você receberá um link para redefinir sua senha.');
+    } catch (error) {
+      setAuthError(getErrorMessage(error));
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  async function handleResetPassword(event: FormEvent<HTMLFormElement>, password: string, confirmation: string) {
+    event.preventDefault();
+    setAuthError('');
+    setAuthNotice('');
+    if (password.length < 8 || password.length > 128) {
+      setAuthError('A senha deve ter entre 8 e 128 caracteres.');
+      return;
+    }
+    if (password !== confirmation) {
+      setAuthError('As senhas não coincidem.');
+      return;
+    }
+    const token = new URLSearchParams(window.location.search).get('reset') ?? '';
+    setIsBusy(true);
+    try {
+      await resetPassword(token, password);
+      window.history.replaceState({}, '', window.location.pathname);
+      setAuthMode('login');
+      setAuthPassword('');
+      setAuthNotice('Senha redefinida. Entre com sua nova senha.');
+    } catch (error) {
       setAuthError(getErrorMessage(error));
     } finally {
       setIsBusy(false);
@@ -736,7 +793,9 @@ function App() {
     return <AuthPage {...{
       BrandMark, handleAuth, authMode, authName, setAuthName, authEmail,
       setAuthEmail, authPassword, setAuthPassword, authWeight, setAuthWeight,
-      authError, isBusy, setAuthMode, setAuthError, enterDemo, openChangelog,
+      authError, authNotice, isBusy, setAuthMode, setAuthError, setAuthNotice,
+      handleForgotPassword, handleResetPassword, resetToken: new URLSearchParams(window.location.search).get('reset') ?? '',
+      enterDemo, openChangelog,
     }} />;
   }
 

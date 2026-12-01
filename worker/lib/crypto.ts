@@ -52,18 +52,18 @@ export async function verifyPassword(password: string, stored: string): Promise<
   } catch { return false; }
 }
 
-export interface JwtPayload { sub: string; iat: number; exp: number; }
+export interface JwtPayload { sub: string; iat: number; exp: number; ver: number; }
 async function signingKey(secret: string): Promise<CryptoKey> {
   if (encoder.encode(secret).byteLength < 32) {
     throw new Error("JWT_SECRET must contain at least 32 bytes.");
   }
   return crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
 }
-export async function signJwt(secret: string, userId: string): Promise<string> {
+export async function signJwt(secret: string, userId: string, tokenVersion = 0): Promise<string> {
   if (!userId || userId.length > 128) throw new Error("Invalid user ID for JWT subject.");
   const now = Math.floor(Date.now() / 1000);
   const head = base64url(encoder.encode(JSON.stringify({ alg: "HS256", typ: "JWT" })));
-  const body = base64url(encoder.encode(JSON.stringify({ sub: userId, iat: now, exp: now + TOKEN_LIFETIME_SECONDS })));
+  const body = base64url(encoder.encode(JSON.stringify({ sub: userId, iat: now, exp: now + TOKEN_LIFETIME_SECONDS, ver: tokenVersion })));
   const input = head + "." + body;
   const sig = await crypto.subtle.sign("HMAC", await signingKey(secret), encoder.encode(input));
   return input + "." + base64url(new Uint8Array(sig));
@@ -82,11 +82,12 @@ export async function verifyJwt(secret: string, token: string): Promise<JwtPaylo
       typeof payload.sub !== "string" || payload.sub.length < 1 || payload.sub.length > 128 ||
       typeof payload.iat !== "number" || !Number.isSafeInteger(payload.iat) ||
       typeof payload.exp !== "number" || !Number.isSafeInteger(payload.exp) ||
+      (payload.ver !== undefined && (typeof payload.ver !== "number" || !Number.isSafeInteger(payload.ver) || payload.ver < 0)) ||
       payload.iat > now + CLOCK_SKEW_SECONDS ||
       payload.exp <= now ||
       payload.exp <= payload.iat ||
       payload.exp - payload.iat > TOKEN_LIFETIME_SECONDS
     ) return null;
-    return payload as JwtPayload;
+    return { ...payload, ver: payload.ver ?? 0 } as JwtPayload;
   } catch { return null; }
 }

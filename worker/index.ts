@@ -1,6 +1,6 @@
 import { requireAuthenticatedUser, type AuthenticatedUser } from './lib/auth';
 import { assertSameOrigin, enforceRateLimit, errorResponse, json, methodNotAllowed, notFound } from './lib/http';
-import { getAuthSession, login, logout, register } from './routes/auth';
+import { getAuthSession, login, logout, register, requestPasswordReset, resetPassword } from './routes/auth';
 import { createContainer, listContainers, removeContainer, updateContainer } from './routes/containers';
 import { getProfile, updateProfile } from './routes/profile';
 import { getRanking } from './routes/ranking';
@@ -25,6 +25,8 @@ async function handleApi(request: Request, env: Env): Promise<Response> {
   if (pathname === '/api/auth/register') return request.method === 'POST' ? register(request, env) : methodNotAllowed(['POST']);
   if (pathname === '/api/auth/login') return request.method === 'POST' ? login(request, env) : methodNotAllowed(['POST']);
   if (pathname === '/api/auth/logout') return request.method === 'POST' ? logout() : methodNotAllowed(['POST']);
+  if (pathname === '/api/auth/forgot-password') return request.method === 'POST' ? requestPasswordReset(request, env) : methodNotAllowed(['POST']);
+  if (pathname === '/api/auth/reset-password') return request.method === 'POST' ? resetPassword(request, env) : methodNotAllowed(['POST']);
   if (pathname === '/api/me') {
     if (request.method === 'GET') return authenticated(request, env, user => getProfile(user));
     if (request.method === 'PATCH') return authenticated(request, env, user => updateProfile(request, env, user));

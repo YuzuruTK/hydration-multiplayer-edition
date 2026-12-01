@@ -51,6 +51,13 @@ describe('autenticação e tokens', () => {
     expect(payload?.exp).toBe(payload?.iat! + 86400);
   });
 
+  it('inclui a versão da sessão no JWT para revogar sessões antigas', async () => {
+    const first = await signJwt(SECRET, USER.id, 0);
+    const afterReset = await signJwt(SECRET, USER.id, 1);
+    expect((await verifyJwt(SECRET, first))?.ver).toBe(0);
+    expect((await verifyJwt(SECRET, afterReset))?.ver).toBe(1);
+  });
+
   it('rejeita assinatura adulterada, secret fraco e token expirado', async () => {
     const token = await signJwt(SECRET, USER.id);
     const parts = token.split('.');
