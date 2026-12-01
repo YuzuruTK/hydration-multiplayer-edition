@@ -203,7 +203,6 @@ function App() {
   const [authName, setAuthName] = useState('');
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
-  const [authWeight, setAuthWeight] = useState('70');
   const [authError, setAuthError] = useState('');
   const [modal, setModal] = useState<ModalType>(null);
   const [editingContainer, setEditingContainer] = useState<WaterContainer | null>(null);
@@ -414,20 +413,15 @@ function App() {
     }
 
     const name = authName.trim();
-    const weight = Number(authWeight);
     if (authMode === 'register' && !name) {
       setAuthError('Como podemos chamar você?');
-      return;
-    }
-    if (authMode === 'register' && (!Number.isInteger(weight) || weight < 30 || weight > 250)) {
-      setAuthError('Informe um peso inteiro entre 30 e 250 kg.');
       return;
     }
 
     setIsBusy(true);
     try {
       if (authMode === 'register') {
-        await registerAccount({ name, email, password, weightKg: weight });
+        await registerAccount({ name, email, password });
       }
       await login(email, password);
       const account = await loadAccountData();
