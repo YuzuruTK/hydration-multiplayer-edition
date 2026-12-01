@@ -63,7 +63,7 @@ export default function ProfilePage(props: Props) {
                       Meta diária (ml)
                       <input type="number" min="300" max="6000" step="50" value={profileGoal} onChange={(event) => setProfileGoal(event.target.value)} required />
                     </label>
-                    <p className="field-hint">A meta é pessoal e pode ser ajustada quando quiser. A estimativa inicial considera seu peso, mas não substitui orientação profissional.</p>
+                    <p className="field-hint">A meta é pessoal e pode ser ajustada quando quiser.</p>
                   </div>
                 </section>
 
