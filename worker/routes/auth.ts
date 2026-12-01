@@ -31,13 +31,13 @@ function responseUser(user: AuthenticatedUser) {
 export async function register(request: Request, env: Env): Promise<Response> {
   await enforceRateLimit(request, env.AUTH_REGISTER_LIMITER, "Muitas tentativas de cadastro. Tente novamente mais tarde.");
   const body = await readJson(request);
-  rejectUnknownFields(body, ["name", "email", "password", "weightKg", "heightCm"]);
+  rejectUnknownFields(body, ["name", "email", "password"]);
   const name = requireString(body.name, "name", 1, 60);
   const email = emailValue(body.email);
   const password = passwordValue(body.password);
-  const weightKg = body.weightKg === undefined ? 70 : requireInteger(body.weightKg, "weightKg", 30, 250);
-  const heightCm = body.heightCm === undefined ? 170 : requireInteger(body.heightCm, "heightCm", 100, 250);
-  const goal = Math.min(6000, Math.round(weightKg * 35));
+  const weightKg = 70;
+  const heightCm = 170;
+  const goal = 2450;
   const id = crypto.randomUUID();
   const createdAt = new Date().toISOString();
   const passwordHash = await hashPassword(password);
