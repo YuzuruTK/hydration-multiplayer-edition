@@ -786,7 +786,7 @@ function App() {
   if (!state.user) {
     return <AuthPage {...{
       BrandMark, handleAuth, authMode, authName, setAuthName, authEmail,
-      setAuthEmail, authPassword, setAuthPassword, authWeight, setAuthWeight,
+      setAuthEmail, authPassword, setAuthPassword,
       authError, authNotice, isBusy, setAuthMode, setAuthError, setAuthNotice,
       handleForgotPassword, handleResetPassword, resetToken: new URLSearchParams(window.location.search).get('reset') ?? '',
       enterDemo, openChangelog,
