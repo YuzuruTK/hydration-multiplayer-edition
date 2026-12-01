@@ -147,7 +147,6 @@ export async function registerAccount(data: {
   name: string;
   email: string;
   password: string;
-  weightKg: number;
 }): Promise<void> {
   await request('/api/auth/register', {
     method: 'POST',
