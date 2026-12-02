@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type PropsWithChildren } from 'react';
 import { isThemeName, THEME_CONFIG, type ThemeName } from './themeConfig';
 
-export type { ThemeName } from './themeConfig';
+export type { ThemeName, ThemeIconName } from './themeConfig';
 
 interface ThemeContextValue {
   theme: ThemeName;
@@ -34,6 +34,10 @@ export function ThemeProvider({ children }: PropsWithChildren) {
     const root = document.documentElement;
     root.dataset.theme = theme;
     root.style.colorScheme = config.colorScheme;
+    root.style.setProperty('--theme-brand-asset', `url("${config.assets.brand}")`);
+    root.style.setProperty('--theme-watermark-asset', `url("${config.assets.watermark}")`);
+    const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (favicon) favicon.href = config.assets.brand;
 
     try {
       window.localStorage.setItem(STORAGE_KEY, theme);

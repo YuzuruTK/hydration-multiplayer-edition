@@ -1,9 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
-import './styles/tokens.css';
-import './styles/themes.css';
-import './styles.css';
+import './styles/index.css';
 import { ThemeProvider } from './theme/ThemeProvider';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
