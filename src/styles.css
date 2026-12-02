@@ -467,3 +467,6 @@ h1, h2, h3, strong,
   font-size: 10px;
   line-height: 1.5;
 }
+
+.goal-input-row{display:flex;align-items:center;gap:8px}.goal-input-row input{flex:1;min-width:0}.goal-calculate-button{min-height:42px;padding:0 12px;white-space:nowrap;font-size:9px}
+@media(max-width:420px){.goal-input-row{align-items:stretch;flex-direction:column}.goal-calculate-button{width:100%}}
