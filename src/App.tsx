@@ -641,7 +641,7 @@ function App() {
   async function saveGoal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const amount = Math.round(Number(goalInput));
-    if (!Number.isFinite(amount) || amount < 100 || amount > 6000) return;
+    if (!Number.isFinite(amount) || amount < 100 || amount > 10000) return;
 
     setAppError('');
     try {
@@ -683,7 +683,7 @@ function App() {
       setAppError('Informe uma altura inteira entre 100 e 250 cm.');
       return;
     }
-    if (!Number.isInteger(dailyGoalMl) || dailyGoalMl < 100 || dailyGoalMl > 6000) {
+    if (!Number.isInteger(dailyGoalMl) || dailyGoalMl < 100 || dailyGoalMl > 10000) {
       setAppError('Informe uma meta entre 100 e 6000 ml.');
       return;
     }
@@ -783,7 +783,7 @@ function App() {
     historyData, formatHistoryDate, historyError, getDateKey,
     HISTORY_TIME_ZONE, historyLastRefresh, saveProfile, profileName, setProfileName,
     profileWeight, setProfileWeight, profileHeight, setProfileHeight, profileGoal,
-    setProfileGoal, profileSaved, openProfile, profileSaving,
+    setProfileGoal, profileSaved, openProfile, profileSaving, calculateProfileGoal,
   };
 
   if (isInitializing) {
