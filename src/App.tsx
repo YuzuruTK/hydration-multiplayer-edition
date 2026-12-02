@@ -877,7 +877,7 @@ function App() {
               </div>
             ) : modal === 'goal' ? (
               <form className="modal-form" onSubmit={saveGoal}>
-                <label className="field-label">Sua meta diária (ml)<span className="goal-input-row"><input type="number" min="100" max="6000" step="50" value={goalInput} onChange={(event) => setGoalInput(event.target.value)} autoFocus /><button type="button" className="button button-outline goal-calculate-button" onClick={calculateModalGoal}>Calcular ideal</button></span></label>
+                <label className="field-label">Sua meta diária (ml)<span className="goal-input-row"><input type="number" min="100" max="10000" step="50" value={goalInput} onChange={(event) => setGoalInput(event.target.value)} autoFocus /><button type="button" className="button button-outline goal-calculate-button" onClick={calculateModalGoal}>Calcular ideal</button></span></label>
                 <div className="modal-tip"><GoalIcon size={18} strokeWidth={themeConfig.iconStrokeWidth} /><p>Uma estimativa inicial simples é 35 ml por kg de peso. Você pode ajustar esse valor como preferir; ele não substitui orientação profissional.</p></div>
                 <div className="modal-actions"><button type="button" className="button button-outline" onClick={() => setModal(null)}>Cancelar</button><button type="submit" className="button button-primary"><Check size={16} /> Salvar meta</button></div>
               </form>
