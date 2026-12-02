@@ -151,6 +151,26 @@ describe('isolamento de dados por usuário', () => {
     expect(calls[0].values.at(-1)).toBe(USER.id);
   });
 
+  it('aceita meta diária mínima de 100 ml e rejeita valores menores', async () => {
+    const env = {
+      DB: {
+        prepare() {
+          return {
+            bind() {
+              return {
+                async run() {},
+                async first() { return { ...USER, dailyGoalMl: 100 }; },
+              };
+            },
+          };
+        },
+      },
+    } as unknown as Env;
+    const response = await updateProfile(jsonRequest({ dailyGoalMl: 100 }), env, USER);
+    expect(response.status).toBe(200);
+    await expect(updateProfile(jsonRequest({ dailyGoalMl: 99 }), env, USER)).rejects.toMatchObject({ status: 400 });
+  });
+
   it('não permite registrar consumo usando recipiente de outro usuário', async () => {
     let query = '';
     let values: unknown[] = [];

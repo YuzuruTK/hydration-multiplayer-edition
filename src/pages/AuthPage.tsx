@@ -8,7 +8,7 @@ export default function AuthPage(props: Props) {
   const {
     BrandMark, handleAuth, handleForgotPassword, handleResetPassword,
     authMode, authName, setAuthName, authEmail, setAuthEmail,
-    authPassword, setAuthPassword, authWeight, setAuthWeight,
+    authPassword, setAuthPassword,
     authError, authNotice, isBusy, setAuthMode, setAuthError,
     setAuthNotice, enterDemo, openChangelog,
   } = props;
@@ -83,13 +83,6 @@ export default function AuthPage(props: Props) {
             <label className="field-label">
               {isReset ? 'Confirmar nova senha' : 'Confirmar senha'}
               <input type="password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} placeholder="Digite a senha novamente" autoComplete="new-password" minLength={8} maxLength={128} required />
-            </label>
-          )}
-          {isRegister && (
-            <label className="field-label">
-              Peso aproximado (kg)
-              <input type="number" min="30" max="250" value={authWeight} onChange={(event) => setAuthWeight(event.target.value)} required />
-              <span className="field-hint">Usaremos apenas para sugerir uma meta inicial.</span>
             </label>
           )}
           {authError && <p className="form-error" role="alert">{authError}</p>}
