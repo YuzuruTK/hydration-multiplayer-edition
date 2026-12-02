@@ -25,7 +25,7 @@ export async function updateProfile(
     : requireInteger(body.heightCm, 'heightCm', 100, 250);
   const dailyGoalMl = body.dailyGoalMl === undefined
     ? user.dailyGoalMl
-    : requireInteger(body.dailyGoalMl, 'dailyGoalMl', 100, 6000);
+    : requireInteger(body.dailyGoalMl, 'dailyGoalMl', 100, 10000);
 
   await env.DB.prepare(
     'UPDATE users SET name = ?, weight_kg = ?, height_cm = ?, daily_goal_ml = ? WHERE id = ?',
