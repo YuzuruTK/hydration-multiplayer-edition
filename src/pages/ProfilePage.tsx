@@ -6,7 +6,7 @@ export default function ProfilePage(props: Props) {
   const {
     getInitials, state, isDemoMode, saveProfile, profileName, setProfileName,
     profileWeight, setProfileWeight, profileHeight, setProfileHeight, profileGoal,
-    setProfileGoal, profileSaved, openProfile, profileSaving,
+    setProfileGoal, profileSaved, openProfile, profileSaving, calculateProfileGoal,
   } = props;
   return (
             <section className="profile-page">
@@ -61,7 +61,7 @@ export default function ProfilePage(props: Props) {
                   <div className="profile-goal-field">
                     <label className="field-label">
                       Meta diária (ml)
-                      <input type="number" min="300" max="6000" step="50" value={profileGoal} onChange={(event) => setProfileGoal(event.target.value)} required />
+                      <span className="goal-input-row"><input type="number" min="100" max="6000" step="50" value={profileGoal} onChange={(event) => setProfileGoal(event.target.value)} required /><button type="button" className="button button-outline goal-calculate-button" onClick={calculateProfileGoal}>Calcular ideal</button></span>
                     </label>
                     <p className="field-hint">A meta é pessoal e pode ser ajustada quando quiser.</p>
                   </div>
