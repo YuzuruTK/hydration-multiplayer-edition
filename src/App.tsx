@@ -684,7 +684,7 @@ function App() {
       return;
     }
     if (!Number.isInteger(dailyGoalMl) || dailyGoalMl < 100 || dailyGoalMl > 10000) {
-      setAppError('Informe uma meta entre 100 e 6000 ml.');
+      setAppError('Informe uma meta entre 100 e 10000 ml.');
       return;
     }
 
