@@ -20,7 +20,7 @@ import RankingPage from './pages/RankingPage';
 import HistoryPage from './pages/HistoryPage';
 import ProfilePage from './pages/ProfilePage';
 import AuthPage from './pages/AuthPage';
-import { getSystemMessage } from './lib/systemMessages';
+import { getSystemMessage, SYSTEM_MESSAGE_ROTATION } from './lib/systemMessages';
 
 
 type MainScreen = 'home' | 'ranking' | 'history' | 'profile';
@@ -194,7 +194,7 @@ function App() {
   const BottleIcon = themeConfig.icons.containerBottle;
   const CupIcon = themeConfig.icons.containerCup;
   const [state, setState] = useState<PersistedState>(loadState);
-  const [loadingMessage] = useState(() => getSystemMessage(undefined, 'refresh'));
+  const [loadingMessage] = useState(() => getSystemMessage(undefined, SYSTEM_MESSAGE_ROTATION));
   const isDemoMode = state.user?.id === 'demo-user';
   const [isInitializing, setIsInitializing] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
