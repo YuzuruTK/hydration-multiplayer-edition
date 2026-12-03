@@ -1,49 +1,28 @@
 import { useId } from 'react';
 import { useTheme } from '../theme/ThemeProvider';
+import { THEME_CONFIG, type ThemeName } from '../theme/themeConfig';
 
 interface WaterGlassProps {
   progress: number;
   consumedMl: number;
   goalMl: number;
+  themeOverride?: ThemeName;
 }
 
-export default function WaterGlass({ progress, consumedMl, goalMl }: WaterGlassProps) {
-  const { theme, config: themeConfig } = useTheme();
+export default function WaterGlass({ progress, consumedMl, goalMl, themeOverride }: WaterGlassProps) {
+  const { theme: activeTheme, config: activeThemeConfig } = useTheme();
+  const theme = themeOverride ?? activeTheme;
+  const themeConfig = themeOverride ? THEME_CONFIG[themeOverride] : activeThemeConfig;
+  const vessel = themeConfig.vessel;
+  const style = vessel.style;
   const fill = Math.max(0, Math.min(progress, 100));
   const clipId = useId();
-  const isDrop = themeConfig.vessel === 'droplet';
-  const isPotion = themeConfig.vessel === 'potion';
-  const isChalice = themeConfig.vessel === 'chalice';
-  const isDragonade = themeConfig.vessel === 'fireball-bottle';
-
-  const dropPath = 'M70 8 C60 27 23 66 23 105 C23 139 43 161 70 161 C97 161 117 139 117 105 C117 66 80 27 70 8 Z';
-  const rocksPath = 'M28 34 H112 L106 153 Q105 164 94 164 H46 Q35 164 34 153 Z';
-  // Same tall Fireball-inspired silhouette used by the standalone bottle artwork.
-  const dragonadePath = 'M292 165 H476 L471 350 Q470 392 495 421 L535 466 Q556 488 582 507 L665 568 Q735 620 744 700 V1847 Q744 1940 660 1952 Q384 1985 108 1952 Q24 1940 24 1847 V700 Q33 620 103 568 L186 507 Q212 488 233 466 L273 421 Q298 392 297 350 Z';
-  // Round, classic RPG potion flask with a narrow neck and bulbous glass body.
-  const potionPath = 'M55 18 H85 V57 C107 66 120 86 120 111 C120 140 98 162 70 162 C42 162 20 140 20 111 C20 86 33 66 55 57 Z';
-  // Elegant fantasy chalice: wide bowl, narrow stem, and a broad foot.
-  const chalicePath = 'M31 35 H109 C108 65 101 91 83 107 L77 112 V151 H91 Q101 151 101 161 V166 H39 V161 Q39 151 49 151 H63 V112 L57 107 C39 91 32 65 31 35 Z';
-
-  const vesselPath = isDrop ? dropPath : isPotion ? potionPath : isChalice ? chalicePath : isDragonade ? dragonadePath : rocksPath;
-  const waterTop = isDrop
-    ? 161 - 1.35 * fill
-    : isPotion
-      ? 151 - 0.82 * fill
-      : isChalice
-        ? 103 - 0.64 * fill
-        : isDragonade
-          ? 1952 - 12.52 * fill
-          : 153 - 1.05 * fill;
-  const waterHeight = isDrop
-    ? 1.35 * fill + 4
-    : isPotion
-      ? 0.82 * fill + 4
-      : isChalice
-        ? 0.64 * fill + 4
-        : isDragonade
-          ? 12.52 * fill + 4
-          : 1.05 * fill + 4;
+  const isDrop = style === 'droplet';
+  const isPotion = style === 'potion';
+  const isChalice = style === 'chalice';
+  const isDragonade = style === 'fireball-bottle';
+  const waterTop = vessel.fillArea.emptyY - ((vessel.fillArea.emptyY - vessel.fillArea.fullY) * fill / 100);
+  const waterHeight = vessel.fillArea.bottom - waterTop + 4;
 
   return (
     <div
@@ -52,7 +31,7 @@ export default function WaterGlass({ progress, consumedMl, goalMl }: WaterGlassP
       aria-label={consumedMl + ' de ' + goalMl + ' mililitros'}
       role="img"
     >
-      <svg className="hydration-vessel-art" viewBox={isDragonade ? "-32 -85 832 2218" : "0 0 140 200"} aria-hidden="true">
+      <svg className="hydration-vessel-art" viewBox={vessel.viewBox} aria-hidden="true">
         <defs>
           <linearGradient id={`${clipId}-water`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="var(--color-water-start)" />
@@ -60,13 +39,25 @@ export default function WaterGlass({ progress, consumedMl, goalMl }: WaterGlassP
             <stop offset="100%" stopColor="var(--color-water-end)" />
           </linearGradient>
           <clipPath id={`${clipId}-shape`}>
-            <path d={vesselPath} />
+            <path d={vessel.shapePath} />
           </clipPath>
         </defs>
-        {!isDragonade && <path className="vessel-outline" d={vesselPath} />}
+        {!isDragonade && <path className="vessel-outline" d={vessel.shapePath} />}
         <g clipPath={`url(#${clipId}-shape)`}>
-          <rect className="vessel-water" x={isDragonade ? 24 : 18} y={waterTop} width={isDragonade ? 720 : 104} height={waterHeight} fill={`url(#${clipId}-water)`} />
-          {!isDragonade && <path className="vessel-water-shine" d={isDrop ? 'M30 106 Q50 99 70 106 T110 106' : isPotion ? 'M25 112 Q70 103 115 112' : isChalice ? 'M34 65 Q70 59 106 65' : 'M36 86 Q70 79 104 86'} />}
+          <rect
+            className="vessel-water"
+            x={vessel.fillArea.x}
+            y={waterTop}
+            width={vessel.fillArea.width}
+            height={waterHeight}
+            fill={`url(#${clipId}-water)`}
+          />
+          {!isDragonade && (
+            <path
+              className="vessel-water-shine"
+              d={isDrop ? 'M30 106 Q50 99 70 106 T110 106' : isPotion ? 'M25 112 Q70 103 115 112' : isChalice ? 'M34 65 Q70 59 106 65' : 'M36 86 Q70 79 104 86'}
+            />
+          )}
         </g>
         {isDrop ? (
           <path className="vessel-highlight" d="M54 47 C42 69 35 88 35 105" />
@@ -88,18 +79,16 @@ export default function WaterGlass({ progress, consumedMl, goalMl }: WaterGlassP
           </>
         ) : isDragonade ? (
           <>
-            {/* Garrafa transparente: apenas contornos pretos; o líquido indica o progresso. */}
-            {themeConfig.artwork?.vesselAsset && (
-              <image href={themeConfig.artwork.vesselAsset} x="0" y="0" width="768" height="2048" />
+            {vessel.artwork?.vesselAsset && (
+              <image href={vessel.artwork.vesselAsset} x="0" y="0" width="768" height="2048" />
             )}
-            {/* Mascote preto e transparente, posicionado pela configuração do tema. */}
-            {themeConfig.artwork?.mascotAsset && themeConfig.artwork.mascotPlacement && (
+            {vessel.artwork?.mascotAsset && vessel.artwork.mascotPlacement && (
               <image
-                href={themeConfig.artwork.mascotAsset}
-                x={themeConfig.artwork.mascotPlacement.x}
-                y={themeConfig.artwork.mascotPlacement.y}
-                width={themeConfig.artwork.mascotPlacement.width}
-                height={themeConfig.artwork.mascotPlacement.height}
+                href={vessel.artwork.mascotAsset}
+                x={vessel.artwork.mascotPlacement.x}
+                y={vessel.artwork.mascotPlacement.y}
+                width={vessel.artwork.mascotPlacement.width}
+                height={vessel.artwork.mascotPlacement.height}
                 preserveAspectRatio="xMidYMid meet"
               />
             )}

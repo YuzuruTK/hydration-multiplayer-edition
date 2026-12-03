@@ -4,22 +4,30 @@ import {
   CalendarDays,
   Check,
   LogOut,
-  Palette,
-  Settings2,
   UserRound,
-  X,
 } from 'lucide-react';
 import { clearDemoState, createInitialState, loadState, saveState } from './lib/storage';
-import { clearSessionToken, login, logout as apiLogout, registerAccount, restoreSession, loadAccountData, createContainer as apiCreateContainer, updateContainer as apiUpdateContainer, deleteContainer as apiDeleteContainer, createWaterLog, updateWaterLog, deleteWaterLog, updateProfile, getRanking, getWaterHistory, requestPasswordReset, resetPassword } from './lib/api';
-import type { RankingEntry, RankingPeriod, WaterHistoryResponse } from './lib/api';
+import { clearSessionToken, login, logout as apiLogout, registerAccount, restoreSession, loadAccountData, createContainer as apiCreateContainer, updateContainer as apiUpdateContainer, deleteContainer as apiDeleteContainer, createWaterLog, updateWaterLog, deleteWaterLog, updateProfile, requestPasswordReset, resetPassword } from './lib/api';
+import type { RankingEntry, RankingPeriod } from './lib/api';
 import type { ContainerKind, PersistedState, User, WaterContainer, WaterLog } from './types';
-import { useTheme, type ThemeName } from './theme/ThemeProvider';
-import { THEME_CONFIG, THEME_NAMES } from './theme/themeConfig';
+import { useTheme } from './theme/ThemeProvider';
+import ThemePicker from './components/ThemePicker';
+import Modal from './components/Modal';
+import GoalInput from './components/GoalInput';
+import ChangelogEntries from './components/ChangelogEntries';
 import HomePage from './pages/HomePage';
 import RankingPage from './pages/RankingPage';
+import { buildDemoRanking } from './pages/ranking/demoRanking';
 import HistoryPage from './pages/HistoryPage';
 import ProfilePage from './pages/ProfilePage';
 import AuthPage from './pages/AuthPage';
+import type { AuthPageProps, HomePageProps, HistoryPageProps, ProfilePageProps, RankingPageProps } from './pages/types';
+import { getSystemMessage, SYSTEM_MESSAGE_ROTATION } from './lib/systemMessages';
+import { useRankingData } from './hooks/useRankingData';
+import { useHistoryData } from './hooks/useHistoryData';
+import { useProfileForm } from './hooks/useProfileForm';
+import { getDateKey, formatHistoryDate } from './lib/history';
+import { getErrorMessage } from './lib/errors';
 
 
 type MainScreen = 'home' | 'ranking' | 'history' | 'profile';
@@ -37,101 +45,8 @@ const shortDateFormatter = new Intl.DateTimeFormat('pt-BR', {
 });
 
 const numberFormatter = new Intl.NumberFormat('pt-BR');
-const HISTORY_TIME_ZONE = 'America/Sao_Paulo';
 
-const CHANGELOG_ENTRIES = [
-  {
-    version: '0.1.0',
-    label: 'Em desenvolvimento',
-    date: 'Novembro de 2026',
-    items: [
-      'Gerenciamento de perfil e organização das telas principais.',
-      'Reforço da autenticação, validação da API e proteção dos dados.',
-      'Testes automatizados e melhorias na documentação do projeto.',
-    ],
-  },
-  {
-    version: 'Próxima versão',
-    label: 'Planejado',
-    date: '',
-    items: [
-      'Exportação dos dados e opção de exclusão da conta.',
-      'Conquistas, objetivos e elementos de gamificação.',
-    ],
-  },
-];
 
-function getDateKey(date: Date): string {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: HISTORY_TIME_ZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(date);
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  return values.year + '-' + values.month + '-' + values.day;
-}
-
-function shiftDateKey(dateKey: string, offset: number): string {
-  const [year, month, day] = dateKey.split('-').map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day + offset, 12));
-  return [
-    String(date.getUTCFullYear()).padStart(4, '0'),
-    String(date.getUTCMonth() + 1).padStart(2, '0'),
-    String(date.getUTCDate()).padStart(2, '0'),
-  ].join('-');
-}
-
-function buildLocalHistory(logs: WaterLog[], goalMl: number, dayCount: number): WaterHistoryResponse {
-  const to = getDateKey(new Date());
-  const from = shiftDateKey(to, -(dayCount - 1));
-  const totals = new Map<string, { totalMl: number; logsCount: number }>();
-
-  for (let index = 0; index < dayCount; index += 1) {
-    totals.set(shiftDateKey(from, index), { totalMl: 0, logsCount: 0 });
-  }
-
-  const filteredLogs = logs.filter((log) => {
-    const key = getDateKey(new Date(log.consumedAt));
-    const day = totals.get(key);
-    if (!day) return false;
-    day.totalMl += log.amountMl;
-    day.logsCount += 1;
-    return true;
-  });
-
-  const days = Array.from(totals, ([date, values]) => ({
-    date,
-    totalMl: values.totalMl,
-    goalMl,
-    progressPercent: goalMl > 0 ? Math.round((values.totalMl / goalMl) * 100) : 0,
-    logsCount: values.logsCount,
-  }));
-  const totalMl = days.reduce((sum, day) => sum + day.totalMl, 0);
-  const bestDay = days.reduce<(typeof days)[number] | null>(
-    (best, day) => !best || day.totalMl > best.totalMl ? day : best,
-    null,
-  );
-
-  return {
-    from,
-    to,
-    goalMl,
-    totalMl,
-    averageDailyMl: Math.round(totalMl / dayCount),
-    goalReachedDays: days.filter((day) => day.totalMl >= goalMl).length,
-    bestDay: bestDay && bestDay.totalMl > 0
-      ? { date: bestDay.date, totalMl: bestDay.totalMl }
-      : null,
-    days,
-    logs: filteredLogs,
-  };
-}
-
-function formatHistoryDate(dateKey: string, options: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long' }): string {
-  return new Intl.DateTimeFormat('pt-BR', { ...options, timeZone: HISTORY_TIME_ZONE })
-    .format(new Date(dateKey + 'T12:00:00Z'));
-}
 
 function isSameDay(left: string | Date, right: Date): boolean {
   return new Date(left).toDateString() === right.toDateString();
@@ -156,10 +71,6 @@ function formatMl(amount: number): string {
   return numberFormatter.format(Math.round(amount)) + ' ml';
 }
 
-function getErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'Ocorreu um erro inesperado. Tente novamente.';
-}
-
 function BrandMark() {
   const { config } = useTheme();
   const BrandIcon = config.icons.brand;
@@ -174,17 +85,8 @@ function BrandMark() {
   );
 }
 
-interface DemoRankingEntry {
-  id: string;
-  name: string;
-  day: number;
-  week: number;
-  month: number;
-  isYou?: boolean;
-}
-
 function App() {
-  const { theme, setTheme, config: themeConfig } = useTheme();
+  const { config: themeConfig } = useTheme();
   const HomeIcon = themeConfig.icons.home;
   const RankingIcon = themeConfig.icons.ranking;
   const ActivityIcon = themeConfig.icons.activity;
@@ -193,6 +95,7 @@ function App() {
   const BottleIcon = themeConfig.icons.containerBottle;
   const CupIcon = themeConfig.icons.containerCup;
   const [state, setState] = useState<PersistedState>(loadState);
+  const [loadingMessage] = useState(() => getSystemMessage(undefined, SYSTEM_MESSAGE_ROTATION));
   const isDemoMode = state.user?.id === 'demo-user';
   const [isInitializing, setIsInitializing] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
@@ -213,25 +116,10 @@ function App() {
   const [containerKind, setContainerKind] = useState<ContainerKind>('glass');
   const [goalInput, setGoalInput] = useState('2450');
   const [rankingPeriod, setRankingPeriod] = useState<RankingPeriod>('day');
-  const [rankingEntries, setRankingEntries] = useState<RankingEntry[]>([]);
-  const [currentUserRanking, setCurrentUserRanking] = useState<RankingEntry | null>(null);
-  const [rankingLoading, setRankingLoading] = useState(false);
-  const [rankingError, setRankingError] = useState('');
   const [rankingRefreshVersion, setRankingRefreshVersion] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
-  const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
   const [historyDayCount, setHistoryDayCount] = useState<7 | 30 | 90>(30);
-  const [historyData, setHistoryData] = useState<WaterHistoryResponse | null>(null);
-  const [historyLoading, setHistoryLoading] = useState(false);
-  const [historyError, setHistoryError] = useState('');
   const [historyRefreshVersion, setHistoryRefreshVersion] = useState(0);
-  const [historyLastRefresh, setHistoryLastRefresh] = useState<Date | null>(null);
-  const [profileName, setProfileName] = useState('');
-  const [profileWeight, setProfileWeight] = useState('70');
-  const [profileHeight, setProfileHeight] = useState('170');
-  const [profileGoal, setProfileGoal] = useState('2450');
-  const [profileSaving, setProfileSaving] = useState(false);
-  const [profileSaved, setProfileSaved] = useState(false);
 
   useEffect(() => {
     const handleSessionExpired = () => {
@@ -291,79 +179,18 @@ function App() {
     saveState(state);
   }, [state]);
 
-  useEffect(() => {
-    if (!state.user || isDemoMode || screen !== 'ranking') {
-      setRankingEntries([]);
-      setCurrentUserRanking(null);
-      setRankingError('');
-      setRankingLoading(false);
-      return;
-    }
 
-    let active = true;
-    setRankingLoading(true);
-    setRankingError('');
 
-    getRanking(rankingPeriod)
-      .then((result) => {
-        if (!active) return;
-        setRankingEntries(result.entries);
-        setCurrentUserRanking(result.currentUser);
-        setLastRefresh(new Date());
-      })
-      .catch((error: unknown) => {
-        if (!active) return;
-        setRankingEntries([]);
-        setCurrentUserRanking(null);
-        setRankingError(getErrorMessage(error));
-      })
-      .finally(() => {
-        if (active) setRankingLoading(false);
-      });
-
-    return () => { active = false; };
-  }, [state.user?.id, isDemoMode, screen, rankingPeriod, rankingRefreshVersion]);
-
-  useEffect(() => {
-    if (!state.user || screen !== 'history') {
-      setHistoryData(null);
-      setHistoryError('');
-      setHistoryLoading(false);
-      return;
-    }
-
-    const to = getDateKey(new Date());
-    const from = shiftDateKey(to, -(historyDayCount - 1));
-
-    if (isDemoMode) {
-      setHistoryData(buildLocalHistory(state.logs, state.goalMl, historyDayCount));
-      setHistoryError('');
-      setHistoryLastRefresh(new Date());
-      setHistoryLoading(false);
-      return;
-    }
-
-    let active = true;
-    setHistoryLoading(true);
-    setHistoryError('');
-
-    getWaterHistory(from, to)
-      .then((result) => {
-        if (!active) return;
-        setHistoryData(result);
-        setHistoryLastRefresh(new Date());
-      })
-      .catch((error: unknown) => {
-        if (!active) return;
-        setHistoryData(null);
-        setHistoryError(getErrorMessage(error));
-      })
-      .finally(() => {
-        if (active) setHistoryLoading(false);
-      });
-
-    return () => { active = false; };
-  }, [state.user?.id, state.logs, state.goalMl, isDemoMode, screen, historyDayCount, historyRefreshVersion]);
+  const rankingData = useRankingData({
+    userId: state.user?.id, isDemoMode, enabled: screen === 'ranking',
+    period: rankingPeriod, refreshVersion: rankingRefreshVersion,
+  });
+  const { entries: rankingEntries, currentUser: currentUserRanking, loading: rankingLoading, error: rankingError, lastRefresh } = rankingData;
+  const historyDataState = useHistoryData({
+    userId: state.user?.id, isDemoMode, enabled: screen === 'history',
+    logs: state.logs, goalMl: state.goalMl, dayCount: historyDayCount, refreshVersion: historyRefreshVersion,
+  });
+  const { data: historyData, loading: historyLoading, error: historyError, lastRefresh: historyLastRefresh } = historyDataState;
 
   const today = new Date();
   const todayLogs = useMemo(
@@ -381,6 +208,16 @@ function App() {
   function updateState(updater: (current: PersistedState) => PersistedState) {
     setState((current) => updater(current));
   }
+
+  const profileForm = useProfileForm({
+    user: state.user,
+    goalMl: state.goalMl,
+    isDemoMode,
+    onSave: (updatedUser, dailyGoalMl) => {
+      updateState((current) => ({ ...current, user: updatedUser, goalMl: dailyGoalMl }));
+    },
+    onError: setAppError,
+  });
 
   function enterDemo() {
     clearSessionToken();
@@ -655,64 +492,8 @@ function App() {
 
   function openProfile() {
     if (!state.user) return;
-    setProfileName(state.user.name);
-    setProfileWeight(String(state.user.weightKg));
-    setProfileHeight(String(state.user.heightCm));
-    setProfileGoal(String(state.goalMl));
-    setProfileSaved(false);
-    setAppError('');
+    profileForm.reset();
     setScreen('profile');
-  }
-
-  async function saveProfile(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const name = profileName.trim();
-    const weightKg = Number(profileWeight);
-    const heightCm = Number(profileHeight);
-    const dailyGoalMl = Number(profileGoal);
-
-    if (!name || name.length > 60) {
-      setAppError('Informe um nome entre 1 e 60 caracteres.');
-      return;
-    }
-    if (!Number.isInteger(weightKg) || weightKg < 30 || weightKg > 250) {
-      setAppError('Informe um peso inteiro entre 30 e 250 kg.');
-      return;
-    }
-    if (!Number.isInteger(heightCm) || heightCm < 100 || heightCm > 250) {
-      setAppError('Informe uma altura inteira entre 100 e 250 cm.');
-      return;
-    }
-    if (!Number.isInteger(dailyGoalMl) || dailyGoalMl < 100 || dailyGoalMl > 10000) {
-      setAppError('Informe uma meta entre 100 e 10000 ml.');
-      return;
-    }
-
-    setProfileSaving(true);
-    setProfileSaved(false);
-    setAppError('');
-    try {
-      const updatedUser = state.user?.id === 'demo-user'
-        ? { ...state.user, name, weightKg, heightCm }
-        : await updateProfile({ name, weightKg, heightCm, dailyGoalMl });
-      updateState((current) => ({
-        ...current,
-        user: updatedUser,
-        goalMl: dailyGoalMl,
-      }));
-      setProfileSaved(true);
-    } catch (error) {
-      setAppError(getErrorMessage(error));
-    } finally {
-      setProfileSaving(false);
-    }
-  }
-
-  function calculateProfileGoal() {
-    const weightKg = Number(profileWeight);
-    if (Number.isInteger(weightKg) && weightKg >= 30 && weightKg <= 250) {
-      setProfileGoal(String(weightKg * 35));
-    }
   }
 
   function calculateModalGoal() {
@@ -728,37 +509,8 @@ function App() {
     setRankingRefreshVersion((current) => current + 1);
   }
 
-  // Os participantes fictícios existem somente para ilustrar o ranking na demonstração.
-  const demoRankingRows: DemoRankingEntry[] = isDemoMode ? [
-    { id: 'ana', name: 'Ana Clara', day: 2150, week: 12800, month: 48500 },
-    { id: 'lucas', name: 'Lucas Martins', day: 1900, week: 11600, month: 43800 },
-    { id: 'marina', name: 'Marina Costa', day: 1650, week: 10900, month: 41200 },
-    { id: 'pedro', name: 'Pedro Henrique', day: 950, week: 8200, month: 36800 },
-    { id: 'bia', name: 'Beatriz Lima', day: 800, week: 7600, month: 33100 },
-  ] : [];
-  // Os totais fictícios continuam restritos à demonstração.
-  const demoRanking: DemoRankingEntry[] = isDemoMode ? [
-    ...demoRankingRows,
-    {
-      id: 'demo-user',
-      name: state.user?.name ?? 'Você',
-      day: totalToday,
-      week: totalToday * 4.2,
-      month: totalToday * 17,
-      isYou: true,
-    },
-  ] : [];
-  const sortedDemoRanking = [...demoRanking].sort(
-    (a, b) => b[rankingPeriod] - a[rankingPeriod],
-  );
   const sortedRanking: RankingEntry[] = isDemoMode
-    ? sortedDemoRanking.map((entry, index) => ({
-        id: entry.id,
-        name: entry.name,
-        position: index + 1,
-        totalMl: entry[rankingPeriod],
-        isYou: entry.isYou,
-      }))
+    ? buildDemoRanking(totalToday, state.user?.name ?? 'Você', rankingPeriod)
     : rankingEntries.map((entry) => ({
         ...entry,
         isYou: entry.id === state.user?.id,
@@ -772,36 +524,46 @@ function App() {
     ? [...sortedRanking, currentUserOutsideTop100]
     : sortedRanking;
 
-  const screenProps = {
-    getGreeting, greetingName, getInitials, openGoalModal, openChangelog, Settings2, formatMl, totalToday, goal,
-    progress, remaining, themeConfig, ActivityIcon, todayLogs, state, addWater,
-    openEditContainer, removeContainer, openNewContainer, HomeIcon, openEditLog,
-    deleteLog, refreshRanking, isDemoMode, refreshing,
-    rankingLoading, rankingEntries, rankingPeriod, setRankingPeriod, today, shortDateFormatter,
-    currentUserOutsideTop100, displayedRanking, rankingError, RankingIcon,
-    lastRefresh, setHistoryRefreshVersion, historyLoading, historyDayCount, setHistoryDayCount,
-    historyData, formatHistoryDate, historyError, getDateKey,
-    HISTORY_TIME_ZONE, historyLastRefresh, saveProfile, profileName, setProfileName,
-    profileWeight, setProfileWeight, profileHeight, setProfileHeight, profileGoal,
-    setProfileGoal, profileSaved, openProfile, profileSaving, calculateProfileGoal,
+  const homePageProps: HomePageProps = {
+    getGreeting, greetingName, openGoalModal, openChangelog, formatMl, totalToday, goal, progress, remaining,
+    themeConfig, ActivityIcon, todayLogs, state, addWater, openEditContainer, removeContainer, openNewContainer,
+    HomeIcon, openEditLog, deleteLog,
+  };
+  const rankingPageProps: RankingPageProps = {
+    refreshRanking, isDemoMode, refreshing, rankingLoading, rankingPeriod, setRankingPeriod, today,
+    shortDateFormatter, currentUserOutsideTop100, displayedRanking, rankingEntries, rankingError,
+    RankingIcon, themeConfig, getInitials, formatMl, lastRefresh,
+  };
+  const historyPageProps: HistoryPageProps = {
+    onRefresh: () => setHistoryRefreshVersion((current) => current + 1), historyLoading, historyDayCount,
+    setHistoryDayCount, historyData, formatHistoryDate, historyError, themeConfig, formatMl, getDateKey,
+    ActivityIcon, historyLastRefresh,
+  };
+  const profilePageProps: ProfilePageProps = {
+    user: state.user!, getInitials, isDemoMode, saveProfile: profileForm.saveProfile,
+    profileName: profileForm.profileName, setProfileName: profileForm.setProfileName,
+    profileWeight: profileForm.profileWeight, setProfileWeight: profileForm.setProfileWeight,
+    profileHeight: profileForm.profileHeight, setProfileHeight: profileForm.setProfileHeight,
+    profileGoal: profileForm.profileGoal, setProfileGoal: profileForm.setProfileGoal,
+    profileSaved: profileForm.profileSaved, resetProfile: profileForm.reset,
+    profileSaving: profileForm.profileSaving, calculateProfileGoal: profileForm.calculateProfileGoal,
   };
 
   if (isInitializing) {
     return (
       <div className="auth-page">
-        <div className="auth-panel"><p>Carregando sua sessão...</p></div>
+        <div className="auth-panel"><p>{loadingMessage}</p></div>
       </div>
     );
   }
 
   if (!state.user) {
-    return <AuthPage {...{
-      BrandMark, handleAuth, authMode, authName, setAuthName, authEmail,
-      setAuthEmail, authPassword, setAuthPassword,
-      authError, authNotice, isBusy, setAuthMode, setAuthError, setAuthNotice,
-      handleForgotPassword, handleResetPassword, resetToken: new URLSearchParams(window.location.search).get('reset') ?? '',
-      enterDemo, openChangelog,
-    }} />;
+    const authPageProps: AuthPageProps = {
+      handleAuth, handleForgotPassword, handleResetPassword, authMode, authName, setAuthName,
+      authEmail, setAuthEmail, authPassword, setAuthPassword, authError, authNotice, isBusy,
+      setAuthMode, setAuthError, setAuthNotice, enterDemo,
+    };
+    return <AuthPage {...authPageProps} />;
   }
 
   return (
@@ -832,52 +594,41 @@ function App() {
           <div className="topbar-user">
             <div className="avatar">{getInitials(state.user.name)}</div>
             <div className="topbar-user-copy"><strong>{state.user.name}</strong></div>
-            <label className="theme-control">
-              <Palette size={15} aria-hidden="true" />
-              <select aria-label="Tema visual" value={theme} onChange={(event) => setTheme(event.target.value as ThemeName)}>
-                {THEME_NAMES.map((themeName) => (
-                  <option key={themeName} value={themeName}>{THEME_CONFIG[themeName].selectorLabel}</option>
-                ))}
-              </select>
-            </label>
+            <ThemePicker triggerClassName="theme-control" />
             <button type="button" className="icon-button topbar-logout" aria-label="Sair" onClick={logout}><LogOut size={17} /></button>
           </div>
         </header>
 
         <main className="main-content">
           {appError && <p className="form-error" role="alert">{appError}</p>}
-          {screen === 'home' && <HomePage {...screenProps} />}
-          {screen === 'ranking' && <RankingPage {...screenProps} />}
-          {screen === 'history' && <HistoryPage {...screenProps} />}
-          {screen === 'profile' && <ProfilePage {...screenProps} />}
+          {screen === 'home' && <HomePage {...homePageProps} />}
+          {screen === 'ranking' && <RankingPage {...rankingPageProps} />}
+          {screen === 'history' && <HistoryPage {...historyPageProps} />}
+          {screen === 'profile' && <ProfilePage {...profilePageProps} />}
         </main>
         <footer className="app-footer"><span>Feito com cuidado <span className="footer-heart">♥</span></span><span>HYDRATION · PROTÓTIPO</span></footer>
       </div>
 
       {modal && (
-        <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setModal(null); }}>
-          <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-            <div className="modal-heading">
-              <div><span className="eyebrow">{modal === 'changelog' ? 'ACOMPANHE O PROJETO' : modal === 'goal' ? 'SEU RITMO, SUAS REGRAS' : modal === 'log' ? 'AJUSTE SEU REGISTRO' : 'PERSONALIZE SEU DIA'}</span><h2 id="modal-title">{modal === 'changelog' ? 'Novidades do Hydration' : modal === 'goal' ? 'Ajustar meta diária' : modal === 'log' ? 'Editar horário' : editingContainer ? 'Editar recipiente' : 'Novo recipiente'}</h2></div>
-              <button type="button" className="icon-button" aria-label="Fechar" onClick={() => setModal(null)}><X size={19} /></button>
-            </div>
+        <Modal
+          eyebrow={modal === 'changelog' ? 'ACOMPANHE O PROJETO' : modal === 'goal' ? 'SEU RITMO, SUAS REGRAS' : modal === 'log' ? 'AJUSTE SEU REGISTRO' : 'PERSONALIZE SEU DIA'}
+          title={modal === 'changelog' ? 'Novidades do Hydration' : modal === 'goal' ? 'Ajustar meta diária' : modal === 'log' ? 'Editar horário' : editingContainer ? 'Editar recipiente' : 'Novo recipiente'}
+          onClose={() => setModal(null)}
+        >
             {modal === 'changelog' ? (
               <div className="changelog-content">
                 <p className="changelog-intro">O Hydration está em construção. Aqui você acompanha, de forma resumida, o que já chegou e o que estamos preparando.</p>
-                {CHANGELOG_ENTRIES.map((entry) => (
-                  <section className="changelog-version" key={entry.version}>
-                    <div className="changelog-version-heading">
-                      <div><strong>{entry.version}</strong>{entry.date && <span>{entry.date}</span>}</div>
-                      <span className={entry.label === 'Planejado' ? 'changelog-status planned' : 'changelog-status'}>{entry.label}</span>
-                    </div>
-                    <ul>{entry.items.map((item) => <li key={item}>{item}</li>)}</ul>
-                  </section>
-                ))}
-                <p className="changelog-footnote">As funcionalidades planejadas podem mudar até o lançamento.</p>
+                <ChangelogEntries />
               </div>
             ) : modal === 'goal' ? (
               <form className="modal-form" onSubmit={saveGoal}>
-                <label className="field-label">Sua meta diária (ml)<span className="goal-input-row"><input type="number" min="100" max="10000" step="50" value={goalInput} onChange={(event) => setGoalInput(event.target.value)} autoFocus /><button type="button" className="button button-outline goal-calculate-button" onClick={calculateModalGoal}>Calcular ideal</button></span></label>
+                <GoalInput
+                  label="Sua meta diária (ml)"
+                  value={goalInput}
+                  onChange={setGoalInput}
+                  onCalculate={calculateModalGoal}
+                  autoFocus
+                />
                 <div className="modal-tip"><GoalIcon size={18} strokeWidth={themeConfig.iconStrokeWidth} /><p>Uma estimativa inicial simples é 35 ml por kg de peso. Você pode ajustar esse valor como preferir; ele não substitui orientação profissional.</p></div>
                 <div className="modal-actions"><button type="button" className="button button-outline" onClick={() => setModal(null)}>Cancelar</button><button type="submit" className="button button-primary"><Check size={16} /> Salvar meta</button></div>
               </form>
@@ -902,8 +653,7 @@ function App() {
                 <div className="modal-actions"><button type="button" className="button button-outline" onClick={() => setModal(null)}>Cancelar</button><button type="submit" className="button button-primary"><Check size={16} /> Salvar recipiente</button></div>
               </form>
             )}
-          </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

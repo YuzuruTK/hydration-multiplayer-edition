@@ -1,23 +1,34 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowUpRight, ChevronRight, ScrollText } from 'lucide-react';
+import { ArrowUpRight, ChevronRight } from 'lucide-react';
+import ChangelogPanel from '../components/ChangelogPanel';
+import ThemePicker from '../components/ThemePicker';
+import { getSystemMessage } from '../lib/systemMessages';
 
-type Props = Record<string, any>;
+import type { AuthPageProps } from './types';
 
-export default function AuthPage(props: Props) {
-  const {
-    BrandMark, handleAuth, handleForgotPassword, handleResetPassword,
-    authMode, authName, setAuthName, authEmail, setAuthEmail,
-    authPassword, setAuthPassword,
-    authError, authNotice, isBusy, setAuthMode, setAuthError,
-    setAuthNotice, enterDemo, openChangelog,
-  } = props;
+export default function AuthPage({
+  handleAuth, handleForgotPassword, handleResetPassword,
+  authMode, authName, setAuthName, authEmail, setAuthEmail,
+  authPassword, setAuthPassword, authError, authNotice,
+  isBusy, setAuthMode, setAuthError, setAuthNotice, enterDemo,
+}: AuthPageProps) {
   const [confirmation, setConfirmation] = useState('');
+  const [quote] = useState(() => getSystemMessage());
+  const [backgroundStars] = useState(() => Array.from({ length: 19 }, (_, index) => ({
+    id: index,
+    left: 4 + Math.random() * 92,
+    top: 3 + Math.random() * 94,
+    size: 13 + Math.random() * 19,
+    rotation: Math.round(Math.random() * 70 - 35),
+    opacity: 0.16 + Math.random() * 0.2,
+    glyph: index % 2 === 0 ? '✦' : '✧',
+  })));
   const isForgot = authMode === 'forgot';
   const isReset = authMode === 'reset';
   const isRegister = authMode === 'register';
 
-  function changeMode(mode: string) {
+  function changeMode(mode: 'login' | 'register' | 'forgot' | 'reset') {
     setAuthMode(mode);
     setAuthError('');
     setAuthNotice('');
@@ -40,76 +51,105 @@ export default function AuthPage(props: Props) {
     }
   }
 
+  const heading = isReset ? 'Nova senha' : isForgot ? 'Recuperar acesso' : isRegister ? 'Criar conta' : 'Entrar';
+  const description = isReset
+    ? 'Escolha uma nova senha para sua conta.'
+    : isForgot
+      ? 'Informe o e-mail da sua conta para receber um link de redefinição.'
+      : isRegister
+        ? 'Crie sua conta para acompanhar sua hidratação e participar do ranking.'
+        : 'Entre para continuar de onde parou.';
+
   return (
-    <div className="auth-page">
-      <div className="auth-decoration decoration-one" />
-      <div className="auth-decoration decoration-two" />
-      <div className="auth-panel">
-        <div className="auth-brand"><BrandMark /></div>
-        <div className="auth-illustration">
-          <div className="auth-sun" />
-          <div className="auth-glass">
-            <div className="auth-glass-water" />
-            <span className="auth-glass-shine" />
-          </div>
-          <div className="auth-drop drop-a">✦</div>
-          <div className="auth-drop drop-b">·</div>
+    <main className="auth-page">
+      <section className="auth-world" aria-label="Hydration Multiplayer Edition">
+        <div className="auth-hydra-watermark" aria-hidden="true" />
+        <header className="auth-world-heading">
+          <span className="auth-world-brand-mark" aria-hidden="true" />
+          <h1>HYDRATION <span>MULTIPLAYER EDITION</span></h1>
+          <p>{new Date().getHours() >= 18 ? 'Bora tomar uma' : 'Beba Água'}</p>
+        </header>
+        <div className="auth-world-changelog"><ChangelogPanel /></div>
+        <span className="auth-world-signature">HME · EST. 2026</span>
+      </section>
+
+      <section className="auth-side">
+        <div className="auth-side-stars" aria-hidden="true">
+          {backgroundStars.map((star) => (
+            <span
+              key={star.id}
+              className="auth-side-star"
+              style={{
+                left: `${star.left}%`,
+                top: `${star.top}%`,
+                fontSize: `${star.size}px`,
+                opacity: star.opacity,
+                transform: `translate(-50%, -50%) rotate(${star.rotation}deg)`,
+              }}
+            >
+              {star.glyph}
+            </span>
+          ))}
         </div>
-        <div className="auth-copy">
-          <span className="eyebrow">{isReset ? 'SEGURANÇA DA CONTA' : isForgot ? 'RECUPERAÇÃO DE ACESSO' : 'SEU MOMENTO DE PAUSA'}</span>
-          <h1>{isReset ? 'Nova senha' : isForgot ? 'Esqueceu a senha?' : <>Pequenos goles.<br /><span>Grandes cuidados.</span></>}</h1>
-          <p>{isReset ? 'Escolha uma nova senha para sua conta.' : isForgot ? 'Informe o e-mail da sua conta para receber um link de redefinição.' : 'Uma ajudinha leve para lembrar de cuidar de você ao longo do dia.'}</p>
-        </div>
-        <form className="auth-form" onSubmit={submit}>
-          {!isReset && (
-            <label className="field-label">
-              E-mail
-              <input type="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} placeholder="voce@email.com" autoComplete="email" required />
-            </label>
-          )}
-          {isRegister && (
-            <label className="field-label">
-              Seu nome
-              <input value={authName} onChange={(event) => setAuthName(event.target.value)} placeholder="Como podemos chamar você?" autoComplete="name" required />
-            </label>
-          )}
-          {!isForgot && (
-            <label className="field-label">
-              Senha
-              <input type="password" value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} placeholder={isReset ? 'Nova senha' : 'Sua senha'} autoComplete={isRegister || isReset ? 'new-password' : 'current-password'} minLength={8} maxLength={128} required />
-            </label>
-          )}
-          {(isRegister || isReset) && (
-            <label className="field-label">
-              {isReset ? 'Confirmar nova senha' : 'Confirmar senha'}
-              <input type="password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} placeholder="Digite a senha novamente" autoComplete="new-password" minLength={8} maxLength={128} required />
-            </label>
-          )}
-          {authError && <p className="form-error" role="alert">{authError}</p>}
-          {authNotice && <p className="form-notice" role="status">{authNotice}</p>}
-          <button className="button button-primary auth-submit" type="submit" disabled={isBusy}>
-            {isBusy ? 'Aguarde...' : isForgot ? 'Enviar link' : isReset ? 'Salvar nova senha' : isRegister ? 'Criar minha conta' : 'Entrar'} <ChevronRight size={18} />
-          </button>
-        </form>
-        {(isForgot || isReset) ? (
-          <div className="auth-switch">
-            <button type="button" onClick={() => changeMode('login')}>Voltar para o login</button>
+        <ThemePicker />
+
+        <div className="auth-panel">
+          <div className="auth-form-heading">
+            {(isReset || isForgot) && <span className="auth-form-kicker">{isReset ? 'SEGURANÇA DA CONTA' : 'RECUPERAÇÃO DE ACESSO'}</span>}
+            <h2>{heading}</h2>
+            <p>{description}</p>
           </div>
-        ) : (
-          <>
-            <div className="auth-switch">
-              {isRegister ? 'Já tem uma conta?' : 'Ainda não tem uma conta?'}
-              <button type="button" onClick={() => changeMode(isRegister ? 'login' : 'register')}>
-                {isRegister ? 'Fazer login' : 'Criar conta'}
-              </button>
-            </div>
-            {!isRegister && <button type="button" className="auth-recovery-link" onClick={() => changeMode('forgot')}>Esqueci minha senha</button>}
-            {!isRegister && <button type="button" className="demo-link" onClick={enterDemo}>Entrar na demonstração <ArrowUpRight size={15} /></button>}
-          </>
-        )}
-        <button type="button" className="changelog-login-link" onClick={openChangelog}><ScrollText size={14} /> Ver novidades e atualizações</button>
-        <p className="prototype-note">Contas oficiais sincronizam com o servidor. A demonstração usa dados locais.</p>
-      </div>
-    </div>
+
+          <form className="auth-form" onSubmit={submit}>
+            {!isReset && (
+              <label className="field-label">
+                E-mail
+                <input type="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} placeholder="voce@email.com" autoComplete="email" required />
+              </label>
+            )}
+            {isRegister && (
+              <label className="field-label">
+                Seu nome
+                <input value={authName} onChange={(event) => setAuthName(event.target.value)} placeholder="Como podemos chamar você?" autoComplete="name" maxLength={60} required />
+              </label>
+            )}
+            {!isForgot && (
+              <label className="field-label">
+                Senha
+                <input type="password" value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} placeholder={isReset ? 'Nova senha' : 'Sua senha'} autoComplete={isRegister || isReset ? 'new-password' : 'current-password'} minLength={8} maxLength={128} required />
+              </label>
+            )}
+            {(isRegister || isReset) && (
+              <label className="field-label">
+                {isReset ? 'Confirmar nova senha' : 'Confirmar senha'}
+                <input type="password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} placeholder="Digite a senha novamente" autoComplete="new-password" minLength={8} maxLength={128} required />
+              </label>
+            )}
+            {authError && <p className="form-error" role="alert">{authError}</p>}
+            {authNotice && <p className="form-notice" role="status">{authNotice}</p>}
+            <button className="button button-primary auth-submit" type="submit" disabled={isBusy}>
+              {isBusy ? 'Aguarde...' : isForgot ? 'Enviar link' : isReset ? 'Salvar nova senha' : isRegister ? 'Criar minha conta' : 'Entrar'} <ChevronRight size={18} />
+            </button>
+          </form>
+
+          {(isForgot || isReset) ? (
+            <div className="auth-switch"><button type="button" onClick={() => changeMode('login')}>Voltar para o login</button></div>
+          ) : (
+            <>
+              <div className="auth-switch">
+                {isRegister ? 'Já tem uma conta?' : 'Ainda não tem uma conta?'}
+                <button type="button" onClick={() => changeMode(isRegister ? 'login' : 'register')}>
+                  {isRegister ? 'Fazer login' : 'Criar conta'}
+                </button>
+              </div>
+              {!isRegister && <button type="button" className="auth-recovery-link" onClick={() => changeMode('forgot')}>Esqueci minha senha</button>}
+              {!isRegister && <button type="button" className="demo-link" onClick={enterDemo}>Entrar na demonstração <ArrowUpRight size={15} /></button>}
+            </>
+          )}
+          <p className="prototype-note">Contas oficiais sincronizam com o servidor. A demonstração usa dados locais.</p>
+        </div>
+        <p className="auth-quote">“{quote}”</p>
+      </section>
+    </main>
   );
 }
