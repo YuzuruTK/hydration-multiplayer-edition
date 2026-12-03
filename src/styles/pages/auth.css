@@ -257,109 +257,138 @@
   animation: auth-theme-fade-in .16s ease-out;
 }
 .auth-theme-modal {
-  width: min(680px, 100%);
-  padding: 22px 24px 18px;
+  position: relative;
+  width: min(900px, 100%);
+  padding: 30px 54px 25px;
   color: var(--color-text);
-  background: color-mix(in srgb, var(--color-surface) 72%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-border) 58%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 56%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-border) 45%, transparent);
   border-radius: 18px;
   box-shadow: 0 24px 80px color-mix(in srgb, #000 20%, transparent);
   backdrop-filter: blur(22px);
   animation: auth-theme-modal-in .2s ease-out;
 }
 .auth-theme-modal-title {
-  margin: 0 0 17px;
+  margin: 0 0 12px;
   color: var(--color-text-muted);
   font-size: 11px;
   font-weight: 650;
   letter-spacing: .04em;
   text-align: center;
 }
-.auth-theme-options {
+.auth-theme-coverflow {
+  position: relative;
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: clamp(10px, 3vw, 28px);
+  align-items: center;
+  min-height: 250px;
+}
+.auth-theme-stage {
+  position: relative;
+  width: 100%;
+  height: 250px;
+  perspective: 1100px;
+  transform-style: preserve-3d;
 }
 .auth-theme-option {
-  position: relative;
-  min-width: 0;
-  flex: 1 1 0;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 172px;
+  min-height: 208px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 12px 7px 9px;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 10px 12px;
   color: var(--color-text-muted);
-  background: transparent;
-  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
   border-radius: 13px;
+  box-shadow: 0 14px 32px rgba(0,0,0,.16);
   cursor: pointer;
-  transition: background .16s ease, border-color .16s ease, transform .16s ease, color .16s ease;
+  transform-style: preserve-3d;
+  transform-origin: center center;
+  transition: transform .38s cubic-bezier(.2,.75,.25,1), opacity .3s ease, border-color .25s ease, background .25s ease, box-shadow .25s ease;
+  backface-visibility: hidden;
 }
-.auth-theme-option:hover {
-  color: var(--color-text);
-  background: color-mix(in srgb, var(--color-surface-soft) 38%, transparent);
-  transform: translateY(-3px);
-}
+.auth-theme-option:hover { border-color: var(--color-primary-muted); }
 .auth-theme-option.is-active {
   color: var(--color-text);
-  background: color-mix(in srgb, var(--color-primary-soft) 25%, transparent);
-  border-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  border-color: color-mix(in srgb, var(--color-primary) 65%, var(--color-border));
+  box-shadow: 0 20px 55px color-mix(in srgb, var(--color-primary) 17%, transparent), 0 18px 40px rgba(0,0,0,.2);
 }
-.auth-theme-option:focus-visible {
+.auth-theme-option:focus-visible,
+.auth-theme-arrow:focus-visible {
   outline: 2px solid var(--color-primary);
-  outline-offset: 3px;
+  outline-offset: 4px;
 }
 .auth-theme-vessel {
   width: 100%;
-  height: 104px;
+  height: 142px;
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
 }
 .auth-theme-vessel .water-glass-wrap {
-  width: 64px;
-  height: 96px;
+  width: 88px;
+  height: 132px;
   margin: 0;
 }
-.auth-theme-vessel .hydration-vessel-art {
-  width: 100%;
-  height: 100%;
-}
+.auth-theme-vessel .hydration-vessel-art { width: 100%; height: 100%; }
 .auth-theme-option-name {
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 750;
   text-align: center;
   white-space: nowrap;
 }
 .auth-theme-selected {
   position: absolute;
-  top: 8px;
-  right: 10px;
+  top: 9px;
+  right: 11px;
   color: var(--color-primary);
   font-size: 9px;
 }
-.auth-theme-option[data-theme-option="ocean"] { --preview-background: #f4f8fc; --preview-surface: #fff; --preview-primary: #399bdf; }
-.auth-theme-option[data-theme-option="midnight"] { --preview-background: #151d2b; --preview-surface: #26364a; --preview-primary: #62b8ed; }
-.auth-theme-option[data-theme-option="ocean-green"] { --preview-background: #111c18; --preview-surface: #23372b; --preview-primary: #509475; }
-.auth-theme-option[data-theme-option="dracula"] { --preview-background: #282a36; --preview-surface: #424450; --preview-primary: #bd93f9; }
-.auth-theme-option[data-theme-option="dragonade"] { --preview-background: #211711; --preview-surface: #493020; --preview-primary: #d86b24; }
+.auth-theme-arrow {
+  position: absolute;
+  z-index: 12;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--color-text-muted);
+  background: color-mix(in srgb, var(--color-surface) 75%, transparent);
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: color .18s ease, border-color .18s ease, background .18s ease;
+}
+.auth-theme-arrow:hover {
+  color: var(--color-primary);
+  background: var(--color-surface-raised);
+  border-color: var(--color-primary-muted);
+}
+.auth-theme-arrow--previous { left: 0; }
+.auth-theme-arrow--next { right: 0; }
 @keyframes auth-theme-modal-in { from { transform: translateY(8px) scale(.985); opacity: .6; } to { transform: translateY(0) scale(1); opacity: 1; } }
 @keyframes auth-theme-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 700px) {
   .auth-theme-trigger { align-self: flex-end; margin-bottom: 12px; }
-  .auth-theme-modal { padding: 18px 10px 14px; }
-  .auth-theme-options { gap: 3px; }
-  .auth-theme-option { padding-inline: 2px; }
-  .auth-theme-vessel { height: 84px; }
-  .auth-theme-vessel .water-glass-wrap { width: 52px; height: 78px; }
+  .auth-theme-modal { padding: 22px 36px 18px; }
+  .auth-theme-coverflow, .auth-theme-stage { min-height: 210px; height: 210px; }
+  .auth-theme-option { width: 128px; min-height: 176px; padding: 10px 5px; }
+  .auth-theme-vessel { height: 116px; }
+  .auth-theme-vessel .water-glass-wrap { width: 70px; height: 105px; }
   .auth-theme-option-name { font-size: 9px; }
+  .auth-theme-arrow { width: 30px; height: 30px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .auth-theme-overlay, .auth-theme-modal { animation: none; }
-  .auth-theme-trigger, .auth-theme-option { transition: none; }
+  .auth-theme-trigger, .auth-theme-option, .auth-theme-arrow { transition: none; }
 }
 
 /* Changelog com aparência de pergaminho */
