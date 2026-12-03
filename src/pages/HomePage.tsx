@@ -114,7 +114,7 @@ export default function HomePage({
               ))}
             </div>
           )}
-        </section>        </section>
+        </section>
       </section>
     </>
   );
