@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowUpRight, ChevronRight, Palette, X } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, Palette } from 'lucide-react';
 import ChangelogPanel from '../components/ChangelogPanel';
+import WaterGlass from '../components/WaterGlass';
 import { useTheme, type ThemeName } from '../theme/ThemeProvider';
 import { THEME_CONFIG, THEME_NAMES } from '../theme/themeConfig';
 import { getSystemMessage } from '../lib/systemMessages';
@@ -111,27 +112,15 @@ export default function AuthPage(props: Props) {
         {isThemeModalOpen && (
           <div className="auth-theme-overlay" onClick={() => setIsThemeModalOpen(false)}>
             <section
-              className="auth-theme-drawer"
+              className="auth-theme-modal"
               role="dialog"
               aria-modal="true"
               aria-labelledby="auth-theme-dialog-title"
               onClick={(event) => event.stopPropagation()}
               onKeyDown={(event) => { if (event.key === 'Escape') setIsThemeModalOpen(false); }}
+              tabIndex={-1}
             >
-              <header className="auth-theme-drawer-heading">
-                <div>
-                  <span className="auth-theme-eyebrow">APARÊNCIA</span>
-                  <h2 id="auth-theme-dialog-title">Escolha seu tema</h2>
-                </div>
-                <button
-                  type="button"
-                  className="auth-theme-close"
-                  aria-label="Fechar seletor de temas"
-                  onClick={() => setIsThemeModalOpen(false)}
-                >
-                  <X size={17} />
-                </button>
-              </header>
+              <h2 id="auth-theme-dialog-title" className="auth-theme-modal-title">Escolha seu tema</h2>
               <div className="auth-theme-options" role="group" aria-label="Temas disponíveis">
                 {THEME_NAMES.map((themeName) => (
                   <button
@@ -139,23 +128,18 @@ export default function AuthPage(props: Props) {
                     type="button"
                     className={`auth-theme-option${theme === themeName ? ' is-active' : ''}`}
                     data-theme-option={themeName}
+                    aria-label={`Usar tema ${THEME_CONFIG[themeName].selectorLabel}`}
                     aria-pressed={theme === themeName}
                     onClick={() => setTheme(themeName as ThemeName)}
                   >
-                    <span className="auth-theme-option-copy">
-                      <span className="auth-theme-option-name">{THEME_CONFIG[themeName].selectorLabel}</span>
-                      <span className="auth-theme-option-mode">{THEME_CONFIG[themeName].colorScheme === 'dark' ? 'Escuro' : 'Claro'}</span>
+                    <span className="auth-theme-vessel">
+                      <WaterGlass progress={50} consumedMl={50} goalMl={100} />
                     </span>
-                    <span className="auth-theme-swatches" aria-hidden="true">
-                      <span className="auth-theme-swatch auth-theme-swatch-background" />
-                      <span className="auth-theme-swatch auth-theme-swatch-surface" />
-                      <span className="auth-theme-swatch auth-theme-swatch-primary" />
-                    </span>
+                    <span className="auth-theme-option-name">{THEME_CONFIG[themeName].selectorLabel}</span>
                     {theme === themeName && <span className="auth-theme-selected" aria-hidden="true">●</span>}
                   </button>
                 ))}
               </div>
-              <p className="auth-theme-drawer-note">A mudança é aplicada imediatamente.</p>
             </section>
           </div>
         )}
