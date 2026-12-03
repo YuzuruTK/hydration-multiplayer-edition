@@ -64,14 +64,10 @@ export default function HomePage({
         themeConfig={themeConfig}
       />
 
-      <section className="content-section container-cabinet-section">
-        <div className="section-heading">
-          <h2>Registrar água</h2>
-          <span className="section-side-note">
-            {state.containers.length} {state.containers.length === 1 ? 'recipiente cadastrado' : 'recipientes cadastrados'}
-          </span>
-        </div>
+      <section className="content-section container-cabinet-section" aria-label="Registro de água">
         <ContainerGrid
+          title="Registrar água"
+          summary={state.containers.length + (state.containers.length === 1 ? ' recipiente cadastrado' : ' recipientes cadastrados')}
           containers={state.containers}
           formatMl={formatMl}
           getIcon={getContainerIcon}
