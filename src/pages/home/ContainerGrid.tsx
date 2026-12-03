@@ -26,7 +26,7 @@ export default function ContainerGrid({
   const shelfCount = Math.max(1, Math.ceil((containers.length + 1) / CONTAINERS_PER_SHELF));
 
   return (
-    <div className="container-cabinet">
+    <div className="container-cabinet" role="group" aria-label="Armário de recipientes">
       {Array.from({ length: shelfCount }, (_, shelfIndex) => {
         const start = shelfIndex * CONTAINERS_PER_SHELF;
         const shelfContainers = containers.slice(start, start + CONTAINERS_PER_SHELF);
