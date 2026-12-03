@@ -1,7 +1,6 @@
 import { Plus } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ContainerKind, WaterContainer } from '../../types';
-import ShelfDivider from '../../components/cabinet/ShelfDivider';
 import ShelfContent from '../../components/cabinet/ShelfContent';
 import ShelfLevel from '../../components/cabinet/ShelfLevel';
 import ShelfSurface from '../../components/cabinet/ShelfSurface';
@@ -44,9 +43,6 @@ export default function ContainerShelf({
           </button>
         )}
       </ShelfContent>
-      <ShelfDivider position={1} />
-      <ShelfDivider position={2} />
-      <ShelfDivider position={3} />
       <ShelfSurface />
     </ShelfLevel>
   );
