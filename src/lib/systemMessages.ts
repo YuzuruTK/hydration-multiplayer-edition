@@ -1,5 +1,8 @@
 export type MessageRotation = 'refresh' | 'daily';
 
+// Change to 'daily' to keep the selected message until the next local calendar day.
+export const SYSTEM_MESSAGE_ROTATION: MessageRotation = 'refresh';
+
 export const SYSTEM_MESSAGE_LISTS = {
   hydration: [
     'Existem dois tipos de jogadores: os que bebem água e os que estão prestes a descobrir o que é uma dor de cabeça.',
@@ -9,9 +12,8 @@ export const SYSTEM_MESSAGE_LISTS = {
     'Missão concluída: você realizou a tarefa mais básica da biologia humana. Parabéns, soldado.',
     'Um copo de água por vez. Roma não foi construída em um dia, mas provavelmente seus habitantes bebiam água.',
     'A sede é o modo educado do seu corpo pedir socorro.',
+    'Não existe respawn para seus rins. Cuide deles.',
     'Seu corpo possui aproximadamente 37 trilhões de células. E todas elas dependem das suas decisões questionáveis.',
-    'A natureza criou mecanismos incríveis de sobrevivência. Infelizmente, colocou você no controle.',
-    'Você pode ignorar seus problemas. Seus rins não possuem essa opção.',
     'Você não precisa ser um herói. Precisa apenas parar de tratar a água como conteúdo opcional.',
   ],
   ranking: [
