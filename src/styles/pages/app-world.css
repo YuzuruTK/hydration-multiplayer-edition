@@ -422,14 +422,14 @@
   min-width: 0;
   padding: 20px 20px 30px;
   border: 0;
-  border-bottom: 1px solid var(--color-border-soft);
+  border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
 }
 
-.container-shelf:last-child {
-  border-bottom: 0;
+.container-shelf + .container-shelf {
+  border-top: 1px solid var(--color-border-soft);
 }
 
 .container-shelf::after {
@@ -437,18 +437,19 @@
   right: 0;
   bottom: 0;
   left: 0;
-  height: 9px;
+  height: 7px;
   border-top: 1px solid var(--color-border-strong);
-  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
-  box-shadow: 0 4px 8px var(--color-shadow-overlay);
+  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface-soft));
+  box-shadow: 0 3px 7px var(--color-shadow-overlay);
   content: '';
   pointer-events: none;
 }
 
 .container-shelf:last-child::after {
-  height: 7px;
+  height: 6px;
   border-top-color: var(--color-border);
-  background: linear-gradient(180deg, var(--color-surface-soft), var(--color-surface));
+  background: var(--color-surface-soft);
+  box-shadow: none;
 }
 
 .container-shelf-items {
@@ -462,14 +463,18 @@
 .container-shelf .container-card {
   min-width: 0;
   min-height: 164px;
-  border-radius: 10px;
-  background: var(--color-surface-overlay);
-  box-shadow: 0 5px 13px var(--color-shadow-overlay);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  transition: background var(--duration-fast);
 }
 
 .container-shelf .container-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 9px 18px var(--color-shadow-overlay);
+  transform: none;
+  border-color: transparent;
+  background: var(--color-primary-softer);
+  box-shadow: none;
 }
 
 .container-shelf .container-add {
@@ -490,13 +495,13 @@
 
 .container-shelf .add-container-card {
   min-height: 164px;
-  border: 1px dashed var(--color-border-strong);
-  background: var(--color-surface-soft);
+  border: 0;
+  background: transparent;
   box-shadow: none;
 }
 
 .container-shelf .add-container-card:hover {
-  border-color: var(--color-primary);
+  border-color: transparent;
   background: var(--color-primary-softer);
 }
 
