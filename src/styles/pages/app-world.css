@@ -247,37 +247,8 @@
   grid-template-columns: minmax(245px, .9fr) minmax(210px, 1.1fr);
   align-items: end;
   gap: clamp(24px, 5vw, 72px);
-  min-height: 342px;
-  padding: 18px clamp(20px, 5.5vw, 76px) 66px;
-}
-
-.hydration-counter::before {
-  position: absolute;
-  z-index: 0;
-  right: 0;
-  bottom: 45px;
-  left: 0;
-  height: 18px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 6px;
-  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface-soft));
-  box-shadow: 0 7px 13px var(--color-shadow-overlay);
-  content: '';
-}
-
-.hydration-counter::after {
-  position: absolute;
-  z-index: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 45px;
-  border: 1px solid var(--color-border-strong);
-  border-top: 0;
-  border-radius: 0 0 9px 9px;
-  background: linear-gradient(180deg, var(--color-surface-soft), var(--color-surface));
-  box-shadow: 0 12px 20px var(--color-shadow-overlay);
-  content: '';
+  min-height: 316px;
+  padding: 18px clamp(20px, 5.5vw, 76px) 28px;
 }
 
 .hydration-progress {
@@ -422,6 +393,7 @@
   min-height: 66px;
   margin: 0;
   padding: 18px 22px 14px;
+  border-top: 1px solid var(--color-border-soft);
   border-bottom: 1px solid var(--color-border-soft);
 }
 
@@ -655,7 +627,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     min-height: 0;
-    padding: 0 9px 60px;
+    padding: 0 9px 24px;
   }
 
   .hydration-progress {
@@ -680,14 +652,6 @@
 
   .hydration-vessel-display .hydration-vessel {
     transform: scale(1.08);
-  }
-
-  .hydration-counter::before {
-    bottom: 43px;
-  }
-
-  .hydration-counter::after {
-    height: 43px;
   }
 
   .container-shelf {
