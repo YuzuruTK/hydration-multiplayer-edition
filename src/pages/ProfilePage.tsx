@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react';
+import GoalInput from '../components/GoalInput';
 
 type Props = Record<string, any>;
 
@@ -59,11 +60,13 @@ export default function ProfilePage(props: Props) {
                     <span className="section-side-note">Personalize seu objetivo diário</span>
                   </div>
                   <div className="profile-goal-field">
-                    <label className="field-label">
-                      Meta diária (ml)
-                      <span className="goal-input-row"><input type="number" min="100" max="10000" step="50" value={profileGoal} onChange={(event) => setProfileGoal(event.target.value)} required /><button type="button" className="button button-outline goal-calculate-button" onClick={calculateProfileGoal}>Calcular ideal</button></span>
-                    </label>
-                    <p className="field-hint">A meta é pessoal e pode ser ajustada quando quiser.</p>
+                    <GoalInput
+                      label="Meta diária (ml)"
+                      value={profileGoal}
+                      onChange={setProfileGoal}
+                      onCalculate={calculateProfileGoal}
+                      helperText="A meta é pessoal e pode ser ajustada quando quiser."
+                    />
                   </div>
                 </section>
 

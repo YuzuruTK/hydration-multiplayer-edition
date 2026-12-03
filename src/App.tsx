@@ -6,7 +6,6 @@ import {
   LogOut,
   Settings2,
   UserRound,
-  X,
 } from 'lucide-react';
 import { clearDemoState, createInitialState, loadState, saveState } from './lib/storage';
 import { clearSessionToken, login, logout as apiLogout, registerAccount, restoreSession, loadAccountData, createContainer as apiCreateContainer, updateContainer as apiUpdateContainer, deleteContainer as apiDeleteContainer, createWaterLog, updateWaterLog, deleteWaterLog, updateProfile, getRanking, getWaterHistory, requestPasswordReset, resetPassword } from './lib/api';
@@ -14,6 +13,9 @@ import type { RankingEntry, RankingPeriod, WaterHistoryResponse } from './lib/ap
 import type { ContainerKind, PersistedState, User, WaterContainer, WaterLog } from './types';
 import { useTheme } from './theme/ThemeProvider';
 import ThemePicker from './components/ThemePicker';
+import Modal from './components/Modal';
+import GoalInput from './components/GoalInput';
+import ChangelogEntries from './components/ChangelogEntries';
 import HomePage from './pages/HomePage';
 import RankingPage from './pages/RankingPage';
 import HistoryPage from './pages/HistoryPage';
@@ -39,27 +41,7 @@ const shortDateFormatter = new Intl.DateTimeFormat('pt-BR', {
 const numberFormatter = new Intl.NumberFormat('pt-BR');
 const HISTORY_TIME_ZONE = 'America/Sao_Paulo';
 
-const CHANGELOG_ENTRIES = [
-  {
-    version: '0.1.0',
-    label: 'Em desenvolvimento',
-    date: 'Novembro de 2026',
-    items: [
-      'Gerenciamento de perfil e organização das telas principais.',
-      'Reforço da autenticação, validação da API e proteção dos dados.',
-      'Testes automatizados e melhorias na documentação do projeto.',
-    ],
-  },
-  {
-    version: 'Próxima versão',
-    label: 'Planejado',
-    date: '',
-    items: [
-      'Exportação dos dados e opção de exclusão da conta.',
-      'Conquistas, objetivos e elementos de gamificação.',
-    ],
-  },
-];
+
 
 function getDateKey(date: Date): string {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -849,29 +831,25 @@ function App() {
       </div>
 
       {modal && (
-        <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setModal(null); }}>
-          <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-            <div className="modal-heading">
-              <div><span className="eyebrow">{modal === 'changelog' ? 'ACOMPANHE O PROJETO' : modal === 'goal' ? 'SEU RITMO, SUAS REGRAS' : modal === 'log' ? 'AJUSTE SEU REGISTRO' : 'PERSONALIZE SEU DIA'}</span><h2 id="modal-title">{modal === 'changelog' ? 'Novidades do Hydration' : modal === 'goal' ? 'Ajustar meta diária' : modal === 'log' ? 'Editar horário' : editingContainer ? 'Editar recipiente' : 'Novo recipiente'}</h2></div>
-              <button type="button" className="icon-button" aria-label="Fechar" onClick={() => setModal(null)}><X size={19} /></button>
-            </div>
+        <Modal
+          eyebrow={modal === 'changelog' ? 'ACOMPANHE O PROJETO' : modal === 'goal' ? 'SEU RITMO, SUAS REGRAS' : modal === 'log' ? 'AJUSTE SEU REGISTRO' : 'PERSONALIZE SEU DIA'}
+          title={modal === 'changelog' ? 'Novidades do Hydration' : modal === 'goal' ? 'Ajustar meta diária' : modal === 'log' ? 'Editar horário' : editingContainer ? 'Editar recipiente' : 'Novo recipiente'}
+          onClose={() => setModal(null)}
+        >
             {modal === 'changelog' ? (
               <div className="changelog-content">
                 <p className="changelog-intro">O Hydration está em construção. Aqui você acompanha, de forma resumida, o que já chegou e o que estamos preparando.</p>
-                {CHANGELOG_ENTRIES.map((entry) => (
-                  <section className="changelog-version" key={entry.version}>
-                    <div className="changelog-version-heading">
-                      <div><strong>{entry.version}</strong>{entry.date && <span>{entry.date}</span>}</div>
-                      <span className={entry.label === 'Planejado' ? 'changelog-status planned' : 'changelog-status'}>{entry.label}</span>
-                    </div>
-                    <ul>{entry.items.map((item) => <li key={item}>{item}</li>)}</ul>
-                  </section>
-                ))}
-                <p className="changelog-footnote">As funcionalidades planejadas podem mudar até o lançamento.</p>
+                <ChangelogEntries />
               </div>
             ) : modal === 'goal' ? (
               <form className="modal-form" onSubmit={saveGoal}>
-                <label className="field-label">Sua meta diária (ml)<span className="goal-input-row"><input type="number" min="100" max="10000" step="50" value={goalInput} onChange={(event) => setGoalInput(event.target.value)} autoFocus /><button type="button" className="button button-outline goal-calculate-button" onClick={calculateModalGoal}>Calcular ideal</button></span></label>
+                <GoalInput
+                  label="Sua meta diária (ml)"
+                  value={goalInput}
+                  onChange={setGoalInput}
+                  onCalculate={calculateModalGoal}
+                  autoFocus
+                />
                 <div className="modal-tip"><GoalIcon size={18} strokeWidth={themeConfig.iconStrokeWidth} /><p>Uma estimativa inicial simples é 35 ml por kg de peso. Você pode ajustar esse valor como preferir; ele não substitui orientação profissional.</p></div>
                 <div className="modal-actions"><button type="button" className="button button-outline" onClick={() => setModal(null)}>Cancelar</button><button type="submit" className="button button-primary"><Check size={16} /> Salvar meta</button></div>
               </form>
@@ -896,8 +874,7 @@ function App() {
                 <div className="modal-actions"><button type="button" className="button button-outline" onClick={() => setModal(null)}>Cancelar</button><button type="submit" className="button button-primary"><Check size={16} /> Salvar recipiente</button></div>
               </form>
             )}
-          </div>
-        </div>
+        </Modal>
       )}
     </div>
   );
