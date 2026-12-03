@@ -65,10 +65,8 @@ export default function HomePage({
       />
 
       <section className="hydration-workspace" aria-label="Recipientes, consumo e registros">
-        <section className="container-cabinet-section" aria-label="Registro de água">
+        <section className="container-cabinet-section" aria-label="Armário de recipientes">
           <ContainerGrid
-            title="Registrar água"
-            summary={state.containers.length + (state.containers.length === 1 ? ' recipiente cadastrado' : ' recipientes cadastrados')}
             containers={state.containers}
             formatMl={formatMl}
             getIcon={getContainerIcon}

@@ -36,6 +36,16 @@ export function ThemeProvider({ children }: PropsWithChildren) {
     root.style.colorScheme = config.colorScheme;
     root.style.setProperty('--theme-brand-asset', `url("${config.assets.brand}")`);
     root.style.setProperty('--theme-watermark-asset', `url("${config.assets.watermark}")`);
+    root.style.setProperty('--theme-cabinet-frame-asset', `url("${config.assets.cabinet.frame}")`);
+    root.style.setProperty('--theme-cabinet-shelf-asset', `url("${config.assets.cabinet.shelfSurface}")`);
+    root.style.setProperty(
+      '--theme-cabinet-background-texture-asset',
+      config.assets.cabinet.backgroundTexture ? `url("${config.assets.cabinet.backgroundTexture}")` : 'none',
+    );
+    root.style.setProperty(
+      '--theme-cabinet-decoration-asset',
+      config.assets.cabinet.decoration ? `url("${config.assets.cabinet.decoration}")` : 'none',
+    );
     const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
     if (favicon) favicon.href = config.assets.brand;
 

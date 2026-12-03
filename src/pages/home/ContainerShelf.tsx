@@ -1,6 +1,10 @@
 import { Plus } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ContainerKind, WaterContainer } from '../../types';
+import ShelfDivider from '../../components/cabinet/ShelfDivider';
+import ShelfContent from '../../components/cabinet/ShelfContent';
+import ShelfLevel from '../../components/cabinet/ShelfLevel';
+import ShelfSurface from '../../components/cabinet/ShelfSurface';
 import ContainerCard from './ContainerCard';
 
 interface ContainerShelfProps {
@@ -16,19 +20,11 @@ interface ContainerShelfProps {
 }
 
 export default function ContainerShelf({
-  containers,
-  shelfNumber,
-  showCreate,
-  formatMl,
-  getIcon,
-  onAdd,
-  onEdit,
-  onDelete,
-  onCreate,
+  containers, shelfNumber, showCreate, formatMl, getIcon, onAdd, onEdit, onDelete, onCreate,
 }: ContainerShelfProps) {
   return (
-    <div className="container-shelf" role="group" aria-label={'Prateleira ' + shelfNumber}>
-      <div className="container-shelf-items">
+    <ShelfLevel shelfNumber={shelfNumber}>
+      <ShelfContent>
         {containers.map((container) => (
           <ContainerCard
             key={container.id}
@@ -40,7 +36,6 @@ export default function ContainerShelf({
             onDelete={onDelete}
           />
         ))}
-
         {showCreate && (
           <button type="button" className="container-card add-container-card" onClick={onCreate}>
             <span className="add-container-icon"><Plus size={22} /></span>
@@ -48,7 +43,11 @@ export default function ContainerShelf({
             <span>Personalize do seu jeito</span>
           </button>
         )}
-      </div>
-    </div>
+      </ShelfContent>
+      <ShelfDivider position={1} />
+      <ShelfDivider position={2} />
+      <ShelfDivider position={3} />
+      <ShelfSurface />
+    </ShelfLevel>
   );
 }
