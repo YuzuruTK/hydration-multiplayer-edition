@@ -117,7 +117,11 @@ export default function AuthPage(props: Props) {
               aria-modal="true"
               aria-labelledby="auth-theme-dialog-title"
               onClick={(event) => event.stopPropagation()}
-              onKeyDown={(event) => { if (event.key === 'Escape') setIsThemeModalOpen(false); }}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') setIsThemeModalOpen(false);
+                if (event.key === 'ArrowLeft') setTheme(THEME_NAMES[(THEME_NAMES.indexOf(theme) - 1 + THEME_NAMES.length) % THEME_NAMES.length]);
+                if (event.key === 'ArrowRight') setTheme(THEME_NAMES[(THEME_NAMES.indexOf(theme) + 1) % THEME_NAMES.length]);
+              }}
               tabIndex={-1}
             >
               <h2 id="auth-theme-dialog-title" className="auth-theme-modal-title">Escolha seu tema</h2>
@@ -150,7 +154,7 @@ export default function AuthPage(props: Props) {
                         aria-label={`Usar tema ${THEME_CONFIG[themeName].selectorLabel}`}
                         aria-pressed={theme === themeName}
                         style={{
-                          transform: `translate(-50%, -50%) translateX(calc(${offset} * clamp(100px, 15vw, 170px))) perspective(900px) rotateY(${offset * -42}deg) scale(${offset === 0 ? 1 : distance === 1 ? 0.78 : 0.58})`,
+                          transform: `translate(-50%, -50%) translateX(${offset * 145}px) perspective(900px) rotateY(${offset * -42}deg) scale(${offset === 0 ? 1 : distance === 1 ? 0.78 : 0.58})`,
                           opacity: offset === 0 ? 1 : distance === 1 ? 0.82 : 0.42,
                           zIndex: 10 - distance,
                         }}
