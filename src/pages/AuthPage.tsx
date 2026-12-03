@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Palette } from 'lucide-react';
 import ChangelogPanel from '../components/ChangelogPanel';
 import WaterGlass from '../components/WaterGlass';
-import { useTheme, type ThemeName } from '../theme/ThemeProvider';
+import { useTheme } from '../theme/ThemeProvider';
 import { THEME_CONFIG, THEME_NAMES } from '../theme/themeConfig';
 import { getSystemMessage } from '../lib/systemMessages';
 
