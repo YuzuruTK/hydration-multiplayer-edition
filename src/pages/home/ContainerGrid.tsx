@@ -3,6 +3,8 @@ import type { ContainerKind, WaterContainer } from '../../types';
 import ContainerShelf from './ContainerShelf';
 
 interface ContainerGridProps {
+  title: string;
+  summary: string;
   containers: WaterContainer[];
   formatMl: (amount: number) => string;
   getIcon: (kind: ContainerKind) => LucideIcon;
@@ -15,6 +17,8 @@ interface ContainerGridProps {
 const CONTAINERS_PER_SHELF = 4;
 
 export default function ContainerGrid({
+  title,
+  summary,
   containers,
   formatMl,
   getIcon,
@@ -27,6 +31,10 @@ export default function ContainerGrid({
 
   return (
     <div className="container-cabinet" role="group" aria-label="Armário de recipientes">
+      <div className="section-heading container-cabinet-heading">
+        <h2>{title}</h2>
+        <span className="section-side-note">{summary}</span>
+      </div>
       {Array.from({ length: shelfCount }, (_, shelfIndex) => {
         const start = shelfIndex * CONTAINERS_PER_SHELF;
         const shelfContainers = containers.slice(start, start + CONTAINERS_PER_SHELF);
