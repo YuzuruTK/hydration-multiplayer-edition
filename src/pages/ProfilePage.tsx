@@ -2,8 +2,7 @@ import { Check } from 'lucide-react';
 import GoalInput from '../components/GoalInput';
 import ProfileSummary from './profile/ProfileSummary';
 import type { ProfilePageProps } from './types';
-export default function ProfilePage({user,isDemoMode,saveProfile,profileName,setProfileName,profileWeight,setProfileWeight,profileHeight,setProfileHeight,profileGoal,setProfileGoal,profileSaved,resetProfile,profileSaving,calculateProfileGoal}:ProfilePageProps) {
- const getInitials=(name:string)=>name.trim().split(/\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()??'').join('');
+export default function ProfilePage({user,getInitials,isDemoMode,saveProfile,profileName,setProfileName,profileWeight,setProfileWeight,profileHeight,setProfileHeight,profileGoal,setProfileGoal,profileSaved,resetProfile,profileSaving,calculateProfileGoal}:ProfilePageProps) {
  return <section className="profile-page">
   <div className="page-heading"><div><h1>Meu perfil</h1><p>Gerencie suas informações pessoais e sua meta de hidratação.</p></div></div>
   <ProfileSummary user={user} isDemoMode={isDemoMode} getInitials={getInitials}/>
