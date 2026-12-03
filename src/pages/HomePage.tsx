@@ -1,4 +1,4 @@
-import { Check, Plus, ScrollText } from 'lucide-react';
+import { Check, Pencil, Plus, ScrollText, Trash2 } from 'lucide-react';
 import WaterGlass from '../components/WaterGlass';
 import ActivityLogRow from '../components/ActivityLogRow';
 import EmptyState from '../components/EmptyState';
