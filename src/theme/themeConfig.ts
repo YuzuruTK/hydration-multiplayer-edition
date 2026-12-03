@@ -75,7 +75,7 @@ export interface ThemeConfig {
  * Keep palette values in themes.css; this registry controls the visual language
  * used by React components: iconography, vessel artwork, ornaments and motion.
  */
-const THEME_CONFIG = {
+export const THEME_CONFIG = {
   ocean: {
     name: 'Ocean',
     selectorLabel: 'Ocean',

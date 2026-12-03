@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import { ArrowLeft, ArrowRight, Palette } from 'lucide-react';
 import { useTheme } from '../theme/ThemeProvider';
 import { THEME_CONFIG, THEME_NAMES, type ThemeName } from '../theme/themeConfig';
@@ -38,7 +39,7 @@ export default function ThemePicker({
     setTheme(THEME_NAMES[nextIndex]);
   }
 
-  function handleKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+  function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.key === 'Escape') setIsOpen(false);
     if (event.key === 'ArrowLeft') moveTheme(-1);
     if (event.key === 'ArrowRight') moveTheme(1);
