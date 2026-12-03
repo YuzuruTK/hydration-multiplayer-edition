@@ -25,6 +25,15 @@ export default function AuthPage(props: Props) {
   } = props;
   const [confirmation, setConfirmation] = useState('');
   const [quote] = useState(() => LOGIN_QUOTES[Math.floor(Math.random() * LOGIN_QUOTES.length)]);
+  const [backgroundStars] = useState(() => Array.from({ length: 19 }, (_, index) => ({
+    id: index,
+    left: 4 + Math.random() * 92,
+    top: 3 + Math.random() * 94,
+    size: 13 + Math.random() * 19,
+    rotation: Math.round(Math.random() * 70 - 35),
+    opacity: 0.16 + Math.random() * 0.2,
+    glyph: index % 2 === 0 ? '✦' : '✧',
+  })));
   const { theme, setTheme } = useTheme();
   const isForgot = authMode === 'forgot';
   const isReset = authMode === 'reset';
@@ -66,6 +75,23 @@ export default function AuthPage(props: Props) {
     <main className="auth-page">
       <section className="auth-world" aria-label="Hydration Multiplayer Edition">
         <div className="auth-hydra-watermark" aria-hidden="true" />
+        <div className="auth-world-stars" aria-hidden="true">
+          {backgroundStars.map((star) => (
+            <span
+              key={star.id}
+              className="auth-world-star"
+              style={{
+                left: `${star.left}%`,
+                top: `${star.top}%`,
+                fontSize: `${star.size}px`,
+                opacity: star.opacity,
+                transform: `translate(-50%, -50%) rotate(${star.rotation}deg)`,
+              }}
+            >
+              {star.glyph}
+            </span>
+          ))}
+        </div>
         <header className="auth-world-heading">
           <span className="auth-world-brand-mark" aria-hidden="true" />
           <h1>HYDRATION <span>MULTIPLAYER EDITION</span></h1>
@@ -88,7 +114,7 @@ export default function AuthPage(props: Props) {
 
         <div className="auth-panel">
           <div className="auth-form-heading">
-            <span className="auth-form-kicker">{isReset ? 'SEGURANÇA DA CONTA' : isForgot ? 'RECUPERAÇÃO DE ACESSO' : 'HYDRATION MULTIPLAYER EDITION'}</span>
+            {(isReset || isForgot) && <span className="auth-form-kicker">{isReset ? 'SEGURANÇA DA CONTA' : 'RECUPERAÇÃO DE ACESSO'}</span>}
             <h2>{heading}</h2>
             <p>{description}</p>
           </div>
