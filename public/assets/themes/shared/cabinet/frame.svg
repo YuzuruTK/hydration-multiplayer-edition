@@ -1,4 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
-  <path fill="#fff" d="M0 0H1000V12H0zM0 0H9V1000H0zM991 0H1000V1000H991zM0 988H1000V1000H0z"/>
-  <path fill="#fff" d="M0 0H44V5H5V44H0zM956 0H1000V44H995V5H956zM0 956H5V995H44V1000H0zM956 1000V995H995V956H1000V1000z"/>
+  <!-- Open-front shelving silhouette: continuous top, side supports and bottom plinth. -->
+  <path fill="#fff" d="M0 0H1000V24H0zM0 0H22V1000H0zM978 0H1000V1000H978zM0 976H1000V1000H0z"/>
 </svg>
