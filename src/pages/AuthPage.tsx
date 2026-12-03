@@ -119,8 +119,8 @@ export default function AuthPage(props: Props) {
               onClick={(event) => event.stopPropagation()}
               onKeyDown={(event) => {
                 if (event.key === 'Escape') setIsThemeModalOpen(false);
-                if (event.key === 'ArrowLeft') setTheme(THEME_NAMES[(THEME_NAMES.indexOf(theme) - 1 + THEME_NAMES.length) % THEME_NAMES.length]);
-                if (event.key === 'ArrowRight') setTheme(THEME_NAMES[(THEME_NAMES.indexOf(theme) + 1) % THEME_NAMES.length]);
+                if (event.key === 'ArrowLeft') setTheme(THEME_NAMES[Math.max(0, THEME_NAMES.indexOf(theme) - 1)]);
+                if (event.key === 'ArrowRight') setTheme(THEME_NAMES[Math.min(THEME_NAMES.length - 1, THEME_NAMES.indexOf(theme) + 1)]);
               }}
               tabIndex={-1}
             >
@@ -130,41 +130,45 @@ export default function AuthPage(props: Props) {
                   type="button"
                   className="auth-theme-arrow auth-theme-arrow--previous"
                   aria-label="Tema anterior"
+                  disabled={THEME_NAMES.indexOf(theme) === 0}
                   onClick={() => {
                     const currentIndex = THEME_NAMES.indexOf(theme);
-                    setTheme(THEME_NAMES[(currentIndex - 1 + THEME_NAMES.length) % THEME_NAMES.length]);
+                    setTheme(THEME_NAMES[Math.max(0, currentIndex - 1)]);
                   }}
                 >
                   <ArrowLeft size={19} />
                 </button>
                 <div className="auth-theme-stage">
-                  {THEME_NAMES.map((themeName, index) => {
-                    const currentIndex = THEME_NAMES.indexOf(theme);
-                    let offset = index - currentIndex;
-                    if (offset > 2) offset -= THEME_NAMES.length;
-                    if (offset < -2) offset += THEME_NAMES.length;
-                    const distance = Math.abs(offset);
+                  {[-2, -1, 0, 1, 2].map((offset) => {
+                    const themeIndex = THEME_NAMES.indexOf(theme) + offset;
+                    if (themeIndex < 0 || themeIndex >= THEME_NAMES.length) return null;
+                    const themeName = THEME_NAMES[themeIndex];
+                    const level = Math.abs(offset) + 1;
+                    const scale = level === 1 ? 1 : level === 2 ? 0.86 : 0.72;
+                    const xOffset = offset * 76;
+                    const yOffset = (level - 1) * 25;
+                    const roman = ['I', 'II', 'III', 'IV', 'V'][themeIndex];
                     return (
                       <button
                         key={themeName}
                         type="button"
-                        className={`auth-theme-option${offset === 0 ? ' is-active' : ''}`}
+                        className={`auth-theme-option auth-theme-option--level-${level}${offset === 0 ? ' is-active' : ''}`}
                         data-theme-option={themeName}
                         data-theme={themeName}
                         aria-label={`Usar tema ${THEME_CONFIG[themeName].selectorLabel}`}
                         aria-pressed={theme === themeName}
                         style={{
-                          transform: `translate(-50%, -50%) translateX(${offset * 145}px) perspective(900px) rotateY(${offset * -42}deg) scale(${offset === 0 ? 1 : distance === 1 ? 0.78 : 0.58})`,
-                          opacity: offset === 0 ? 1 : distance === 1 ? 0.82 : 0.42,
-                          zIndex: 10 - distance,
+                          transform: `translate(-50%, -50%) translate(${xOffset}px, ${yOffset}px) scale(${scale})`,
+                          zIndex: 10 - level,
                         }}
                         onClick={() => setTheme(themeName as ThemeName)}
                       >
+                        <span className="auth-theme-roman auth-theme-roman--top">{roman}</span>
                         <span className="auth-theme-vessel">
                           <WaterGlass progress={50} consumedMl={50} goalMl={100} themeOverride={themeName} />
                         </span>
                         <span className="auth-theme-option-name">{THEME_CONFIG[themeName].selectorLabel}</span>
-                        {offset === 0 && <span className="auth-theme-selected" aria-hidden="true">●</span>}
+                        <span className="auth-theme-roman auth-theme-roman--bottom">{roman}</span>
                       </button>
                     );
                   })}
@@ -173,9 +177,10 @@ export default function AuthPage(props: Props) {
                   type="button"
                   className="auth-theme-arrow auth-theme-arrow--next"
                   aria-label="Próximo tema"
+                  disabled={THEME_NAMES.indexOf(theme) === THEME_NAMES.length - 1}
                   onClick={() => {
                     const currentIndex = THEME_NAMES.indexOf(theme);
-                    setTheme(THEME_NAMES[(currentIndex + 1) % THEME_NAMES.length]);
+                    setTheme(THEME_NAMES[Math.min(THEME_NAMES.length - 1, currentIndex + 1)]);
                   }}
                 >
                   <ArrowRight size={19} />
