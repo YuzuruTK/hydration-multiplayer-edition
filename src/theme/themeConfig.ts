@@ -145,7 +145,7 @@ export const THEME_CONFIG = {
       containerBottle: CupSoda,
       containerCup: Wine,
     },
-    assets: { brand: '/assets/themes/shared/hydra-mark.svg', watermark: '/assets/themes/shared/hydra-mark.svg', cabinet: SHARED_CABINET_ASSETS },
+    assets: { brand: '/assets/themes/shared/hydra-mark.svg', watermark: '/assets/themes/shared/hydra-mark.svg', cabinet: { ...SHARED_CABINET_ASSETS, backgroundTexture: '/assets/themes/shared/cabinet/textures/stone-pattern.svg' } },
     visual: {
       iconTreatment: 'minimal',
       surfaceTreatment: 'smoked-glass',
@@ -175,7 +175,7 @@ export const THEME_CONFIG = {
       containerBottle: FlaskConical,
       containerCup: CupSoda,
     },
-    assets: { brand: '/assets/themes/shared/hydra-mark.svg', watermark: '/assets/themes/shared/hydra-mark.svg', cabinet: SHARED_CABINET_ASSETS },
+    assets: { brand: '/assets/themes/shared/hydra-mark.svg', watermark: '/assets/themes/shared/hydra-mark.svg', cabinet: { ...SHARED_CABINET_ASSETS, backgroundTexture: '/assets/themes/shared/cabinet/textures/wood-grain.svg' } },
     visual: {
       iconTreatment: 'botanical',
       surfaceTreatment: 'potion-glass',
@@ -205,7 +205,7 @@ export const THEME_CONFIG = {
       containerBottle: Wine,
       containerCup: Wine,
     },
-    assets: { brand: '/assets/themes/shared/hydra-mark.svg', watermark: '/assets/themes/shared/hydra-mark.svg', cabinet: SHARED_CABINET_ASSETS },
+    assets: { brand: '/assets/themes/shared/hydra-mark.svg', watermark: '/assets/themes/shared/hydra-mark.svg', cabinet: { ...SHARED_CABINET_ASSETS, backgroundTexture: '/assets/themes/shared/cabinet/textures/stone-pattern.svg' } },
     visual: {
       iconTreatment: 'gothic',
       surfaceTreatment: 'gothic-glass',
