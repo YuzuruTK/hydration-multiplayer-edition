@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowUpRight, ChevronRight, Palette, ScrollText } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, Palette } from 'lucide-react';
 import ChangelogPanel from '../components/ChangelogPanel';
 import { useTheme, type ThemeName } from '../theme/ThemeProvider';
 import { THEME_CONFIG, THEME_NAMES } from '../theme/themeConfig';
@@ -21,7 +21,7 @@ export default function AuthPage(props: Props) {
     authMode, authName, setAuthName, authEmail, setAuthEmail,
     authPassword, setAuthPassword, authError, authNotice,
     isBusy, setAuthMode, setAuthError, setAuthNotice,
-    enterDemo, openChangelog,
+    enterDemo,
   } = props;
   const [confirmation, setConfirmation] = useState('');
   const [quote] = useState(() => LOGIN_QUOTES[Math.floor(Math.random() * LOGIN_QUOTES.length)]);
@@ -68,14 +68,10 @@ export default function AuthPage(props: Props) {
         <div className="auth-hydra-watermark" aria-hidden="true" />
         <header className="auth-world-heading">
           <span className="auth-world-brand-mark" aria-hidden="true" />
-          <span className="auth-world-kicker">MULTIPLAYER EXPERIENCE</span>
           <h1>HYDRATION <span>MULTIPLAYER EDITION</span></h1>
           <p>{new Date().getHours() >= 18 ? 'Bora tomar uma' : 'Beba Água'}</p>
         </header>
         <div className="auth-world-changelog"><ChangelogPanel /></div>
-        <button type="button" className="auth-world-changelog-link" onClick={openChangelog}>
-          <ScrollText size={14} /> Ver novidades em detalhes
-        </button>
         <span className="auth-world-signature">HME · EST. 2026</span>
       </section>
 
