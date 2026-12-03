@@ -1,5 +1,8 @@
-import { CalendarDays, Clock3, RefreshCw } from 'lucide-react';
+import { CalendarDays, RefreshCw } from 'lucide-react';
 import DailyWaterChart from '../components/DailyWaterChart';
+import ActivityLogRow from '../components/ActivityLogRow';
+import EmptyState from '../components/EmptyState';
+import PeriodSelector from '../components/PeriodSelector';
 import type { HistoryDay } from '../lib/api';
 import type { WaterLog } from '../types';
 
@@ -29,21 +32,25 @@ export default function HistoryPage(props: Props) {
               </div>
 
               <div className="history-toolbar">
-                <div className="period-tabs" role="group" aria-label="Intervalo do histórico">
-                  <button type="button" className={historyDayCount === 7 ? 'period-tab active' : 'period-tab'} aria-pressed={historyDayCount === 7} onClick={() => setHistoryDayCount(7)}>7 dias</button>
-                  <button type="button" className={historyDayCount === 30 ? 'period-tab active' : 'period-tab'} aria-pressed={historyDayCount === 30} onClick={() => setHistoryDayCount(30)}>30 dias</button>
-                  <button type="button" className={historyDayCount === 90 ? 'period-tab active' : 'period-tab'} aria-pressed={historyDayCount === 90} onClick={() => setHistoryDayCount(90)}>90 dias</button>
-                </div>
+                <PeriodSelector
+                  ariaLabel="Intervalo do histórico"
+                  value={historyDayCount}
+                  onChange={setHistoryDayCount}
+                  options={[{ value: 7, label: '7 dias' }, { value: 30, label: '30 dias' }, { value: 90, label: '90 dias' }]}
+                />
                 <span className="ranking-period-note"><CalendarDays size={14} /> {historyData ? formatHistoryDate(historyData.from, { day: '2-digit', month: 'short' }) + ' — ' + formatHistoryDate(historyData.to, { day: '2-digit', month: 'short', year: 'numeric' }) : 'Últimos dias'}</span>
               </div>
 
               {historyLoading ? (
-                <div className="empty-state"><div><strong>Carregando histórico...</strong><p>Buscando seus registros e estatísticas.</p></div></div>
+                <EmptyState title="Carregando histórico..." description="Buscando seus registros e estatísticas." />
               ) : historyError ? (
-                <div className="empty-state" role="alert">
-                  <div className="empty-icon"><CalendarDays size={24} strokeWidth={themeConfig.iconStrokeWidth} /></div>
-                  <div><strong>Não foi possível carregar o histórico</strong><p>{historyError}</p></div>
-                </div>
+                <EmptyState
+                  icon={CalendarDays}
+                  strokeWidth={themeConfig.iconStrokeWidth}
+                  title="Não foi possível carregar o histórico"
+                  description={historyError}
+                  role="alert"
+                />
               ) : historyData ? (
                 <>
                   <div className="history-stat-grid">
@@ -84,10 +91,12 @@ export default function HistoryPage(props: Props) {
                       <span className="section-side-note">{historyData.logs.length} registros</span>
                     </div>
                     {historyData.logs.length === 0 ? (
-                      <div className="empty-state">
-                        <div className="empty-icon"><CalendarDays size={24} strokeWidth={themeConfig.iconStrokeWidth} /></div>
-                        <div><strong>Nenhum consumo nesse período</strong><p>Quando você registrar água, seus consumos aparecerão aqui.</p></div>
-                      </div>
+                      <EmptyState
+                        icon={CalendarDays}
+                        strokeWidth={themeConfig.iconStrokeWidth}
+                        title="Nenhum consumo nesse período"
+                        description="Quando você registrar água, seus consumos aparecerão aqui."
+                      />
                     ) : (
                       <div className="history-day-list">
                         {[...historyData.days].reverse().filter((day: HistoryDay) => day.logsCount > 0).map((day: HistoryDay) => {
@@ -102,14 +111,14 @@ export default function HistoryPage(props: Props) {
                               </div>
                               <div className="activity-list">
                                 {dayLogs.map((log: WaterLog) => (
-                                  <div className="activity-row" key={log.id}>
-                                    <div className="activity-icon"><ActivityIcon size={18} strokeWidth={themeConfig.iconStrokeWidth} /></div>
-                                    <div className="activity-copy">
-                                      <strong>{log.containerName}</strong>
-                                      <span><Clock3 size={13} /> {new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: HISTORY_TIME_ZONE }).format(new Date(log.consumedAt))}</span>
-                                    </div>
-                                    <strong className="activity-amount">+{formatMl(log.amountMl)}</strong>
-                                  </div>
+                                  <ActivityLogRow
+                                    key={log.id}
+                                    log={log}
+                                    icon={ActivityIcon}
+                                    strokeWidth={themeConfig.iconStrokeWidth}
+                                    formatMl={formatMl}
+                                    timeZone={HISTORY_TIME_ZONE}
+                                  />
                                 ))}
                               </div>
                             </section>

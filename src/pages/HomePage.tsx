@@ -1,5 +1,7 @@
-import { Check, Clock3, Plus, Pencil, ScrollText, Trash2 } from 'lucide-react';
+import { Check, Plus, ScrollText } from 'lucide-react';
 import WaterGlass from '../components/WaterGlass';
+import ActivityLogRow from '../components/ActivityLogRow';
+import EmptyState from '../components/EmptyState';
 import HourlyWaterChart from '../components/HourlyWaterChart';
 import type { ContainerKind, WaterContainer, WaterLog } from '../types';
 import { useTheme } from '../theme/ThemeProvider';
@@ -94,20 +96,24 @@ export default function HomePage(props: Props) {
                   <span className="activity-count">{todayLogs.length}</span>
                 </div>
                 {todayLogs.length === 0 ? (
-                  <div className="empty-state">
-                    <div className="empty-icon"><HomeIcon size={24} strokeWidth={themeConfig.iconStrokeWidth} /></div>
-                    <div><strong>Seu primeiro gole está esperando!</strong><p>Quando você registrar água, ela vai aparecer aqui.</p></div>
-                  </div>
+                  <EmptyState
+                    icon={HomeIcon}
+                    strokeWidth={themeConfig.iconStrokeWidth}
+                    title="Seu primeiro gole está esperando!"
+                    description="Quando você registrar água, ela vai aparecer aqui."
+                  />
                 ) : (
                   <div className="activity-list">
                     {todayLogs.map((log: WaterLog) => (
-                      <div className="activity-row" key={log.id}>
-                        <div className="activity-icon"><ActivityIcon size={18} strokeWidth={themeConfig.iconStrokeWidth} /></div>
-                        <div className="activity-copy"><strong>{log.containerName}</strong><span><Clock3 size={13} /> {new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(log.consumedAt))}</span></div>
-                        <strong className="activity-amount">+{formatMl(log.amountMl)}</strong>
-                        <button type="button" className="activity-edit" aria-label={'Editar horário de ' + log.containerName} onClick={() => openEditLog(log)}><Pencil size={15} /></button>
-                        <button type="button" className="activity-delete" aria-label="Remover registro" onClick={() => deleteLog(log.id)}><Trash2 size={15} /></button>
-                      </div>
+                      <ActivityLogRow
+                        key={log.id}
+                        log={log}
+                        icon={ActivityIcon}
+                        strokeWidth={themeConfig.iconStrokeWidth}
+                        formatMl={formatMl}
+                        onEdit={() => openEditLog(log)}
+                        onDelete={() => deleteLog(log.id)}
+                      />
                     ))}
                   </div>
                 )}
