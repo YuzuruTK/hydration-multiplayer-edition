@@ -27,7 +27,7 @@ function toRomanNumeral(value: number): string {
 }
 
 export default function ThemePicker({
-  triggerClassName = 'auth-theme-trigger',
+  triggerClassName = '',
   title = 'Escolha seu tema',
 }: ThemePickerProps) {
   const { theme, setTheme } = useTheme();
