@@ -244,21 +244,9 @@ h1, h2, h3, strong,
   color: var(--color-primary);
 }
 
-.theme-control select {
-  max-width: 105px;
-  padding: 0;
-  color: var(--color-text-secondary);
-  background: transparent;
-  border: 0;
-  outline: none;
+.theme-picker-trigger {
   font: inherit;
-  font-size: 11px;
   cursor: pointer;
-}
-
-.theme-control select option {
-  color: var(--color-text);
-  background: var(--color-surface);
 }
 
 @media (max-width: 420px) {
@@ -288,10 +276,6 @@ h1, h2, h3, strong,
     padding: 0 6px;
   }
 
-  .theme-control select {
-    max-width: 70px;
-    font-size: 10px;
-  }
 }
 
 

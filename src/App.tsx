@@ -4,7 +4,6 @@ import {
   CalendarDays,
   Check,
   LogOut,
-  Palette,
   Settings2,
   UserRound,
   X,
@@ -13,8 +12,8 @@ import { clearDemoState, createInitialState, loadState, saveState } from './lib/
 import { clearSessionToken, login, logout as apiLogout, registerAccount, restoreSession, loadAccountData, createContainer as apiCreateContainer, updateContainer as apiUpdateContainer, deleteContainer as apiDeleteContainer, createWaterLog, updateWaterLog, deleteWaterLog, updateProfile, getRanking, getWaterHistory, requestPasswordReset, resetPassword } from './lib/api';
 import type { RankingEntry, RankingPeriod, WaterHistoryResponse } from './lib/api';
 import type { ContainerKind, PersistedState, User, WaterContainer, WaterLog } from './types';
-import { useTheme, type ThemeName } from './theme/ThemeProvider';
-import { THEME_CONFIG, THEME_NAMES } from './theme/themeConfig';
+import { useTheme } from './theme/ThemeProvider';
+import ThemePicker from './components/ThemePicker';
 import HomePage from './pages/HomePage';
 import RankingPage from './pages/RankingPage';
 import HistoryPage from './pages/HistoryPage';
@@ -185,7 +184,7 @@ interface DemoRankingEntry {
 }
 
 function App() {
-  const { theme, setTheme, config: themeConfig } = useTheme();
+  const { config: themeConfig } = useTheme();
   const HomeIcon = themeConfig.icons.home;
   const RankingIcon = themeConfig.icons.ranking;
   const ActivityIcon = themeConfig.icons.activity;
@@ -834,14 +833,7 @@ function App() {
           <div className="topbar-user">
             <div className="avatar">{getInitials(state.user.name)}</div>
             <div className="topbar-user-copy"><strong>{state.user.name}</strong></div>
-            <label className="theme-control">
-              <Palette size={15} aria-hidden="true" />
-              <select aria-label="Tema visual" value={theme} onChange={(event) => setTheme(event.target.value as ThemeName)}>
-                {THEME_NAMES.map((themeName) => (
-                  <option key={themeName} value={themeName}>{THEME_CONFIG[themeName].selectorLabel}</option>
-                ))}
-              </select>
-            </label>
+            <ThemePicker triggerClassName="theme-control" />
             <button type="button" className="icon-button topbar-logout" aria-label="Sair" onClick={logout}><LogOut size={17} /></button>
           </div>
         </header>

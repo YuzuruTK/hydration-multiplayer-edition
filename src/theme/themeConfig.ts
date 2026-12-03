@@ -15,9 +15,6 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-export const THEME_NAMES = ['ocean', 'midnight', 'ocean-green', 'dracula', 'dragonade'] as const;
-export type ThemeName = (typeof THEME_NAMES)[number];
-
 export type VesselStyle = 'droplet' | 'rocks-glass' | 'potion' | 'chalice' | 'fireball-bottle';
 
 export interface VesselConfig {
@@ -78,7 +75,7 @@ export interface ThemeConfig {
  * Keep palette values in themes.css; this registry controls the visual language
  * used by React components: iconography, vessel artwork, ornaments and motion.
  */
-export const THEME_CONFIG: Record<ThemeName, ThemeConfig> = {
+const THEME_CONFIG = {
   ocean: {
     name: 'Ocean',
     selectorLabel: 'Ocean',
@@ -230,7 +227,10 @@ export const THEME_CONFIG: Record<ThemeName, ThemeConfig> = {
       motifs: ['Fireball bottle', 'flame', 'cinnamon whisky', 'original devil mascot'],
     },
   },
-};
+} satisfies Record<string, ThemeConfig>;
+
+export type ThemeName = keyof typeof THEME_CONFIG;
+export const THEME_NAMES = Object.keys(THEME_CONFIG) as ThemeName[];
 
 export function isThemeName(value: unknown): value is ThemeName {
   return typeof value === 'string' && Object.prototype.hasOwnProperty.call(THEME_CONFIG, value);

@@ -525,3 +525,19 @@
 @media (prefers-reduced-motion: reduce) {
   .auth-side-star { animation: none; }
 }
+
+
+/* Shared theme picker trigger when used in the application topbar. */
+.topbar-user .auth-theme-trigger {
+  align-self: center;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 9px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  font-size: 11px;
+}
+.topbar-user .auth-theme-trigger:hover {
+  background: var(--color-surface);
+}
