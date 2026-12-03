@@ -68,64 +68,62 @@ export default function HomePage({
         themeConfig={themeConfig}
       />
 
-      <section className="hydration-workspace" aria-label="Armário de hidratação">
-        <HydrationCabinet label="Armário de hidratação">
-          <ShelfList>
-            <ContainerGrid
-              containers={state.containers}
-              formatMl={formatMl}
-              getIcon={getContainerIcon}
-              onAdd={addWater}
-              onEdit={openEditContainer}
-              onDelete={removeContainer}
-              onCreate={openNewContainer}
-            />
+      <HydrationCabinet label="Armário de hidratação">
+        <ShelfList>
+          <ContainerGrid
+            containers={state.containers}
+            formatMl={formatMl}
+            getIcon={getContainerIcon}
+            onAdd={addWater}
+            onEdit={openEditContainer}
+            onDelete={removeContainer}
+            onCreate={openNewContainer}
+          />
 
-            <ShelfLevel label="Consumo por hora" className="container-shelf-content">
-              <div className="content-section hourly-chart-section">
-                <div className="section-heading">
-                  <h2>Consumo por hora</h2>
-                  <span className="section-side-note">ml registrados hoje</span>
-                </div>
-                <HourlyWaterChart logs={todayLogs} />
+          <ShelfLevel label="Consumo por hora" className="container-shelf-content">
+            <div className="content-section hourly-chart-section">
+              <div className="section-heading">
+                <h2>Consumo por hora</h2>
+                <span className="section-side-note">ml registrados hoje</span>
               </div>
-              <ShelfSurface />
-            </ShelfLevel>
+              <HourlyWaterChart logs={todayLogs} />
+            </div>
+            <ShelfSurface />
+          </ShelfLevel>
 
-            <ShelfLevel label="Registros de hoje" className="container-shelf-content">
-              <div className="content-section activity-section">
-                <div className="section-heading activity-heading">
-                  <h2>Registros de hoje</h2>
-                  <span className="activity-count">{todayLogs.length}</span>
-                </div>
-                {todayLogs.length === 0 ? (
-                  <EmptyState
-                    icon={HomeIcon}
-                    strokeWidth={themeConfig.iconStrokeWidth}
-                    title="Seu primeiro gole está esperando!"
-                    description="Quando você registrar água, ela vai aparecer aqui."
-                  />
-                ) : (
-                  <div className="activity-list">
-                    {todayLogs.map((log) => (
-                      <ActivityLogRow
-                        key={log.id}
-                        log={log}
-                        icon={ActivityIcon}
-                        strokeWidth={themeConfig.iconStrokeWidth}
-                        formatMl={formatMl}
-                        onEdit={() => openEditLog(log)}
-                        onDelete={() => deleteLog(log.id)}
-                      />
-                    ))}
-                  </div>
-                )}
+          <ShelfLevel label="Registros de hoje" className="container-shelf-content">
+            <div className="content-section activity-section">
+              <div className="section-heading activity-heading">
+                <h2>Registros de hoje</h2>
+                <span className="activity-count">{todayLogs.length}</span>
               </div>
-              <ShelfSurface />
-            </ShelfLevel>
-          </ShelfList>
-        </HydrationCabinet>
-      </section>
+              {todayLogs.length === 0 ? (
+                <EmptyState
+                  icon={HomeIcon}
+                  strokeWidth={themeConfig.iconStrokeWidth}
+                  title="Seu primeiro gole está esperando!"
+                  description="Quando você registrar água, ela vai aparecer aqui."
+                />
+              ) : (
+                <div className="activity-list">
+                  {todayLogs.map((log) => (
+                    <ActivityLogRow
+                      key={log.id}
+                      log={log}
+                      icon={ActivityIcon}
+                      strokeWidth={themeConfig.iconStrokeWidth}
+                      formatMl={formatMl}
+                      onEdit={() => openEditLog(log)}
+                      onDelete={() => deleteLog(log.id)}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+            <ShelfSurface />
+          </ShelfLevel>
+        </ShelfList>
+      </HydrationCabinet>
     </>
   );
 }
