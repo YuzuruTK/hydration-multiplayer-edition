@@ -148,6 +148,24 @@
   align-items: stretch;
 }
 
+/* Lower rows share the cabinet material and use a continuous shelf as their base. */
+.container-cabinet .container-shelf-content {
+  padding: 22px 18px 35px;
+}
+
+.container-cabinet .container-shelf-content > .content-section {
+  margin-top: 0;
+}
+
+.container-cabinet .container-shelf-content .hourly-chart-card,
+.container-cabinet .container-shelf-content .activity-list {
+  width: 100%;
+}
+
+.container-cabinet .container-shelf-content .section-heading {
+  margin-bottom: 17px;
+}
+
 /* No default vertical dividers: containers share one continuous shelf level. */
 .container-shelf-surface {
   position: absolute;
@@ -247,6 +265,10 @@
 
   .container-shelf {
     padding: 11px 5px 32px;
+  }
+
+  .container-cabinet .container-shelf-content {
+    padding: 17px 12px 33px;
   }
 
   .container-shelf-items {
