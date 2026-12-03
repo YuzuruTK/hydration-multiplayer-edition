@@ -400,7 +400,24 @@
 }
 
 .container-cabinet-section {
+  width: calc(100% + 2 * clamp(22px, 4vw, 58px));
   margin-top: 22px;
+  margin-left: calc(-1 * clamp(22px, 4vw, 58px));
+}
+
+.container-cabinet-heading {
+  min-height: 66px;
+  margin: 0;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--color-border-soft);
+}
+
+.container-cabinet-heading h2 {
+  margin: 0;
+}
+
+.container-cabinet-heading .section-side-note {
+  text-align: right;
 }
 
 .container-cabinet {
@@ -679,7 +696,16 @@
     opacity: 1;
   }
 
-  .container-cabinet-section,
+  .container-cabinet-section {
+    width: calc(100% + 36px);
+    margin-top: 32px;
+    margin-left: -18px;
+  }
+
+  .container-cabinet-heading {
+    padding: 16px 15px 13px;
+  }
+
   .hourly-chart-section {
     margin-top: 32px;
   }
