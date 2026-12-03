@@ -1,8 +1,7 @@
-import { CalendarDays, LogOut, UserRound } from 'lucide-react';
+import { CalendarDays, LogOut, Settings2, UserRound } from 'lucide-react';
 import { useTheme } from '../../theme/ThemeProvider';
-import ThemePicker from '../ThemePicker';
 
-type MainScreen = 'home' | 'ranking' | 'history' | 'profile';
+type MainScreen = 'home' | 'ranking' | 'history' | 'settings' | 'profile';
 
 interface TopBenchProps {
   screen: MainScreen;
@@ -62,10 +61,18 @@ export default function TopBench({
             <CalendarDays size={17} strokeWidth={config.iconStrokeWidth} />
             <span>Histórico</span>
           </button>
+          <button
+            type="button"
+            className={screen === 'settings' ? 'top-bench-tab active' : 'top-bench-tab'}
+            aria-current={screen === 'settings' ? 'page' : undefined}
+            onClick={() => onNavigate('settings')}
+          >
+            <Settings2 size={17} strokeWidth={config.iconStrokeWidth} />
+            <span>Configurações</span>
+          </button>
         </nav>
 
         <div className="top-bench-actions">
-          <ThemePicker triggerClassName="top-bench-theme-trigger" />
           <button
             type="button"
             className={screen === 'profile' ? 'top-bench-profile active' : 'top-bench-profile'}
