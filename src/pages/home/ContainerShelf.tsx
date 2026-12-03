@@ -27,7 +27,7 @@ export default function ContainerShelf({
   onCreate,
 }: ContainerShelfProps) {
   return (
-    <div className="container-shelf" aria-label={'Prateleira ' + shelfNumber}>
+    <div className="container-shelf" role="group" aria-label={'Prateleira ' + shelfNumber}>
       <div className="container-shelf-items">
         {containers.map((container) => (
           <ContainerCard
