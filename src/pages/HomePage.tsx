@@ -3,14 +3,12 @@ import WaterGlass from '../components/WaterGlass';
 import ActivityLogRow from '../components/ActivityLogRow';
 import EmptyState from '../components/EmptyState';
 import HourlyWaterChart from '../components/HourlyWaterChart';
-import { useTheme } from '../theme/ThemeProvider';
 import ContainerGrid from './home/ContainerGrid';
 import type { ContainerKind } from '../types';
 import type { HomePageProps } from './types';
 
 export default function HomePage({getGreeting,greetingName,openGoalModal,openChangelog,formatMl,totalToday,goal,progress,remaining,themeConfig,ActivityIcon,todayLogs,state,addWater,openEditContainer,removeContainer,openNewContainer,HomeIcon,openEditLog,deleteLog}:HomePageProps) {
- const {config}=useTheme();
- const getContainerIcon=(kind:ContainerKind)=>kind==='bottle'?config.icons.containerBottle:kind==='cup'?config.icons.containerCup:config.icons.containerGlass;
+ const getContainerIcon=(kind:ContainerKind)=>kind==='bottle'?themeConfig.icons.containerBottle:kind==='cup'?themeConfig.icons.containerCup:themeConfig.icons.containerGlass;
  return <>
   <div className="page-heading"><div><h1>{getGreeting()}, {greetingName}</h1></div><div className="page-heading-actions"><button type="button" className="button button-soft" onClick={openChangelog}><ScrollText size={16}/> Novidades</button><button type="button" className="button button-soft" onClick={openGoalModal}><Settings2 size={17}/> Meta diária</button></div></div>
   <section className="hero-grid"><div className="hydration-card"><div className="hydration-card-copy"><span className="card-kicker"><span className="kicker-dot"/> HOJE</span><div className="consumed-amount">{formatMl(totalToday)}</div><div className="goal-caption">de {formatMl(goal)} da sua meta diária</div><div className="progress-track"><div className="progress-fill" style={{width:Math.min(progress,100)+'%'}}/></div><div className="progress-foot"><strong>{Math.round(progress)}% concluído</strong><span>{remaining>0?formatMl(remaining)+' restantes':'Meta alcançada!'}</span></div>{totalToday>=goal&&<div className="goal-reached"><Check size={15}/> Você chegou à sua meta de hoje!</div>}</div>
