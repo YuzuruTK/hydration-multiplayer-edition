@@ -75,11 +75,21 @@ export default function AuthPage(props: Props) {
     <main className="auth-page">
       <section className="auth-world" aria-label="Hydration Multiplayer Edition">
         <div className="auth-hydra-watermark" aria-hidden="true" />
-        <div className="auth-world-stars" aria-hidden="true">
+        <header className="auth-world-heading">
+          <span className="auth-world-brand-mark" aria-hidden="true" />
+          <h1>HYDRATION <span>MULTIPLAYER EDITION</span></h1>
+          <p>{new Date().getHours() >= 18 ? 'Bora tomar uma' : 'Beba Água'}</p>
+        </header>
+        <div className="auth-world-changelog"><ChangelogPanel /></div>
+        <span className="auth-world-signature">HME · EST. 2026</span>
+      </section>
+
+      <section className="auth-side">
+        <div className="auth-side-stars" aria-hidden="true">
           {backgroundStars.map((star) => (
             <span
               key={star.id}
-              className="auth-world-star"
+              className="auth-side-star"
               style={{
                 left: `${star.left}%`,
                 top: `${star.top}%`,
@@ -92,16 +102,6 @@ export default function AuthPage(props: Props) {
             </span>
           ))}
         </div>
-        <header className="auth-world-heading">
-          <span className="auth-world-brand-mark" aria-hidden="true" />
-          <h1>HYDRATION <span>MULTIPLAYER EDITION</span></h1>
-          <p>{new Date().getHours() >= 18 ? 'Bora tomar uma' : 'Beba Água'}</p>
-        </header>
-        <div className="auth-world-changelog"><ChangelogPanel /></div>
-        <span className="auth-world-signature">HME · EST. 2026</span>
-      </section>
-
-      <section className="auth-side">
         <div className="auth-theme-picker">
           <Palette size={15} aria-hidden="true" />
           <label htmlFor="auth-theme-select">Tema</label>
