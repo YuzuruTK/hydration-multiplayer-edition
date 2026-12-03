@@ -21,6 +21,7 @@ import RankingPage from './pages/RankingPage';
 import HistoryPage from './pages/HistoryPage';
 import ProfilePage from './pages/ProfilePage';
 import AuthPage from './pages/AuthPage';
+import type { AuthPageProps, HomePageProps, HistoryPageProps, ProfilePageProps, RankingPageProps } from './pages/types';
 import { getSystemMessage, SYSTEM_MESSAGE_ROTATION } from './lib/systemMessages';
 
 
@@ -755,18 +756,25 @@ function App() {
     ? [...sortedRanking, currentUserOutsideTop100]
     : sortedRanking;
 
-  const screenProps = {
-    getGreeting, greetingName, getInitials, openGoalModal, openChangelog, Settings2, formatMl, totalToday, goal,
-    progress, remaining, themeConfig, ActivityIcon, todayLogs, state, addWater,
-    openEditContainer, removeContainer, openNewContainer, HomeIcon, openEditLog,
-    deleteLog, refreshRanking, isDemoMode, refreshing,
-    rankingLoading, rankingEntries, rankingPeriod, setRankingPeriod, today, shortDateFormatter,
-    currentUserOutsideTop100, displayedRanking, rankingError, RankingIcon,
-    lastRefresh, setHistoryRefreshVersion, historyLoading, historyDayCount, setHistoryDayCount,
-    historyData, formatHistoryDate, historyError, getDateKey,
-    HISTORY_TIME_ZONE, historyLastRefresh, saveProfile, profileName, setProfileName,
-    profileWeight, setProfileWeight, profileHeight, setProfileHeight, profileGoal,
-    setProfileGoal, profileSaved, openProfile, profileSaving, calculateProfileGoal,
+  const homePageProps: HomePageProps = {
+    getGreeting, greetingName, openGoalModal, openChangelog, formatMl, totalToday, goal, progress, remaining,
+    themeConfig, ActivityIcon, todayLogs, state, addWater, openEditContainer, removeContainer, openNewContainer,
+    HomeIcon, openEditLog, deleteLog,
+  };
+  const rankingPageProps: RankingPageProps = {
+    refreshRanking, isDemoMode, refreshing, rankingLoading, rankingPeriod, setRankingPeriod, today,
+    shortDateFormatter, currentUserOutsideTop100, displayedRanking, rankingEntries, rankingError,
+    RankingIcon, themeConfig, getInitials, formatMl, lastRefresh,
+  };
+  const historyPageProps: HistoryPageProps = {
+    onRefresh: () => setHistoryRefreshVersion((current) => current + 1), historyLoading, historyDayCount,
+    setHistoryDayCount, historyData, formatHistoryDate, historyError, themeConfig, formatMl, getDateKey,
+    ActivityIcon, historyLastRefresh,
+  };
+  const profilePageProps: ProfilePageProps = {
+    user: state.user!, isDemoMode, saveProfile, profileName, setProfileName, profileWeight, setProfileWeight,
+    profileHeight, setProfileHeight, profileGoal, setProfileGoal, profileSaved, resetProfile: openProfile,
+    profileSaving, calculateProfileGoal,
   };
 
   if (isInitializing) {
@@ -779,12 +787,11 @@ function App() {
 
   if (!state.user) {
     return <AuthPage {...{
-      BrandMark, handleAuth, authMode, authName, setAuthName, authEmail,
+      handleAuth, authMode, authName, setAuthName, authEmail,
       setAuthEmail, authPassword, setAuthPassword,
       authError, authNotice, isBusy, setAuthMode, setAuthError, setAuthNotice,
-      handleForgotPassword, handleResetPassword, resetToken: new URLSearchParams(window.location.search).get('reset') ?? '',
-      enterDemo, openChangelog,
-    }} />;
+      handleForgotPassword, handleResetPassword, enterDemo,
+    } as AuthPageProps} />;
   }
 
   return (
@@ -822,10 +829,10 @@ function App() {
 
         <main className="main-content">
           {appError && <p className="form-error" role="alert">{appError}</p>}
-          {screen === 'home' && <HomePage {...screenProps} />}
-          {screen === 'ranking' && <RankingPage {...screenProps} />}
-          {screen === 'history' && <HistoryPage {...screenProps} />}
-          {screen === 'profile' && <ProfilePage {...screenProps} />}
+          {screen === 'home' && <HomePage {...homePageProps} />}
+          {screen === 'ranking' && <RankingPage {...rankingPageProps} />}
+          {screen === 'history' && <HistoryPage {...historyPageProps} />}
+          {screen === 'profile' && <ProfilePage {...profilePageProps} />}
         </main>
         <footer className="app-footer"><span>Feito com cuidado <span className="footer-heart">♥</span></span><span>HYDRATION · PROTÓTIPO</span></footer>
       </div>
