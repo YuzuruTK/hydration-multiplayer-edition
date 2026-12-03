@@ -28,7 +28,7 @@ export default function AuthPage({
   const isReset = authMode === 'reset';
   const isRegister = authMode === 'register';
 
-  function changeMode(mode: string) {
+  function changeMode(mode: 'login' | 'register' | 'forgot' | 'reset') {
     setAuthMode(mode);
     setAuthError('');
     setAuthNotice('');
