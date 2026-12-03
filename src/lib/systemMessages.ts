@@ -56,7 +56,7 @@ export function getSystemMessage(
   rotation: MessageRotation = 'refresh',
 ): string {
   const key = [...tags].sort().join('+') || 'all';
-  const messages = [...new Set(tags.flatMap((tag) => SYSTEM_MESSAGE_LISTS[tag] ?? []))];
+  const messages: string[] = [...new Set<string>(tags.flatMap((tag) => SYSTEM_MESSAGE_LISTS[tag] ?? []))];
   if (messages.length === 0) return '';
 
   const storageKey = `${STORAGE_PREFIX}:${key}`;
