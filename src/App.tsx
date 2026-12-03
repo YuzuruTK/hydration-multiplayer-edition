@@ -24,6 +24,7 @@ import type { AuthPageProps, HomePageProps, HistoryPageProps, ProfilePageProps, 
 import { getSystemMessage, SYSTEM_MESSAGE_ROTATION } from './lib/systemMessages';
 import { useRankingData } from './hooks/useRankingData';
 import { useHistoryData } from './hooks/useHistoryData';
+import { useProfileForm } from './hooks/useProfileForm';
 import { getDateKey, formatHistoryDate } from './lib/history';
 import { getErrorMessage } from './lib/errors';
 
@@ -127,12 +128,6 @@ function App() {
   const [refreshing, setRefreshing] = useState(false);
   const [historyDayCount, setHistoryDayCount] = useState<7 | 30 | 90>(30);
   const [historyRefreshVersion, setHistoryRefreshVersion] = useState(0);
-  const [profileName, setProfileName] = useState('');
-  const [profileWeight, setProfileWeight] = useState('70');
-  const [profileHeight, setProfileHeight] = useState('170');
-  const [profileGoal, setProfileGoal] = useState('2450');
-  const [profileSaving, setProfileSaving] = useState(false);
-  const [profileSaved, setProfileSaved] = useState(false);
 
   useEffect(() => {
     const handleSessionExpired = () => {
@@ -221,6 +216,16 @@ function App() {
   function updateState(updater: (current: PersistedState) => PersistedState) {
     setState((current) => updater(current));
   }
+
+  const profileForm = useProfileForm({
+    user: state.user,
+    goalMl: state.goalMl,
+    isDemoMode,
+    onSave: (updatedUser, dailyGoalMl) => {
+      updateState((current) => ({ ...current, user: updatedUser, goalMl: dailyGoalMl }));
+    },
+    onError: setAppError,
+  });
 
   function enterDemo() {
     clearSessionToken();
@@ -495,64 +500,8 @@ function App() {
 
   function openProfile() {
     if (!state.user) return;
-    setProfileName(state.user.name);
-    setProfileWeight(String(state.user.weightKg));
-    setProfileHeight(String(state.user.heightCm));
-    setProfileGoal(String(state.goalMl));
-    setProfileSaved(false);
-    setAppError('');
+    profileForm.reset();
     setScreen('profile');
-  }
-
-  async function saveProfile(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const name = profileName.trim();
-    const weightKg = Number(profileWeight);
-    const heightCm = Number(profileHeight);
-    const dailyGoalMl = Number(profileGoal);
-
-    if (!name || name.length > 60) {
-      setAppError('Informe um nome entre 1 e 60 caracteres.');
-      return;
-    }
-    if (!Number.isInteger(weightKg) || weightKg < 30 || weightKg > 250) {
-      setAppError('Informe um peso inteiro entre 30 e 250 kg.');
-      return;
-    }
-    if (!Number.isInteger(heightCm) || heightCm < 100 || heightCm > 250) {
-      setAppError('Informe uma altura inteira entre 100 e 250 cm.');
-      return;
-    }
-    if (!Number.isInteger(dailyGoalMl) || dailyGoalMl < 100 || dailyGoalMl > 10000) {
-      setAppError('Informe uma meta entre 100 e 10000 ml.');
-      return;
-    }
-
-    setProfileSaving(true);
-    setProfileSaved(false);
-    setAppError('');
-    try {
-      const updatedUser = state.user?.id === 'demo-user'
-        ? { ...state.user, name, weightKg, heightCm }
-        : await updateProfile({ name, weightKg, heightCm, dailyGoalMl });
-      updateState((current) => ({
-        ...current,
-        user: updatedUser,
-        goalMl: dailyGoalMl,
-      }));
-      setProfileSaved(true);
-    } catch (error) {
-      setAppError(getErrorMessage(error));
-    } finally {
-      setProfileSaving(false);
-    }
-  }
-
-  function calculateProfileGoal() {
-    const weightKg = Number(profileWeight);
-    if (Number.isInteger(weightKg) && weightKg >= 30 && weightKg <= 250) {
-      setProfileGoal(String(weightKg * 35));
-    }
   }
 
   function calculateModalGoal() {
@@ -628,9 +577,13 @@ function App() {
     ActivityIcon, historyLastRefresh,
   };
   const profilePageProps: ProfilePageProps = {
-    user: state.user!, getInitials, isDemoMode, saveProfile, profileName, setProfileName, profileWeight, setProfileWeight,
-    profileHeight, setProfileHeight, profileGoal, setProfileGoal, profileSaved, resetProfile: openProfile,
-    profileSaving, calculateProfileGoal,
+    user: state.user!, getInitials, isDemoMode, saveProfile: profileForm.saveProfile,
+    profileName: profileForm.profileName, setProfileName: profileForm.setProfileName,
+    profileWeight: profileForm.profileWeight, setProfileWeight: profileForm.setProfileWeight,
+    profileHeight: profileForm.profileHeight, setProfileHeight: profileForm.setProfileHeight,
+    profileGoal: profileForm.profileGoal, setProfileGoal: profileForm.setProfileGoal,
+    profileSaved: profileForm.profileSaved, resetProfile: profileForm.reset,
+    profileSaving: profileForm.profileSaving, calculateProfileGoal: profileForm.calculateProfileGoal,
   };
 
   if (isInitializing) {
