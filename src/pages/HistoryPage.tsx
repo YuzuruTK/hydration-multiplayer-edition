@@ -36,7 +36,7 @@ export default function HistoryPage(props: Props) {
                   ariaLabel="Intervalo do histórico"
                   value={historyDayCount}
                   onChange={setHistoryDayCount}
-                  options={[{ value: 7, label: '7 dias' }, { value: 30, label: '30 dias' }, { value: 90, label: '90 dias' }]}
+                  options={[{ value: 7, label: '7 dias' }, { value: 30, label: '30 dias' }, { value: 90, label: '90 dias' }] as const}
                 />
                 <span className="ranking-period-note"><CalendarDays size={14} /> {historyData ? formatHistoryDate(historyData.from, { day: '2-digit', month: 'short' }) + ' — ' + formatHistoryDate(historyData.to, { day: '2-digit', month: 'short', year: 'numeric' }) : 'Últimos dias'}</span>
               </div>

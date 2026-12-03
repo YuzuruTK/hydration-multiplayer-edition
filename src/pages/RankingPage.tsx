@@ -24,7 +24,7 @@ export default function RankingPage(props: Props) {
                   role="tablist"
                   value={rankingPeriod}
                   onChange={setRankingPeriod}
-                  options={[{ value: 'day', label: 'Hoje' }, { value: 'week', label: 'Esta semana' }, { value: 'month', label: 'Este mês' }]}
+                  options={[{ value: 'day', label: 'Hoje' }, { value: 'week', label: 'Esta semana' }, { value: 'month', label: 'Este mês' }] as const}
                 />
                 <span className="ranking-period-note"><CalendarDays size={14} /> {rankingPeriod === 'day' ? shortDateFormatter.format(today) : rankingPeriod === 'week' ? 'Segunda a domingo' : 'Mês atual'}</span>
               </div>

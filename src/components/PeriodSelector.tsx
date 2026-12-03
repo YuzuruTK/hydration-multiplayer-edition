@@ -4,7 +4,7 @@ interface PeriodOption<T extends string | number> {
 }
 
 interface PeriodSelectorProps<T extends string | number> {
-  options: PeriodOption<T>[];
+  options: readonly PeriodOption<T>[];
   value: T;
   onChange: (value: T) => void;
   ariaLabel: string;
