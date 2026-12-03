@@ -116,6 +116,7 @@ export default function AuthPage(props: Props) {
               aria-modal="true"
               aria-labelledby="auth-theme-dialog-title"
               onClick={(event) => event.stopPropagation()}
+              onKeyDown={(event) => { if (event.key === 'Escape') setIsThemeModalOpen(false); }}
             >
               <header className="auth-theme-drawer-heading">
                 <div>
