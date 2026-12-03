@@ -1,12 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useState, type PropsWithChildren } from 'react';
-import { isThemeName, THEME_CONFIG, type ThemeName } from './themeConfig';
+import { isThemeName, THEME_CONFIG, type ThemeName, type ThemeConfig } from './themeConfig';
 
 export type { ThemeName, ThemeIconName } from './themeConfig';
 
 interface ThemeContextValue {
   theme: ThemeName;
   setTheme: (theme: ThemeName) => void;
-  config: (typeof THEME_CONFIG)[ThemeName];
+  config: ThemeConfig;
 }
 
 const STORAGE_KEY = 'hydration-theme-v1';
