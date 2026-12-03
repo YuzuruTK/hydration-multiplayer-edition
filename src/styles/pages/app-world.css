@@ -6,19 +6,19 @@
   isolation: isolate;
   overflow-x: clip;
   background:
-    radial-gradient(ellipse at 50% 16%, var(--color-primary-glow-soft), transparent 62%),
+    radial-gradient(ellipse at 50% 42%, var(--color-primary-glow-soft), transparent 65%),
     linear-gradient(145deg, var(--color-surface-soft), var(--color-background));
 }
 
 .app-watermark {
   position: fixed;
   z-index: -1;
-  inset: -6% 0;
+  inset: -7%;
   pointer-events: none;
   background: var(--color-primary);
   opacity: .075;
-  -webkit-mask: var(--theme-watermark-asset, var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg'))) center 48% / min(88vw, 900px) auto no-repeat;
-  mask: var(--theme-watermark-asset, var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg'))) center 48% / min(88vw, 900px) auto no-repeat;
+  -webkit-mask: var(--theme-watermark-asset, var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg'))) center / min(90%, 900px) auto no-repeat;
+  mask: var(--theme-watermark-asset, var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg'))) center / min(90%, 900px) auto no-repeat;
 }
 
 .app-main {
