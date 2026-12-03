@@ -4,18 +4,22 @@
  * border, primary and overlay tokens. Cabinet components never hardcode a palette.
  */
 :root {
+  /* Estrutura externa: molduras e contornos de superfícies. */
   --cabinet-frame: var(--color-border-strong);
   --cabinet-frame-detail: var(--color-primary);
   --cabinet-border-width: 1px;
 
+  /* Superfície de fundo e cor aplicada a máscaras de textura. */
   --cabinet-background: var(--color-surface-overlay);
   --cabinet-background-detail: var(--color-primary);
 
+  /* Andares, bordas frontais, sombras e separadores internos. */
   --cabinet-shelf: var(--color-surface-raised);
   --cabinet-shelf-edge: var(--color-border-strong);
   --cabinet-shelf-shadow: var(--color-shadow-overlay);
   --cabinet-divider: var(--color-border-strong);
 
+  /* Reflexos, acabamento e sobreposições temáticas. */
   --cabinet-highlight: var(--color-glass-highlight);
   --cabinet-overlay: var(--color-overlay);
 
