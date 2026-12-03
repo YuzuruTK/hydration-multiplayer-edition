@@ -1,12 +1,24 @@
 import type { PropsWithChildren } from 'react';
 
 interface ShelfLevelProps extends PropsWithChildren {
-  shelfNumber: number;
+  shelfNumber?: number;
+  label?: string;
+  className?: string;
 }
 
-export default function ShelfLevel({ children, shelfNumber }: ShelfLevelProps) {
+export default function ShelfLevel({
+  children,
+  shelfNumber,
+  label,
+  className,
+}: ShelfLevelProps) {
+  const classes = ['container-shelf', className].filter(Boolean).join(' ');
+
   return (
-    <section className="container-shelf" aria-label={'Prateleira ' + shelfNumber}>
+    <section
+      className={classes}
+      aria-label={label ?? (shelfNumber ? 'Prateleira ' + shelfNumber : undefined)}
+    >
       {children}
     </section>
   );
