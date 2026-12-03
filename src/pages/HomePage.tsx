@@ -55,17 +55,18 @@ export default function HomePage({
         </div>
       </div>
 
-      <HydrationStation
-        totalToday={totalToday}
-        goal={goal}
-        progress={progress}
-        remaining={remaining}
-        formatMl={formatMl}
-        themeConfig={themeConfig}
-      />
+      <section className="hydration-workspace" aria-label="Estação de hidratação e recipientes">
+        <HydrationStation
+          totalToday={totalToday}
+          goal={goal}
+          progress={progress}
+          remaining={remaining}
+          formatMl={formatMl}
+          themeConfig={themeConfig}
+        />
 
-      <section className="content-section container-cabinet-section" aria-label="Registro de água">
-        <ContainerGrid
+        <section className="container-cabinet-section" aria-label="Registro de água">
+          <ContainerGrid
           title="Registrar água"
           summary={state.containers.length + (state.containers.length === 1 ? ' recipiente cadastrado' : ' recipientes cadastrados')}
           containers={state.containers}
@@ -75,7 +76,8 @@ export default function HomePage({
           onEdit={openEditContainer}
           onDelete={removeContainer}
           onCreate={openNewContainer}
-        />
+          />
+        </section>
       </section>
 
       <section className="content-section hourly-chart-section">
