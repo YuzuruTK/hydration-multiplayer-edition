@@ -155,13 +155,22 @@ export default function AuthPage(props: Props) {
                         className={`auth-theme-option auth-theme-option--level-${level}${offset === 0 ? ' is-active' : ''}`}
                         data-theme-option={themeName}
                         data-theme={themeName}
-                        aria-label={`Usar tema ${THEME_CONFIG[themeName].selectorLabel}`}
+                        aria-label={offset === 0 ? `Confirmar tema ${THEME_CONFIG[themeName].selectorLabel}` : offset < 0 ? `Mover para o tema anterior` : `Mover para o próximo tema`}
                         aria-pressed={theme === themeName}
                         style={{
                           transform: `translate(-50%, -50%) translate(${xOffset}px, ${yOffset}px) scale(${scale})`,
                           zIndex: 10 - level,
                         }}
-                        onClick={() => setTheme(themeName as ThemeName)}
+                        onClick={() => {
+                          if (offset === 0) {
+                            setIsThemeModalOpen(false);
+                            return;
+                          }
+                          const currentIndex = THEME_NAMES.indexOf(theme);
+                          const direction = offset < 0 ? -1 : 1;
+                          const nextIndex = Math.max(0, Math.min(THEME_NAMES.length - 1, currentIndex + direction));
+                          setTheme(THEME_NAMES[nextIndex]);
+                        }}
                       >
                         <span className="auth-theme-roman auth-theme-roman--top">{roman}</span>
                         <span className="auth-theme-vessel">
