@@ -1,14 +1,18 @@
 import { useId } from 'react';
 import { useTheme } from '../theme/ThemeProvider';
+import { THEME_CONFIG, type ThemeName } from '../theme/themeConfig';
 
 interface WaterGlassProps {
   progress: number;
   consumedMl: number;
   goalMl: number;
+  themeOverride?: ThemeName;
 }
 
-export default function WaterGlass({ progress, consumedMl, goalMl }: WaterGlassProps) {
-  const { theme, config: themeConfig } = useTheme();
+export default function WaterGlass({ progress, consumedMl, goalMl, themeOverride }: WaterGlassProps) {
+  const { theme: activeTheme, config: activeThemeConfig } = useTheme();
+  const theme = themeOverride ?? activeTheme;
+  const themeConfig = themeOverride ? THEME_CONFIG[themeOverride] : activeThemeConfig;
   const vessel = themeConfig.vessel;
   const style = vessel.style;
   const fill = Math.max(0, Math.min(progress, 100));
