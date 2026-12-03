@@ -288,3 +288,65 @@
     opacity: 1;
   }
 }
+
+/* Cabinet: the main-content home view now gives this element the full viewport width. */
+.container-cabinet {
+  width: 100%;
+  max-width: 100%;
+  margin-left: 0;
+}
+
+/* Each container gets its own bay, separated by a theme-driven vertical partition. */
+.container-shelf-items {
+  --cabinet-item-gap: 32px;
+  column-gap: var(--cabinet-item-gap);
+}
+
+.container-shelf-items > .container-card {
+  position: relative;
+}
+
+.container-shelf-items > .container-card::after {
+  position: absolute;
+  z-index: 1;
+  top: -13px;
+  right: -22px;
+  bottom: -34px;
+  width: 12px;
+  background: linear-gradient(
+    90deg,
+    var(--cabinet-divider),
+    var(--cabinet-shelf-edge) 42%,
+    var(--cabinet-shelf) 100%
+  );
+  box-shadow:
+    inset 1px 0 0 var(--cabinet-highlight),
+    inset -1px 0 0 var(--cabinet-shelf-shadow);
+  opacity: var(--cabinet-divider-opacity);
+  pointer-events: none;
+  content: '';
+}
+
+.container-shelf-items > .container-card:nth-child(4n)::after,
+.container-shelf-items > .container-card:last-child::after {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .container-shelf-items {
+    --cabinet-item-gap: 12px;
+    column-gap: var(--cabinet-item-gap);
+  }
+
+  .container-shelf-items > .container-card::after {
+    top: -11px;
+    right: -12px;
+    bottom: -32px;
+    display: block;
+  }
+
+  .container-shelf-items > .container-card:nth-child(2n)::after,
+  .container-shelf-items > .container-card:last-child::after {
+    display: none;
+  }
+}
