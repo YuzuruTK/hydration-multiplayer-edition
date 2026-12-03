@@ -67,15 +67,15 @@ export default function HomePage({
 
         <section className="container-cabinet-section" aria-label="Registro de água">
           <ContainerGrid
-          title="Registrar água"
-          summary={state.containers.length + (state.containers.length === 1 ? ' recipiente cadastrado' : ' recipientes cadastrados')}
-          containers={state.containers}
-          formatMl={formatMl}
-          getIcon={getContainerIcon}
-          onAdd={addWater}
-          onEdit={openEditContainer}
-          onDelete={removeContainer}
-          onCreate={openNewContainer}
+            title="Registrar água"
+            summary={state.containers.length + (state.containers.length === 1 ? ' recipiente cadastrado' : ' recipientes cadastrados')}
+            containers={state.containers}
+            formatMl={formatMl}
+            getIcon={getContainerIcon}
+            onAdd={addWater}
+            onEdit={openEditContainer}
+            onDelete={removeContainer}
+            onCreate={openNewContainer}
           />
         </section>
       </section>
