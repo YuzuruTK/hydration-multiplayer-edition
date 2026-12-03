@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowUpRight, ChevronRight, Palette } from 'lucide-react';
+import { ArrowUpRight, ChevronRight } from 'lucide-react';
 import ChangelogPanel from '../components/ChangelogPanel';
 import { useTheme, type ThemeName } from '../theme/ThemeProvider';
 import { THEME_CONFIG, THEME_NAMES } from '../theme/themeConfig';
@@ -96,13 +96,33 @@ export default function AuthPage(props: Props) {
           ))}
         </div>
         <div className="auth-theme-picker">
-          <Palette size={15} aria-hidden="true" />
-          <label htmlFor="auth-theme-select">Tema</label>
-          <select id="auth-theme-select" aria-label="Tema visual" value={theme} onChange={(event) => setTheme(event.target.value as ThemeName)}>
+          <div className="auth-theme-heading">
+            <span className="auth-theme-title">Escolha sua paleta</span>
+            <span className="auth-theme-hint">Deslize para explorar os temas</span>
+          </div>
+          <div className="auth-theme-slider" role="group" aria-label="Paletas de temas">
             {THEME_NAMES.map((themeName) => (
-              <option key={themeName} value={themeName}>{THEME_CONFIG[themeName].selectorLabel}</option>
+              <button
+                key={themeName}
+                type="button"
+                className={`auth-theme-option${theme === themeName ? ' is-active' : ''}`}
+                data-theme-option={themeName}
+                aria-pressed={theme === themeName}
+                aria-label={`Usar tema ${THEME_CONFIG[themeName].selectorLabel}`}
+                onClick={() => setTheme(themeName as ThemeName)}
+              >
+                <span className="auth-theme-swatches" aria-hidden="true">
+                  <span className="auth-theme-swatch auth-theme-swatch-background" />
+                  <span className="auth-theme-swatch auth-theme-swatch-surface" />
+                  <span className="auth-theme-swatch auth-theme-swatch-primary" />
+                  <span className="auth-theme-swatch auth-theme-swatch-success" />
+                  <span className="auth-theme-swatch auth-theme-swatch-warning" />
+                </span>
+                <span className="auth-theme-option-name">{THEME_CONFIG[themeName].selectorLabel}</span>
+                {theme === themeName && <span className="auth-theme-selected" aria-hidden="true">●</span>}
+              </button>
             ))}
-          </select>
+          </div>
         </div>
 
         <div className="auth-panel">
