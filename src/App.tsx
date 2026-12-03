@@ -1,17 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
-import {
-  CalendarDays,
-  Check,
-  LogOut,
-  UserRound,
-} from 'lucide-react';
+import { Check } from 'lucide-react';
 import { clearDemoState, createInitialState, loadState, saveState } from './lib/storage';
 import { clearSessionToken, login, logout as apiLogout, registerAccount, restoreSession, loadAccountData, createContainer as apiCreateContainer, updateContainer as apiUpdateContainer, deleteContainer as apiDeleteContainer, createWaterLog, updateWaterLog, deleteWaterLog, updateProfile, requestPasswordReset, resetPassword } from './lib/api';
 import type { RankingEntry, RankingPeriod } from './lib/api';
 import type { ContainerKind, PersistedState, User, WaterContainer, WaterLog } from './types';
 import { useTheme } from './theme/ThemeProvider';
-import ThemePicker from './components/ThemePicker';
+import TopBench from './components/navigation/TopBench';
 import Modal from './components/Modal';
 import GoalInput from './components/GoalInput';
 import ChangelogEntries from './components/ChangelogEntries';
@@ -32,12 +27,6 @@ import { getErrorMessage } from './lib/errors';
 
 type MainScreen = 'home' | 'ranking' | 'history' | 'profile';
 type ModalType = 'container' | 'goal' | 'log' | 'changelog' | null;
-
-const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-});
 
 const shortDateFormatter = new Intl.DateTimeFormat('pt-BR', {
   day: '2-digit',
@@ -69,20 +58,6 @@ function formatTime(date: Date): string {
 
 function formatMl(amount: number): string {
   return numberFormatter.format(Math.round(amount)) + ' ml';
-}
-
-function BrandMark() {
-  const { config } = useTheme();
-  const BrandIcon = config.icons.brand;
-
-  return (
-    <div className="brand-lockup">
-      <div className="brand-mark">
-        <BrandIcon size={22} fill={config.fillBrandIcon ? 'currentColor' : 'none'} strokeWidth={config.iconStrokeWidth} />
-      </div>
-      <div><strong>hydration</strong><span>um gole de cada vez</span></div>
-    </div>
-  );
 }
 
 function App() {
@@ -568,36 +543,15 @@ function App() {
 
   return (
     <div className="app-shell" data-icon-treatment={themeConfig.visual.iconTreatment} data-surface-treatment={themeConfig.visual.surfaceTreatment}>
-      <aside className="sidebar">
-        <BrandMark />
-        <div className="sidebar-label">MENU</div>
-        <nav className="side-nav" aria-label="Navegação principal">
-          <button type="button" className={screen === 'home' ? 'nav-item active' : 'nav-item'} onClick={() => setScreen('home')}>
-            <HomeIcon size={19} strokeWidth={themeConfig.iconStrokeWidth} /> <span>Minha hidratação</span>
-          </button>
-          <button type="button" className={screen === 'ranking' ? 'nav-item active' : 'nav-item'} onClick={() => setScreen('ranking')}>
-            <RankingIcon size={19} strokeWidth={themeConfig.iconStrokeWidth} /> <span>Ranking</span><span className="nav-pill">Ao vivo</span>
-          </button>
-          <button type="button" className={screen === 'history' ? 'nav-item active' : 'nav-item'} onClick={() => setScreen('history')}>
-            <CalendarDays size={19} strokeWidth={themeConfig.iconStrokeWidth} /> <span>Histórico</span>
-          </button>
-          <button type="button" className={screen === 'profile' ? 'nav-item active' : 'nav-item'} onClick={openProfile}>
-            <UserRound size={19} strokeWidth={themeConfig.iconStrokeWidth} /> <span>Perfil</span>
-          </button>
-        </nav>
-
-      </aside>
-
+      <div className="app-watermark" aria-hidden="true" />
       <div className="app-main">
-        <header className="topbar">
-          <div className="topbar-date"><CalendarDays size={17} /><span>{dateFormatter.format(today)}</span></div>
-          <div className="topbar-user">
-            <div className="avatar">{getInitials(state.user.name)}</div>
-            <div className="topbar-user-copy"><strong>{state.user.name}</strong></div>
-            <ThemePicker triggerClassName="theme-control" />
-            <button type="button" className="icon-button topbar-logout" aria-label="Sair" onClick={logout}><LogOut size={17} /></button>
-          </div>
-        </header>
+        <TopBench
+          screen={screen}
+          onNavigate={setScreen}
+          userName={state.user.name}
+          onProfile={openProfile}
+          onLogout={logout}
+        />
 
         <main className="main-content">
           {appError && <p className="form-error" role="alert">{appError}</p>}
@@ -608,7 +562,6 @@ function App() {
         </main>
         <footer className="app-footer"><span>Feito com cuidado <span className="footer-heart">♥</span></span><span>HYDRATION · PROTÓTIPO</span></footer>
       </div>
-
       {modal && (
         <Modal
           eyebrow={modal === 'changelog' ? 'ACOMPANHE O PROJETO' : modal === 'goal' ? 'SEU RITMO, SUAS REGRAS' : modal === 'log' ? 'AJUSTE SEU REGISTRO' : 'PERSONALIZE SEU DIA'}
