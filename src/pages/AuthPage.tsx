@@ -4,14 +4,7 @@ import { ArrowUpRight, ChevronRight, Palette } from 'lucide-react';
 import ChangelogPanel from '../components/ChangelogPanel';
 import { useTheme, type ThemeName } from '../theme/ThemeProvider';
 import { THEME_CONFIG, THEME_NAMES } from '../theme/themeConfig';
-
-const LOGIN_QUOTES = [
-  'Às vezes até mesmo água pode ter um gosto bom quando se está com sede.',
-  'Um gole de cada vez já faz diferença.',
-  'Dizem que até dragões precisam se hidratar.',
-  'Nem toda poção lendária precisa brilhar.',
-  'Não precisa esperar a sede chegar para beber água.',
-];
+import { getSystemMessage } from '../lib/systemMessages';
 
 type Props = Record<string, any>;
 
@@ -24,7 +17,7 @@ export default function AuthPage(props: Props) {
     enterDemo,
   } = props;
   const [confirmation, setConfirmation] = useState('');
-  const [quote] = useState(() => LOGIN_QUOTES[Math.floor(Math.random() * LOGIN_QUOTES.length)]);
+  const [quote] = useState(() => getSystemMessage());
   const [backgroundStars] = useState(() => Array.from({ length: 19 }, (_, index) => ({
     id: index,
     left: 4 + Math.random() * 92,

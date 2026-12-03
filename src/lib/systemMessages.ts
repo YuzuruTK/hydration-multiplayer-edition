@@ -3,37 +3,35 @@ export type MessageRotation = 'refresh' | 'daily';
 // Change to 'daily' to keep the selected message until the next local calendar day.
 export const SYSTEM_MESSAGE_ROTATION: MessageRotation = 'refresh';
 
+// Messages are grouped by broad themes so screens can select a specific tone when needed.
 export const SYSTEM_MESSAGE_LISTS = {
-  hydration: [
-    'Existem dois tipos de jogadores: os que bebem água e os que estão prestes a descobrir o que é uma dor de cabeça.',
-    'Não importa quantas batalhas você venceu. Seus rins estão acompanhando suas estatísticas.',
-    'Não confie em pessoas que dizem que água não tem gosto. Elas são perigosas.',
-    'Sua garrafa não vai se esvaziar sozinha. Bem, tecnicamente vai, mas você entendeu.',
-    'Missão concluída: você realizou a tarefa mais básica da biologia humana. Parabéns, soldado.',
-    'Um copo de água por vez. Roma não foi construída em um dia, mas provavelmente seus habitantes bebiam água.',
-    'A sede é o modo educado do seu corpo pedir socorro.',
-    'Não existe respawn para seus rins. Cuide deles.',
-    'Seu corpo possui aproximadamente 37 trilhões de células. E todas elas dependem das suas decisões questionáveis.',
-    'Você não precisa ser um herói. Precisa apenas parar de tratar a água como conteúdo opcional.',
-  ],
   ranking: [
     'O ranking não mente. Mas certamente julga.',
-    'Sua patente não determina seu valor como pessoa. Mas determina quem pode rir de quem.',
-    'O topo do ranking é reservado para aqueles que compreenderam o poder da torneira.',
-    'Lembre-se: alguém está bebendo água neste exato momento. Provavelmente seu maior rival.',
-    'Não é sobre vencer. É sobre garantir que seu amigo termine abaixo de você.',
-    'A medalha é virtual. A satisfação de ser superior é absolutamente real.',
-    'A diferença entre você e uma lenda é de aproximadamente três copos de água.',
-    'O respeito é conquistado. A hidratação também. O ranking registra ambos.',
+    'Sua patente não define seu valor. Mas define quem ri de quem.',
+    'O topo pertence aos que compreenderam o poder da torneira.',
+    'Missão concluída: você sobreviveu à biologia básica. Parabéns, soldado.',
+    'Operação H2O: sobreviver exige planejamento.',
+    'Não existe amizade quando o segundo colocado está apenas 200 ml atrás.',
+    'Três copos de água separam você de uma lenda.',
+    'Alguém está bebendo água agora. Provavelmente seu maior rival.',
+    'Não é sobre vencer. É sobre deixar seu amigo abaixo de você.',
   ],
-  operations: [
-    'Operação H2O: porque aparentemente sobreviver exige planejamento.',
-    'Sua patente não determina seu valor como pessoa. Mas determina quem pode rir de quem.',
-    'Parabéns pela promoção. Seu salário continua o mesmo, mas agora você tem mais responsabilidades hidráulicas.',
-    'Não existe amizade no campo de batalha. Especialmente quando o segundo colocado está apenas 200 ml atrás.',
+  hydration: [
+    'Mate: uma cuia, muitas opiniões e nenhum consenso.',
+    'Quem diz que água não tem gosto é perigoso.',
+    'Sua garrafa não vai se esvaziar sozinha. Tecnicamente, vai.',
+    'Um copo por vez. Roma também precisava de hidratação.',
+    'A sede é seu corpo pedindo socorro educadamente.',
+    'Não precisa ser um herói. Apenas pare de tratar água como opcional.',
   ],
-  regional: [
-    'O mate não é apenas uma bebida. É um compromisso social que envolve uma cuia e uma quantidade preocupante de opiniões.',
+  biology: [
+    'Existem dois tipos de jogadores: os hidratados e os futuros pacientes.',
+    'Seus rins estão acompanhando suas estatísticas.',
+    'Seus rins não têm respawn. Cuide deles.',
+    '37 trilhões de células. Todas reféns das suas decisões.',
+    'A natureza criou mecanismos incríveis. Pena que colocou você no controle.',
+    'Você pode ignorar seus problemas. Seus rins não.',
+    'Seu organismo trabalha 24 horas. Forneça os materiais.',
   ],
 } as const;
 
