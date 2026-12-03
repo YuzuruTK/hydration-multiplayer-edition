@@ -80,41 +80,41 @@ export default function HomePage({
         </section>
 
         <section className="content-section hourly-chart-section">
-        <div className="section-heading">
-          <h2>Consumo por hora</h2>
-          <span className="section-side-note">ml registrados hoje</span>
-        </div>
-        <HourlyWaterChart logs={todayLogs} />
-      </section>
-
-      <section className="content-section activity-section">
-        <div className="section-heading activity-heading">
-          <h2>Registros de hoje</h2>
-          <span className="activity-count">{todayLogs.length}</span>
-        </div>
-        {todayLogs.length === 0 ? (
-          <EmptyState
-            icon={HomeIcon}
-            strokeWidth={themeConfig.iconStrokeWidth}
-            title="Seu primeiro gole está esperando!"
-            description="Quando você registrar água, ela vai aparecer aqui."
-          />
-        ) : (
-          <div className="activity-list">
-            {todayLogs.map((log) => (
-              <ActivityLogRow
-                key={log.id}
-                log={log}
-                icon={ActivityIcon}
-                strokeWidth={themeConfig.iconStrokeWidth}
-                formatMl={formatMl}
-                onEdit={() => openEditLog(log)}
-                onDelete={() => deleteLog(log.id)}
-              />
-            ))}
+          <div className="section-heading">
+            <h2>Consumo por hora</h2>
+            <span className="section-side-note">ml registrados hoje</span>
           </div>
-        )}
+          <HourlyWaterChart logs={todayLogs} />
         </section>
+
+        <section className="content-section activity-section">
+          <div className="section-heading activity-heading">
+            <h2>Registros de hoje</h2>
+            <span className="activity-count">{todayLogs.length}</span>
+          </div>
+          {todayLogs.length === 0 ? (
+            <EmptyState
+              icon={HomeIcon}
+              strokeWidth={themeConfig.iconStrokeWidth}
+              title="Seu primeiro gole está esperando!"
+              description="Quando você registrar água, ela vai aparecer aqui."
+            />
+          ) : (
+            <div className="activity-list">
+              {todayLogs.map((log) => (
+                <ActivityLogRow
+                  key={log.id}
+                  log={log}
+                  icon={ActivityIcon}
+                  strokeWidth={themeConfig.iconStrokeWidth}
+                  formatMl={formatMl}
+                  onEdit={() => openEditLog(log)}
+                  onDelete={() => deleteLog(log.id)}
+                />
+              ))}
+            </div>
+          )}
+        </section>        </section>
       </section>
     </>
   );
