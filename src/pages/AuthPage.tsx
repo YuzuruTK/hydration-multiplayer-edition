@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowUpRight, ChevronRight } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, Palette, X } from 'lucide-react';
 import ChangelogPanel from '../components/ChangelogPanel';
 import { useTheme, type ThemeName } from '../theme/ThemeProvider';
 import { THEME_CONFIG, THEME_NAMES } from '../theme/themeConfig';
@@ -17,6 +17,7 @@ export default function AuthPage(props: Props) {
     enterDemo,
   } = props;
   const [confirmation, setConfirmation] = useState('');
+  const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
   const [quote] = useState(() => getSystemMessage());
   const [backgroundStars] = useState(() => Array.from({ length: 19 }, (_, index) => ({
     id: index,
@@ -95,35 +96,68 @@ export default function AuthPage(props: Props) {
             </span>
           ))}
         </div>
-        <div className="auth-theme-picker">
-          <div className="auth-theme-heading">
-            <span className="auth-theme-title">Escolha sua paleta</span>
-            <span className="auth-theme-hint">Deslize para explorar os temas</span>
+        <button
+          type="button"
+          className="auth-theme-trigger"
+          aria-haspopup="dialog"
+          aria-expanded={isThemeModalOpen}
+          onClick={() => setIsThemeModalOpen(true)}
+        >
+          <Palette size={15} />
+          <span>Tema: {THEME_CONFIG[theme].selectorLabel}</span>
+          <span className="auth-theme-trigger-dot" aria-hidden="true" />
+        </button>
+
+        {isThemeModalOpen && (
+          <div className="auth-theme-overlay" onClick={() => setIsThemeModalOpen(false)}>
+            <section
+              className="auth-theme-drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="auth-theme-dialog-title"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <header className="auth-theme-drawer-heading">
+                <div>
+                  <span className="auth-theme-eyebrow">APARÊNCIA</span>
+                  <h2 id="auth-theme-dialog-title">Escolha seu tema</h2>
+                </div>
+                <button
+                  type="button"
+                  className="auth-theme-close"
+                  aria-label="Fechar seletor de temas"
+                  onClick={() => setIsThemeModalOpen(false)}
+                >
+                  <X size={17} />
+                </button>
+              </header>
+              <div className="auth-theme-options" role="group" aria-label="Temas disponíveis">
+                {THEME_NAMES.map((themeName) => (
+                  <button
+                    key={themeName}
+                    type="button"
+                    className={`auth-theme-option${theme === themeName ? ' is-active' : ''}`}
+                    data-theme-option={themeName}
+                    aria-pressed={theme === themeName}
+                    onClick={() => setTheme(themeName as ThemeName)}
+                  >
+                    <span className="auth-theme-option-copy">
+                      <span className="auth-theme-option-name">{THEME_CONFIG[themeName].selectorLabel}</span>
+                      <span className="auth-theme-option-mode">{THEME_CONFIG[themeName].colorScheme === 'dark' ? 'Escuro' : 'Claro'}</span>
+                    </span>
+                    <span className="auth-theme-swatches" aria-hidden="true">
+                      <span className="auth-theme-swatch auth-theme-swatch-background" />
+                      <span className="auth-theme-swatch auth-theme-swatch-surface" />
+                      <span className="auth-theme-swatch auth-theme-swatch-primary" />
+                    </span>
+                    {theme === themeName && <span className="auth-theme-selected" aria-hidden="true">●</span>}
+                  </button>
+                ))}
+              </div>
+              <p className="auth-theme-drawer-note">A mudança é aplicada imediatamente.</p>
+            </section>
           </div>
-          <div className="auth-theme-slider" role="group" aria-label="Paletas de temas">
-            {THEME_NAMES.map((themeName) => (
-              <button
-                key={themeName}
-                type="button"
-                className={`auth-theme-option${theme === themeName ? ' is-active' : ''}`}
-                data-theme-option={themeName}
-                aria-pressed={theme === themeName}
-                aria-label={`Usar tema ${THEME_CONFIG[themeName].selectorLabel}`}
-                onClick={() => setTheme(themeName as ThemeName)}
-              >
-                <span className="auth-theme-swatches" aria-hidden="true">
-                  <span className="auth-theme-swatch auth-theme-swatch-background" />
-                  <span className="auth-theme-swatch auth-theme-swatch-surface" />
-                  <span className="auth-theme-swatch auth-theme-swatch-primary" />
-                  <span className="auth-theme-swatch auth-theme-swatch-success" />
-                  <span className="auth-theme-swatch auth-theme-swatch-warning" />
-                </span>
-                <span className="auth-theme-option-name">{THEME_CONFIG[themeName].selectorLabel}</span>
-                {theme === themeName && <span className="auth-theme-selected" aria-hidden="true">●</span>}
-              </button>
-            ))}
-          </div>
-        </div>
+        )}
 
         <div className="auth-panel">
           <div className="auth-form-heading">
