@@ -5,16 +5,14 @@ import ChangelogPanel from '../components/ChangelogPanel';
 import ThemePicker from '../components/ThemePicker';
 import { getSystemMessage } from '../lib/systemMessages';
 
-type Props = Record<string, any>;
+import type { AuthPageProps } from './types';
 
-export default function AuthPage(props: Props) {
-  const {
-    handleAuth, handleForgotPassword, handleResetPassword,
-    authMode, authName, setAuthName, authEmail, setAuthEmail,
-    authPassword, setAuthPassword, authError, authNotice,
-    isBusy, setAuthMode, setAuthError, setAuthNotice,
-    enterDemo,
-  } = props;
+export default function AuthPage({
+  handleAuth, handleForgotPassword, handleResetPassword,
+  authMode, authName, setAuthName, authEmail, setAuthEmail,
+  authPassword, setAuthPassword, authError, authNotice,
+  isBusy, setAuthMode, setAuthError, setAuthNotice, enterDemo,
+}: AuthPageProps) {
   const [confirmation, setConfirmation] = useState('');
   const [quote] = useState(() => getSystemMessage());
   const [backgroundStars] = useState(() => Array.from({ length: 19 }, (_, index) => ({
