@@ -145,7 +145,7 @@ export default function AuthPage(props: Props) {
                     const themeName = THEME_NAMES[themeIndex];
                     const level = Math.abs(offset) + 1;
                     const scale = level === 1 ? 1 : level === 2 ? 0.86 : 0.72;
-                    const xOffset = offset * 86;
+                    const xOffset = offset * 110;
                     const yOffset = (level - 1) * 25;
                     const roman = ['I', 'II', 'III', 'IV', 'V'][themeIndex];
                     return (
