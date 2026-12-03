@@ -13,7 +13,6 @@ export default function ChangelogPanel() {
       <p className="changelog-intro">Confira as novidades do Hydration e o que estamos preparando para as próximas versões.</p>
       <ChangelogEntries />
 
-      <p className="changelog-footnote">As funcionalidades planejadas podem mudar até o lançamento.</p>
     </div>
   );
 }
