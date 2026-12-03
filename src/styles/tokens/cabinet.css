@@ -1,35 +1,33 @@
 /*
  * Semantic cabinet tokens.
- * Theme palettes provide the actual values through the existing surface,
- * border, primary and overlay tokens. Cabinet components never hardcode a palette.
+ * Values are mapped from the active theme; component styles never define a palette.
  */
 :root {
-  /* Estrutura externa: molduras e contornos de superfícies. */
+  /* Structure: outer supports, edges and optional separators. */
   --cabinet-frame: var(--color-border-strong);
   --cabinet-frame-detail: var(--color-primary);
   --cabinet-border-width: 1px;
 
-  /* Superfície de fundo e cor aplicada a máscaras de textura. */
+  /* Back panel and its texture tint. */
   --cabinet-background: var(--color-surface-overlay);
   --cabinet-background-detail: var(--color-primary);
 
-  /* Andares, bordas frontais, sombras e separadores internos. */
+  /* Continuous horizontal shelf surfaces and their lower contrast. */
   --cabinet-shelf: var(--color-surface-raised);
   --cabinet-shelf-edge: var(--color-border-strong);
   --cabinet-shelf-shadow: var(--color-shadow-overlay);
   --cabinet-divider: var(--color-border-strong);
 
-  /* Reflexos, acabamento e sobreposições temáticas. */
+  /* Surface finishing and optional highlights. */
   --cabinet-highlight: var(--color-glass-highlight);
   --cabinet-overlay: var(--color-overlay);
 
   --cabinet-texture-opacity: .12;
-  --cabinet-overlay-opacity: .12;
-  --cabinet-shadow-opacity: .32;
-  --cabinet-highlight-opacity: .3;
+  --cabinet-overlay-opacity: .10;
+  --cabinet-shadow-opacity: .38;
+  --cabinet-highlight-opacity: .24;
   --cabinet-glow-opacity: 0;
-  --cabinet-divider-opacity: .28;
+  --cabinet-divider-opacity: .20;
 
   --cabinet-texture-size: 170px 130px;
-  --cabinet-frame-thickness: 9px;
 }
