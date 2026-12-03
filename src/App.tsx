@@ -17,6 +17,7 @@ import GoalInput from './components/GoalInput';
 import ChangelogEntries from './components/ChangelogEntries';
 import HomePage from './pages/HomePage';
 import RankingPage from './pages/RankingPage';
+import { buildDemoRanking } from './pages/ranking/demoRanking';
 import HistoryPage from './pages/HistoryPage';
 import ProfilePage from './pages/ProfilePage';
 import AuthPage from './pages/AuthPage';
@@ -82,15 +83,6 @@ function BrandMark() {
       <div><strong>hydration</strong><span>um gole de cada vez</span></div>
     </div>
   );
-}
-
-interface DemoRankingEntry {
-  id: string;
-  name: string;
-  day: number;
-  week: number;
-  month: number;
-  isYou?: boolean;
 }
 
 function App() {
@@ -517,37 +509,8 @@ function App() {
     setRankingRefreshVersion((current) => current + 1);
   }
 
-  // Os participantes fictícios existem somente para ilustrar o ranking na demonstração.
-  const demoRankingRows: DemoRankingEntry[] = isDemoMode ? [
-    { id: 'ana', name: 'Ana Clara', day: 2150, week: 12800, month: 48500 },
-    { id: 'lucas', name: 'Lucas Martins', day: 1900, week: 11600, month: 43800 },
-    { id: 'marina', name: 'Marina Costa', day: 1650, week: 10900, month: 41200 },
-    { id: 'pedro', name: 'Pedro Henrique', day: 950, week: 8200, month: 36800 },
-    { id: 'bia', name: 'Beatriz Lima', day: 800, week: 7600, month: 33100 },
-  ] : [];
-  // Os totais fictícios continuam restritos à demonstração.
-  const demoRanking: DemoRankingEntry[] = isDemoMode ? [
-    ...demoRankingRows,
-    {
-      id: 'demo-user',
-      name: state.user?.name ?? 'Você',
-      day: totalToday,
-      week: totalToday * 4.2,
-      month: totalToday * 17,
-      isYou: true,
-    },
-  ] : [];
-  const sortedDemoRanking = [...demoRanking].sort(
-    (a, b) => b[rankingPeriod] - a[rankingPeriod],
-  );
   const sortedRanking: RankingEntry[] = isDemoMode
-    ? sortedDemoRanking.map((entry, index) => ({
-        id: entry.id,
-        name: entry.name,
-        position: index + 1,
-        totalMl: entry[rankingPeriod],
-        isYou: entry.isYou,
-      }))
+    ? buildDemoRanking(totalToday, state.user?.name ?? 'Você', rankingPeriod)
     : rankingEntries.map((entry) => ({
         ...entry,
         isYou: entry.id === state.user?.id,
