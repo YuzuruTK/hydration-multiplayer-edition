@@ -327,8 +327,7 @@
   content: '';
 }
 
-.container-shelf-items > .container-card:nth-child(4n)::after,
-.container-shelf-items > .container-card:last-child::after {
+.container-shelf-items > .container-card:nth-child(4n)::after {
   display: none;
 }
 
@@ -345,8 +344,7 @@
     display: block;
   }
 
-  .container-shelf-items > .container-card:nth-child(2n)::after,
-  .container-shelf-items > .container-card:last-child::after {
+  .container-shelf-items > .container-card:nth-child(2n)::after {
     display: none;
   }
 }
