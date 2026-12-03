@@ -8,8 +8,8 @@ import {
   UserRound,
 } from 'lucide-react';
 import { clearDemoState, createInitialState, loadState, saveState } from './lib/storage';
-import { clearSessionToken, login, logout as apiLogout, registerAccount, restoreSession, loadAccountData, createContainer as apiCreateContainer, updateContainer as apiUpdateContainer, deleteContainer as apiDeleteContainer, createWaterLog, updateWaterLog, deleteWaterLog, updateProfile, getRanking, getWaterHistory, requestPasswordReset, resetPassword } from './lib/api';
-import type { RankingEntry, RankingPeriod, WaterHistoryResponse } from './lib/api';
+import { clearSessionToken, login, logout as apiLogout, registerAccount, restoreSession, loadAccountData, createContainer as apiCreateContainer, updateContainer as apiUpdateContainer, deleteContainer as apiDeleteContainer, createWaterLog, updateWaterLog, deleteWaterLog, updateProfile, requestPasswordReset, resetPassword } from './lib/api';
+import type { RankingEntry, RankingPeriod } from './lib/api';
 import type { ContainerKind, PersistedState, User, WaterContainer, WaterLog } from './types';
 import { useTheme } from './theme/ThemeProvider';
 import ThemePicker from './components/ThemePicker';
@@ -23,6 +23,10 @@ import ProfilePage from './pages/ProfilePage';
 import AuthPage from './pages/AuthPage';
 import type { AuthPageProps, HomePageProps, HistoryPageProps, ProfilePageProps, RankingPageProps } from './pages/types';
 import { getSystemMessage, SYSTEM_MESSAGE_ROTATION } from './lib/systemMessages';
+import { useRankingData } from './hooks/useRankingData';
+import { useHistoryData } from './hooks/useHistoryData';
+import { getDateKey, formatHistoryDate } from './lib/history';
+import { getErrorMessage } from './lib/errors';
 
 
 type MainScreen = 'home' | 'ranking' | 'history' | 'profile';
@@ -40,81 +44,8 @@ const shortDateFormatter = new Intl.DateTimeFormat('pt-BR', {
 });
 
 const numberFormatter = new Intl.NumberFormat('pt-BR');
-const HISTORY_TIME_ZONE = 'America/Sao_Paulo';
 
 
-
-function getDateKey(date: Date): string {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: HISTORY_TIME_ZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(date);
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  return values.year + '-' + values.month + '-' + values.day;
-}
-
-function shiftDateKey(dateKey: string, offset: number): string {
-  const [year, month, day] = dateKey.split('-').map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day + offset, 12));
-  return [
-    String(date.getUTCFullYear()).padStart(4, '0'),
-    String(date.getUTCMonth() + 1).padStart(2, '0'),
-    String(date.getUTCDate()).padStart(2, '0'),
-  ].join('-');
-}
-
-function buildLocalHistory(logs: WaterLog[], goalMl: number, dayCount: number): WaterHistoryResponse {
-  const to = getDateKey(new Date());
-  const from = shiftDateKey(to, -(dayCount - 1));
-  const totals = new Map<string, { totalMl: number; logsCount: number }>();
-
-  for (let index = 0; index < dayCount; index += 1) {
-    totals.set(shiftDateKey(from, index), { totalMl: 0, logsCount: 0 });
-  }
-
-  const filteredLogs = logs.filter((log) => {
-    const key = getDateKey(new Date(log.consumedAt));
-    const day = totals.get(key);
-    if (!day) return false;
-    day.totalMl += log.amountMl;
-    day.logsCount += 1;
-    return true;
-  });
-
-  const days = Array.from(totals, ([date, values]) => ({
-    date,
-    totalMl: values.totalMl,
-    goalMl,
-    progressPercent: goalMl > 0 ? Math.round((values.totalMl / goalMl) * 100) : 0,
-    logsCount: values.logsCount,
-  }));
-  const totalMl = days.reduce((sum, day) => sum + day.totalMl, 0);
-  const bestDay = days.reduce<(typeof days)[number] | null>(
-    (best, day) => !best || day.totalMl > best.totalMl ? day : best,
-    null,
-  );
-
-  return {
-    from,
-    to,
-    goalMl,
-    totalMl,
-    averageDailyMl: Math.round(totalMl / dayCount),
-    goalReachedDays: days.filter((day) => day.totalMl >= goalMl).length,
-    bestDay: bestDay && bestDay.totalMl > 0
-      ? { date: bestDay.date, totalMl: bestDay.totalMl }
-      : null,
-    days,
-    logs: filteredLogs,
-  };
-}
-
-function formatHistoryDate(dateKey: string, options: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long' }): string {
-  return new Intl.DateTimeFormat('pt-BR', { ...options, timeZone: HISTORY_TIME_ZONE })
-    .format(new Date(dateKey + 'T12:00:00Z'));
-}
 
 function isSameDay(left: string | Date, right: Date): boolean {
   return new Date(left).toDateString() === right.toDateString();
@@ -137,10 +68,6 @@ function formatTime(date: Date): string {
 
 function formatMl(amount: number): string {
   return numberFormatter.format(Math.round(amount)) + ' ml';
-}
-
-function getErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'Ocorreu um erro inesperado. Tente novamente.';
 }
 
 function BrandMark() {
@@ -197,19 +124,10 @@ function App() {
   const [containerKind, setContainerKind] = useState<ContainerKind>('glass');
   const [goalInput, setGoalInput] = useState('2450');
   const [rankingPeriod, setRankingPeriod] = useState<RankingPeriod>('day');
-  const [rankingEntries, setRankingEntries] = useState<RankingEntry[]>([]);
-  const [currentUserRanking, setCurrentUserRanking] = useState<RankingEntry | null>(null);
-  const [rankingLoading, setRankingLoading] = useState(false);
-  const [rankingError, setRankingError] = useState('');
   const [rankingRefreshVersion, setRankingRefreshVersion] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
-  const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
   const [historyDayCount, setHistoryDayCount] = useState<7 | 30 | 90>(30);
-  const [historyData, setHistoryData] = useState<WaterHistoryResponse | null>(null);
-  const [historyLoading, setHistoryLoading] = useState(false);
-  const [historyError, setHistoryError] = useState('');
   const [historyRefreshVersion, setHistoryRefreshVersion] = useState(0);
-  const [historyLastRefresh, setHistoryLastRefresh] = useState<Date | null>(null);
   const [profileName, setProfileName] = useState('');
   const [profileWeight, setProfileWeight] = useState('70');
   const [profileHeight, setProfileHeight] = useState('170');
@@ -275,79 +193,18 @@ function App() {
     saveState(state);
   }, [state]);
 
-  useEffect(() => {
-    if (!state.user || isDemoMode || screen !== 'ranking') {
-      setRankingEntries([]);
-      setCurrentUserRanking(null);
-      setRankingError('');
-      setRankingLoading(false);
-      return;
-    }
 
-    let active = true;
-    setRankingLoading(true);
-    setRankingError('');
 
-    getRanking(rankingPeriod)
-      .then((result) => {
-        if (!active) return;
-        setRankingEntries(result.entries);
-        setCurrentUserRanking(result.currentUser);
-        setLastRefresh(new Date());
-      })
-      .catch((error: unknown) => {
-        if (!active) return;
-        setRankingEntries([]);
-        setCurrentUserRanking(null);
-        setRankingError(getErrorMessage(error));
-      })
-      .finally(() => {
-        if (active) setRankingLoading(false);
-      });
-
-    return () => { active = false; };
-  }, [state.user?.id, isDemoMode, screen, rankingPeriod, rankingRefreshVersion]);
-
-  useEffect(() => {
-    if (!state.user || screen !== 'history') {
-      setHistoryData(null);
-      setHistoryError('');
-      setHistoryLoading(false);
-      return;
-    }
-
-    const to = getDateKey(new Date());
-    const from = shiftDateKey(to, -(historyDayCount - 1));
-
-    if (isDemoMode) {
-      setHistoryData(buildLocalHistory(state.logs, state.goalMl, historyDayCount));
-      setHistoryError('');
-      setHistoryLastRefresh(new Date());
-      setHistoryLoading(false);
-      return;
-    }
-
-    let active = true;
-    setHistoryLoading(true);
-    setHistoryError('');
-
-    getWaterHistory(from, to)
-      .then((result) => {
-        if (!active) return;
-        setHistoryData(result);
-        setHistoryLastRefresh(new Date());
-      })
-      .catch((error: unknown) => {
-        if (!active) return;
-        setHistoryData(null);
-        setHistoryError(getErrorMessage(error));
-      })
-      .finally(() => {
-        if (active) setHistoryLoading(false);
-      });
-
-    return () => { active = false; };
-  }, [state.user?.id, state.logs, state.goalMl, isDemoMode, screen, historyDayCount, historyRefreshVersion]);
+  const rankingData = useRankingData({
+    userId: state.user?.id, isDemoMode, enabled: screen === 'ranking',
+    period: rankingPeriod, refreshVersion: rankingRefreshVersion,
+  });
+  const { entries: rankingEntries, currentUser: currentUserRanking, loading: rankingLoading, error: rankingError, lastRefresh } = rankingData;
+  const historyDataState = useHistoryData({
+    userId: state.user?.id, isDemoMode, enabled: screen === 'history',
+    logs: state.logs, goalMl: state.goalMl, dayCount: historyDayCount, refreshVersion: historyRefreshVersion,
+  });
+  const { data: historyData, loading: historyLoading, error: historyError, lastRefresh: historyLastRefresh } = historyDataState;
 
   const today = new Date();
   const todayLogs = useMemo(
