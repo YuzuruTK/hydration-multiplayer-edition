@@ -15,6 +15,7 @@ import RankingPage from './pages/RankingPage';
 import { buildDemoRanking } from './pages/ranking/demoRanking';
 import HistoryPage from './pages/HistoryPage';
 import ProfilePage from './pages/ProfilePage';
+import SettingsPage from './pages/SettingsPage';
 import AuthPage from './pages/AuthPage';
 import type { AuthPageProps, HomePageProps, HistoryPageProps, ProfilePageProps, RankingPageProps } from './pages/types';
 import { getSystemMessage, SYSTEM_MESSAGE_ROTATION } from './lib/systemMessages';
@@ -25,7 +26,7 @@ import { getDateKey, formatHistoryDate } from './lib/history';
 import { getErrorMessage } from './lib/errors';
 
 
-type MainScreen = 'home' | 'ranking' | 'history' | 'profile';
+type MainScreen = 'home' | 'ranking' | 'history' | 'settings' | 'profile';
 type ModalType = 'container' | 'goal' | 'log' | 'changelog' | null;
 
 const shortDateFormatter = new Intl.DateTimeFormat('pt-BR', {
@@ -559,6 +560,7 @@ function App() {
           {screen === 'ranking' && <RankingPage {...rankingPageProps} />}
           {screen === 'history' && <HistoryPage {...historyPageProps} />}
           {screen === 'profile' && <ProfilePage {...profilePageProps} />}
+          {screen === 'settings' && <SettingsPage openGoalModal={openGoalModal} openChangelog={openChangelog} />}
         </main>
         <footer className="app-footer"><span>Feito com cuidado <span className="footer-heart">♥</span></span><span>HYDRATION · PROTÓTIPO</span></footer>
       </div>
