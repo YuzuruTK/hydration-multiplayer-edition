@@ -1,0 +1,728 @@
+/* The authenticated app uses the same theme identity and Hydra watermark as Login. */
+.app-shell {
+  display: block;
+  position: relative;
+  min-height: 100vh;
+  isolation: isolate;
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse at 50% 16%, var(--color-primary-glow-soft), transparent 62%),
+    linear-gradient(145deg, var(--color-surface-soft), var(--color-background));
+}
+
+.app-watermark {
+  position: fixed;
+  z-index: -1;
+  inset: -6% 0;
+  pointer-events: none;
+  background: var(--color-primary);
+  opacity: .075;
+  -webkit-mask: var(--theme-watermark-asset, var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg'))) center 48% / min(88vw, 900px) auto no-repeat;
+  mask: var(--theme-watermark-asset, var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg'))) center 48% / min(88vw, 900px) auto no-repeat;
+}
+
+.app-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+}
+
+.top-bench {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  width: 100%;
+  padding: 0 clamp(18px, 4vw, 58px);
+  border-bottom: 1px solid var(--color-border-strong);
+  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+  box-shadow: 0 8px 22px var(--color-shadow-overlay);
+  backdrop-filter: blur(16px);
+}
+
+.top-bench-inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(14px, 2.2vw, 34px);
+  width: min(100%, 1320px);
+  min-height: 84px;
+  margin: 0 auto;
+}
+
+.top-bench-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: max-content;
+  color: var(--color-text);
+}
+
+.top-bench-brand-symbol {
+  display: block;
+  width: 41px;
+  height: 41px;
+  flex: 0 0 auto;
+  background: var(--color-primary);
+  -webkit-mask: var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg')) center / contain no-repeat;
+  mask: var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg')) center / contain no-repeat;
+}
+
+.top-bench-brand-copy strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: -.04em;
+  line-height: 1.1;
+}
+
+.top-bench-brand-copy span {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-text-muted);
+  font-size: 9px;
+  letter-spacing: .025em;
+}
+
+.top-bench-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(5px, 1vw, 12px);
+  min-width: 0;
+}
+
+.top-bench-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 clamp(11px, 1.5vw, 19px);
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--color-text-secondary);
+  background: transparent;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+  transition: color var(--duration-fast), background var(--duration-fast), border-color var(--duration-fast), transform var(--duration-fast);
+}
+
+.top-bench-tab:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-softer);
+  transform: translateY(-1px);
+}
+
+.top-bench-tab.active {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary-border);
+  box-shadow: inset 0 -3px var(--color-primary);
+}
+
+.top-bench-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.top-bench .top-bench-theme-trigger {
+  min-height: 39px;
+  margin: 0;
+  padding: 0 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  color: var(--color-text-secondary);
+  background: var(--color-surface-soft);
+  font-size: 10px;
+  box-shadow: none;
+}
+
+.top-bench .top-bench-theme-trigger:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary-border);
+}
+
+.top-bench-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  max-width: 180px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--color-text-secondary);
+  background: transparent;
+  font-size: 10px;
+  font-weight: 700;
+  transition: color var(--duration-fast), background var(--duration-fast), border-color var(--duration-fast);
+}
+
+.top-bench-profile:hover,
+.top-bench-profile.active {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary-border);
+}
+
+.top-bench-profile-icon {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--color-primary-border);
+  border-radius: 50%;
+  color: var(--color-primary);
+  background: var(--color-surface);
+}
+
+.top-bench-profile-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top-bench-logout {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  color: var(--color-text-muted);
+  background: var(--color-surface-soft);
+  transition: color var(--duration-fast), background var(--duration-fast), border-color var(--duration-fast);
+}
+
+.top-bench-logout:hover {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger);
+}
+
+.main-content {
+  width: min(1220px, 100%);
+  margin: 0 auto;
+  padding: 40px clamp(22px, 4vw, 58px) 54px;
+  flex: 1;
+}
+
+.app-footer {
+  border-top: 1px solid var(--color-border-soft);
+  background: var(--color-surface-overlay);
+}
+
+.hydration-station {
+  margin: 18px 0 8px;
+}
+
+.hydration-counter {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(245px, .9fr) minmax(210px, 1.1fr);
+  align-items: end;
+  gap: clamp(24px, 5vw, 72px);
+  min-height: 342px;
+  padding: 18px clamp(20px, 5.5vw, 76px) 66px;
+}
+
+.hydration-counter::before {
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  bottom: 45px;
+  left: 0;
+  height: 18px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface-soft));
+  box-shadow: 0 7px 13px var(--color-shadow-overlay);
+  content: '';
+}
+
+.hydration-counter::after {
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 45px;
+  border: 1px solid var(--color-border-strong);
+  border-top: 0;
+  border-radius: 0 0 9px 9px;
+  background: linear-gradient(180deg, var(--color-surface-soft), var(--color-surface));
+  box-shadow: 0 12px 20px var(--color-shadow-overlay);
+  content: '';
+}
+
+.hydration-progress {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  width: min(100%, 390px);
+  margin-bottom: 34px;
+  padding: 20px 22px 19px;
+  border: 1px solid var(--color-border);
+  border-radius: 13px;
+  background: var(--color-surface-overlay);
+  box-shadow: 0 9px 24px var(--color-shadow-overlay);
+  backdrop-filter: blur(12px);
+}
+
+.hydration-station-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-muted);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .13em;
+}
+
+.hydration-station-total {
+  display: block;
+  margin-top: 13px;
+  color: var(--color-primary);
+  font-family: var(--font-body);
+  font-size: clamp(28px, 3.1vw, 39px);
+  font-weight: 850;
+  letter-spacing: -.055em;
+  line-height: 1.1;
+}
+
+.hydration-station-goal {
+  display: block;
+  margin-top: 5px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.hydration-station-track {
+  width: 100%;
+  height: 10px;
+  margin-top: 21px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 999px;
+  background: var(--color-progress-track);
+}
+
+.hydration-station-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-success));
+  transition: width .65s cubic-bezier(.2, .8, .2, 1);
+}
+
+.hydration-station-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 9px;
+  color: var(--color-text-muted);
+  font-size: 9px;
+}
+
+.hydration-station-foot strong {
+  color: var(--color-primary);
+  font-size: 10px;
+}
+
+.hydration-vessel-display {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 270px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 24px;
+}
+
+.hydration-vessel-display .hydration-vessel {
+  transform: scale(1.18);
+  transform-origin: center bottom;
+}
+
+.hydration-vessel-halo {
+  position: absolute;
+  bottom: 66px;
+  width: 228px;
+  height: 228px;
+  border: 1px dashed var(--color-primary-glow);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hydration-vessel-halo.halo-two {
+  width: 178px;
+  height: 178px;
+  border-style: solid;
+  border-color: var(--color-primary-glow-soft);
+}
+
+.hydration-vessel-sparkle {
+  position: absolute;
+  z-index: 2;
+  color: var(--color-primary);
+  pointer-events: none;
+}
+
+.hydration-vessel-sparkle.sparkle-one {
+  top: 27px;
+  right: 23%;
+  font-size: 21px;
+}
+
+.hydration-vessel-sparkle.sparkle-two {
+  top: 92px;
+  left: 19%;
+  font-size: 17px;
+}
+
+.hydration-vessel-display .glass-label {
+  position: relative;
+  z-index: 2;
+  margin-top: 13px;
+}
+
+.container-cabinet-section {
+  margin-top: 22px;
+}
+
+.container-cabinet {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.container-shelf {
+  position: relative;
+  padding: 15px 15px 30px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 12px 12px 4px 4px;
+  background: linear-gradient(180deg, var(--color-surface-overlay), var(--color-surface-soft));
+  box-shadow: 0 4px 12px var(--color-shadow-overlay);
+}
+
+.container-shelf::after {
+  position: absolute;
+  right: -1px;
+  bottom: 0;
+  left: -1px;
+  height: 8px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0 0 5px 5px;
+  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+  box-shadow: 0 5px 9px var(--color-shadow-overlay);
+  content: '';
+}
+
+.container-shelf-items {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(14px, 2.4vw, 28px);
+  row-gap: 17px;
+  align-items: stretch;
+}
+
+.container-shelf .container-card {
+  min-width: 0;
+  min-height: 164px;
+  border-radius: 10px;
+  background: var(--color-surface-overlay);
+  box-shadow: 0 5px 13px var(--color-shadow-overlay);
+}
+
+.container-shelf .container-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 18px var(--color-shadow-overlay);
+}
+
+.container-shelf .container-add {
+  padding: 16px 9px 15px;
+}
+
+.container-shelf .container-illustration {
+  width: 49px;
+  height: 49px;
+  margin-bottom: 10px;
+  border: 1px solid var(--color-primary-border);
+  border-radius: 13px;
+}
+
+.container-shelf .container-actions {
+  z-index: 2;
+}
+
+.container-shelf .add-container-card {
+  min-height: 164px;
+  border: 1px dashed var(--color-border-strong);
+  background: var(--color-surface-soft);
+  box-shadow: none;
+}
+
+.container-shelf .add-container-card:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-softer);
+}
+
+.container-shelf .add-container-card strong {
+  color: var(--color-text-secondary);
+}
+
+.hourly-chart-section {
+  margin-top: 43px;
+}
+
+@media (max-width: 900px) {
+  .top-bench-inner {
+    gap: 12px;
+  }
+
+  .top-bench-brand-copy span {
+    display: none;
+  }
+
+  .top-bench-tab {
+    gap: 6px;
+    padding: 0 11px;
+    font-size: 10px;
+  }
+
+  .top-bench .top-bench-theme-trigger {
+    width: 40px;
+    min-width: 40px;
+    overflow: hidden;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .top-bench .top-bench-theme-trigger span:not(.auth-theme-trigger-dot) {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .top-bench {
+    padding: 0 17px;
+  }
+
+  .top-bench-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    gap: 7px 12px;
+    min-height: 0;
+    padding: 11px 0 9px;
+  }
+
+  .top-bench-brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .top-bench-brand-symbol {
+    width: 34px;
+    height: 34px;
+  }
+
+  .top-bench-brand-copy strong {
+    font-size: 14px;
+  }
+
+  .top-bench-actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .top-bench-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+  }
+
+  .top-bench-tab {
+    min-width: 0;
+    min-height: 37px;
+    padding: 0 6px;
+    border-radius: 7px;
+    font-size: 9px;
+  }
+
+  .top-bench-tab svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .top-bench-profile {
+    min-height: 37px;
+    max-width: 140px;
+    padding: 0 7px;
+  }
+
+  .top-bench-profile-icon {
+    width: 25px;
+    height: 25px;
+  }
+
+  .top-bench-logout,
+  .top-bench .top-bench-theme-trigger {
+    width: 37px;
+    min-width: 37px;
+    height: 37px;
+    min-height: 37px;
+  }
+
+  .main-content {
+    padding: 29px 18px 40px;
+  }
+
+  .hydration-station {
+    margin-top: 9px;
+  }
+
+  .hydration-counter {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    min-height: 0;
+    padding: 0 9px 60px;
+  }
+
+  .hydration-progress {
+    width: min(100%, 520px);
+    margin: 0 auto;
+    padding: 17px 18px;
+  }
+
+  .hydration-station-total {
+    margin-top: 9px;
+    font-size: 29px;
+  }
+
+  .hydration-station-track {
+    margin-top: 15px;
+  }
+
+  .hydration-vessel-display {
+    min-height: 260px;
+    padding-bottom: 14px;
+  }
+
+  .hydration-vessel-display .hydration-vessel {
+    transform: scale(1.08);
+  }
+
+  .hydration-counter::before {
+    bottom: 43px;
+  }
+
+  .hydration-counter::after {
+    height: 43px;
+  }
+
+  .container-shelf {
+    padding: 12px 10px 26px;
+  }
+
+  .container-shelf-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    row-gap: 13px;
+  }
+
+  .container-shelf .container-card,
+  .container-shelf .add-container-card {
+    min-height: 151px;
+  }
+
+  .container-shelf .container-actions {
+    opacity: 1;
+  }
+
+  .container-cabinet-section,
+  .hourly-chart-section {
+    margin-top: 32px;
+  }
+
+  .app-footer {
+    padding: 12px 18px 18px;
+  }
+}
+
+@media (max-width: 430px) {
+  .top-bench-profile-name {
+    display: none;
+  }
+
+  .top-bench-profile {
+    width: 37px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .top-bench-brand-copy span {
+    display: none;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .page-heading-actions {
+    width: 100%;
+  }
+
+  .page-heading-actions .button {
+    flex: 1;
+    padding: 0 9px;
+    font-size: 9px;
+  }
+
+  .hydration-counter {
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .hydration-station-foot {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .section-side-note {
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top-bench-tab,
+  .top-bench-profile,
+  .top-bench-logout,
+  .hydration-station-fill {
+    transition: none;
+  }
+}
