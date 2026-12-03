@@ -329,3 +329,31 @@
 @media (max-width: 700px) {
   .auth-world-changelog .changelog-content { max-height: none; }
 }
+
+
+/* Decorative star field, using the active theme's brand color. */
+.auth-world-stars {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.auth-world-star {
+  position: absolute;
+  display: block;
+  color: var(--color-primary);
+  line-height: 1;
+  text-shadow: 0 0 12px var(--color-primary-glow);
+  animation: auth-star-drift 7s ease-in-out infinite alternate;
+}
+.auth-world-star:nth-child(3n) { animation-delay: -2.4s; }
+.auth-world-star:nth-child(3n + 1) { animation-delay: -4.8s; }
+@keyframes auth-star-drift {
+  from { margin-top: -3px; }
+  to { margin-top: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-world-star { animation: none; }
+}
