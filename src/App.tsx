@@ -4,7 +4,6 @@ import {
   CalendarDays,
   Check,
   LogOut,
-  Settings2,
   UserRound,
 } from 'lucide-react';
 import { clearDemoState, createInitialState, loadState, saveState } from './lib/storage';
@@ -629,7 +628,7 @@ function App() {
     ActivityIcon, historyLastRefresh,
   };
   const profilePageProps: ProfilePageProps = {
-    user: state.user!, isDemoMode, saveProfile, profileName, setProfileName, profileWeight, setProfileWeight,
+    user: state.user!, getInitials, isDemoMode, saveProfile, profileName, setProfileName, profileWeight, setProfileWeight,
     profileHeight, setProfileHeight, profileGoal, setProfileGoal, profileSaved, resetProfile: openProfile,
     profileSaving, calculateProfileGoal,
   };
@@ -643,12 +642,12 @@ function App() {
   }
 
   if (!state.user) {
-    return <AuthPage {...{
-      handleAuth, authMode, authName, setAuthName, authEmail,
-      setAuthEmail, authPassword, setAuthPassword,
-      authError, authNotice, isBusy, setAuthMode, setAuthError, setAuthNotice,
-      handleForgotPassword, handleResetPassword, enterDemo,
-    } as AuthPageProps} />;
+    const authPageProps: AuthPageProps = {
+      handleAuth, handleForgotPassword, handleResetPassword, authMode, authName, setAuthName,
+      authEmail, setAuthEmail, authPassword, setAuthPassword, authError, authNotice, isBusy,
+      setAuthMode, setAuthError, setAuthNotice, enterDemo,
+    };
+    return <AuthPage {...authPageProps} />;
   }
 
   return (
