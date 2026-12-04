@@ -8,7 +8,12 @@ interface ContainerArtworkProps {
 
 export default function ContainerArtwork({ kind }: ContainerArtworkProps) {
   const { config } = useTheme();
-  const customAsset = config.assets.containerIcons?.[kind];
+  const assetName = kind === 'bottle'
+    ? 'containerBottle'
+    : kind === 'cup'
+      ? 'containerCup'
+      : 'containerGlass';
+  const customAsset = config.assets.icons?.[assetName];
   const FallbackIcon: LucideIcon = kind === 'bottle'
     ? config.icons.containerBottle
     : kind === 'cup'
