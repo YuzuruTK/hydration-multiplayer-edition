@@ -1,4 +1,3 @@
-import type { ContainerKind } from '../types';
 import {
   Crown,
   CupSoda,
@@ -52,9 +51,8 @@ export interface CabinetAssets {
 export interface ThemeAssets {
   brand: string;
   watermark: string;
+  /** Optional theme SVG overrides. Container files can live under /assets/themes/<theme>/icons/container-{glass,bottle,cup}.svg; missing entries use the existing Lucide icons. */
   icons?: Partial<Record<ThemeIconName, string>>;
-  /** Optional SVGs stored under /assets/themes/<theme>/containers/{glass,bottle,cup}.svg. Missing entries use the existing themed Lucide icons as the default set. */
-  containerIcons?: Partial<Record<ContainerKind, string>>;
   cabinet: CabinetAssets;
 }
 
