@@ -48,17 +48,18 @@ export default function InventoryPage({
 
                     if (itemIndex === 0) {
                       return (
-                        <TarotCard
-                          key="add-container"
-                          className="container-card container-tarot-card container-tarot-add-card"
-                          ariaLabel="Adicionar novo recipiente"
-                          onClick={onCreate}
-                        >
-                          <span className="container-tarot-add-icon">
-                            <Plus size={36} strokeWidth={1.7} />
-                          </span>
-                          <span className="container-tarot-add-label">Adicionar</span>
-                        </TarotCard>
+                        <div key="add-container" className="container-card-slot">
+                          <TarotCard
+                            className="container-card container-tarot-card container-tarot-add-card"
+                            ariaLabel="Adicionar novo recipiente"
+                            onClick={onCreate}
+                          >
+                            <span className="container-tarot-add-icon">
+                              <Plus size={36} strokeWidth={1.7} />
+                            </span>
+                            <span className="container-tarot-add-label">Adicionar</span>
+                          </TarotCard>
+                        </div>
                       );
                     }
 
