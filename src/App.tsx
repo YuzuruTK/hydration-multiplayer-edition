@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Check } from 'lucide-react';
+import { Check, Trash2 } from 'lucide-react';
 import { clearDemoState, createInitialState, loadState, saveState } from './lib/storage';
 import { clearSessionToken, login, logout as apiLogout, registerAccount, restoreSession, loadAccountData, createContainer as apiCreateContainer, updateContainer as apiUpdateContainer, deleteContainer as apiDeleteContainer, createWaterLog, updateWaterLog, deleteWaterLog, updateProfile, requestPasswordReset, resetPassword } from './lib/api';
 import type { RankingEntry, RankingPeriod } from './lib/api';
@@ -11,6 +11,7 @@ import Modal from './components/Modal';
 import GoalInput from './components/GoalInput';
 import ChangelogEntries from './components/ChangelogEntries';
 import HomePage from './pages/HomePage';
+import InventoryPage from './pages/InventoryPage';
 import RankingPage from './pages/RankingPage';
 import { buildDemoRanking } from './pages/ranking/demoRanking';
 import HistoryPage from './pages/HistoryPage';
@@ -26,7 +27,7 @@ import { getDateKey, formatHistoryDate } from './lib/history';
 import { getErrorMessage } from './lib/errors';
 
 
-type MainScreen = 'home' | 'ranking' | 'history' | 'settings' | 'profile';
+type MainScreen = 'home' | 'inventory' | 'ranking' | 'history' | 'settings' | 'profile';
 type ModalType = 'container' | 'goal' | 'log' | 'changelog' | null;
 
 const shortDateFormatter = new Intl.DateTimeFormat('pt-BR', {
@@ -437,6 +438,8 @@ function App() {
         ...current,
         containers: current.containers.filter((container) => container.id !== containerId),
       }));
+      setEditingContainer(null);
+      setModal(null);
     } catch (error) {
       setAppError(getErrorMessage(error));
     }
@@ -502,7 +505,7 @@ function App() {
 
   const homePageProps: HomePageProps = {
     getGreeting, greetingName, openGoalModal, openChangelog, formatMl, totalToday, goal, progress, remaining,
-    themeConfig, ActivityIcon, todayLogs, state, addWater, openEditContainer, removeContainer, openNewContainer,
+    themeConfig, ActivityIcon, todayLogs, state, addWater,
     HomeIcon, openEditLog, deleteLog,
   };
   const rankingPageProps: RankingPageProps = {
@@ -557,6 +560,14 @@ function App() {
         <main className="main-content">
           {appError && <p className="form-error" role="alert">{appError}</p>}
           {screen === 'home' && <HomePage {...homePageProps} />}
+          {screen === 'inventory' && (
+            <InventoryPage
+              containers={state.containers}
+              formatMl={formatMl}
+              onCreate={openNewContainer}
+              onEdit={openEditContainer}
+            />
+          )}
           {screen === 'ranking' && <RankingPage {...rankingPageProps} />}
           {screen === 'history' && <HistoryPage {...historyPageProps} />}
           {screen === 'profile' && <ProfilePage {...profilePageProps} />}
@@ -605,7 +616,21 @@ function App() {
                   </div>
                 </div>
                 <p className="field-hint">Alterar ou excluir um recipiente não modifica os registros anteriores.</p>
-                <div className="modal-actions"><button type="button" className="button button-outline" onClick={() => setModal(null)}>Cancelar</button><button type="submit" className="button button-primary"><Check size={16} /> Salvar recipiente</button></div>
+                <div className="modal-actions container-modal-actions">
+                  {editingContainer && (
+                    <button
+                      type="button"
+                      className="button button-danger"
+                      onClick={() => void removeContainer(editingContainer.id)}
+                    >
+                      <Trash2 size={15} /> Excluir recipiente
+                    </button>
+                  )}
+                  <div className="container-modal-buttons">
+                    <button type="button" className="button button-outline" onClick={() => setModal(null)}>Cancelar</button>
+                    <button type="submit" className="button button-primary"><Check size={16} /> Salvar recipiente</button>
+                  </div>
+                </div>
               </form>
             )}
         </Modal>
