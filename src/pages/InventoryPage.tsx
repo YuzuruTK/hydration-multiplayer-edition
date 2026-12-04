@@ -6,6 +6,7 @@ import ShelfLevel from '../components/cabinet/ShelfLevel';
 import ShelfList from '../components/cabinet/ShelfList';
 import ShelfSurface from '../components/cabinet/ShelfSurface';
 import ContainerTarotCard from '../components/ContainerTarotCard';
+import TarotCard from '../components/TarotCard';
 
 interface InventoryPageProps {
   containers: WaterContainer[];
@@ -47,18 +48,17 @@ export default function InventoryPage({
 
                     if (itemIndex === 0) {
                       return (
-                        <button
+                        <TarotCard
                           key="add-container"
-                          type="button"
                           className="container-card container-tarot-card container-tarot-add-card"
+                          ariaLabel="Adicionar novo recipiente"
                           onClick={onCreate}
-                          aria-label="Adicionar novo recipiente"
                         >
                           <span className="container-tarot-add-icon">
                             <Plus size={36} strokeWidth={1.7} />
                           </span>
                           <span className="container-tarot-add-label">Adicionar</span>
-                        </button>
+                        </TarotCard>
                       );
                     }
 
