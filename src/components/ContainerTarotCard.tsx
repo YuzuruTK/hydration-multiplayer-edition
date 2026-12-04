@@ -23,16 +23,18 @@ export default function ContainerTarotCard({
   const actionLabel = intent === 'use' ? 'Registrar consumo com' : 'Editar';
 
   return (
-    <TarotCard
-      className="container-card container-tarot-card"
-      topMark={String(number).padStart(2, '0')}
-      bottomMark={toRomanNumeral(number)}
-      ariaLabel={actionLabel + ' ' + container.name + ', ' + formatMl(container.amountMl)}
-      title={container.name}
-      onClick={() => onClick(container)}
-    >
-      <ContainerArtwork kind={container.kind} />
-      <span className="container-tarot-capacity">+{formatMl(container.amountMl)}</span>
-    </TarotCard>
+    <div className="container-card-slot">
+      <TarotCard
+        className="container-card container-tarot-card"
+        topMark={String(number).padStart(2, '0')}
+        bottomMark={toRomanNumeral(number)}
+        ariaLabel={actionLabel + ' ' + container.name + ', ' + formatMl(container.amountMl)}
+        title={container.name}
+        onClick={() => onClick(container)}
+      >
+        <ContainerArtwork kind={container.kind} />
+        <span className="container-tarot-capacity">+{formatMl(container.amountMl)}</span>
+      </TarotCard>
+    </div>
   );
 }
