@@ -481,6 +481,7 @@
 }
 
 .container-shelf .container-card.container-tarot-card:hover {
+  transform: translateY(-2px);
   border-color: var(--color-primary);
   background: linear-gradient(155deg, var(--color-surface-raised), var(--color-primary-softer));
   box-shadow:
