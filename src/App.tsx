@@ -506,6 +506,7 @@ function App() {
   const homePageProps: HomePageProps = {
     getGreeting, greetingName, openGoalModal, openChangelog, formatMl, totalToday, goal, progress, remaining,
     themeConfig, ActivityIcon, todayLogs, state, addWater,
+    onOpenInventory: () => setScreen('inventory'),
     HomeIcon, openEditLog, deleteLog,
   };
   const rankingPageProps: RankingPageProps = {
