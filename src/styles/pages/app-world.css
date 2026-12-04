@@ -741,7 +741,7 @@
   }
 }
 
-/* Home is an edge-to-edge workspace; keep the heading aligned with the content above. */
+/* A page containing the cabinet uses the full available width. */
 .main-content:has(.container-cabinet) {
   width: 100%;
   max-width: none;
@@ -749,11 +749,6 @@
   padding-inline: 0;
 }
 
-.main-content:has(.container-cabinet) > .page-heading {
-  width: min(100%, 1320px);
-  margin-inline: auto;
-  padding-inline: clamp(22px, 4vw, 58px);
-}
 
 
 /* Inventory: management lives here; the home shelf only uses the cards. */
@@ -787,16 +782,6 @@
   flex: 1;
 }
 
-.inventory-page-heading {
-  margin-bottom: 25px;
-}
-
-.inventory-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(12px, 2vw, 22px);
-  align-items: stretch;
-}
 
 .home-container-deck {
   margin-top: 8px;
@@ -890,7 +875,6 @@
 }
 
 @media (max-width: 900px) {
-  .inventory-grid,
   .home-container-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
