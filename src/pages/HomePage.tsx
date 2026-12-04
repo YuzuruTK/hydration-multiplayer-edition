@@ -6,7 +6,6 @@ import HydrationCabinet from '../components/cabinet/HydrationCabinet';
 import ShelfLevel from '../components/cabinet/ShelfLevel';
 import ShelfList from '../components/cabinet/ShelfList';
 import ShelfSurface from '../components/cabinet/ShelfSurface';
-import type { ContainerKind } from '../types';
 import type { HomePageProps } from './types';
 import ContainerGrid from './home/ContainerGrid';
 import HydrationStation from './home/HydrationStation';
@@ -26,21 +25,10 @@ export default function HomePage({
   todayLogs,
   state,
   addWater,
-  openEditContainer,
-  removeContainer,
-  openNewContainer,
   HomeIcon,
   openEditLog,
   deleteLog,
 }: HomePageProps) {
-  const getContainerIcon = (kind: ContainerKind) => (
-    kind === 'bottle'
-      ? themeConfig.icons.containerBottle
-      : kind === 'cup'
-        ? themeConfig.icons.containerCup
-        : themeConfig.icons.containerGlass
-  );
-
   return (
     <>
       <div className="page-heading">
@@ -73,11 +61,7 @@ export default function HomePage({
           <ContainerGrid
             containers={state.containers}
             formatMl={formatMl}
-            getIcon={getContainerIcon}
-            onAdd={addWater}
-            onEdit={openEditContainer}
-            onDelete={removeContainer}
-            onCreate={openNewContainer}
+            onUse={addWater}
           />
 
           <ShelfLevel label="Consumo por hora" className="container-shelf-content">
