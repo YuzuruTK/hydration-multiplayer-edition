@@ -337,7 +337,7 @@
     column-gap: var(--cabinet-item-gap);
   }
 
-  .container-shelf-items > .container-card::after {
+  .container-shelf-items > .container-card:not(:last-child)::after {
     top: -11px;
     right: -12px;
     bottom: -32px;
