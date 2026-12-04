@@ -306,7 +306,7 @@
   position: relative;
 }
 
-.container-shelf-items > .container-card::after {
+.container-shelf-items > .container-card:not(:last-child)::after {
   position: absolute;
   z-index: 1;
   top: -13px;
