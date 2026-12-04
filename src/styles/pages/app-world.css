@@ -758,8 +758,32 @@
 
 /* Inventory: management lives here; the home shelf only uses the cards. */
 .inventory-page {
-  width: min(100%, 1220px);
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
+}
+
+.inventory-cabinet {
+  min-height: calc(100vh - 128px);
+}
+
+.inventory-cabinet .container-cabinet-content {
+  display: flex;
+  min-height: inherit;
+  flex-direction: column;
+}
+
+.inventory-cabinet-heading {
+  width: min(100%, 1320px);
+  margin: 0 auto 20px;
+  padding-inline: clamp(22px, 4vw, 58px);
+}
+
+.inventory-cabinet .container-shelf-list {
+  flex: 1;
+}
+
+.inventory-cabinet .container-shelf:last-child {
+  flex: 1;
 }
 
 .inventory-page-heading {
@@ -771,6 +795,70 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(12px, 2vw, 22px);
   align-items: stretch;
+}
+
+.home-container-deck {
+  margin-top: 8px;
+}
+
+.home-container-heading {
+  margin-bottom: 15px;
+}
+
+.home-container-heading .section-side-note {
+  display: inline-block;
+  margin-top: 5px;
+}
+
+.home-container-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 22px);
+  align-items: stretch;
+}
+
+.home-container-empty {
+  display: flex;
+  min-height: 104px;
+  align-items: center;
+  gap: 15px;
+  padding: 18px 20px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 12px;
+  background: var(--color-surface-overlay);
+}
+
+.home-container-empty-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--color-primary-border);
+  border-radius: 11px;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.home-container-empty > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.home-container-empty strong {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.home-container-empty p {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: 10px;
+}
+
+.home-activity-section {
+  margin-top: 34px;
 }
 
 .container-modal-actions {
@@ -801,15 +889,43 @@
 }
 
 @media (max-width: 900px) {
-  .inventory-grid {
+  .inventory-grid,
+  .home-container-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 760px) {
-  .inventory-grid {
+  .inventory-cabinet {
+    min-height: calc(100vh - 154px);
+  }
+
+  .inventory-cabinet .container-cabinet-content {
+    padding: 15px 15px 20px;
+  }
+
+  .inventory-cabinet-heading {
+    padding-inline: 5px;
+  }
+
+  .inventory-grid,
+  .home-container-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
+  }
+
+  .home-container-empty {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    padding: 15px;
+  }
+
+  .home-container-empty > div {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .home-container-empty > .button {
+    margin-left: 59px;
   }
 }
 
