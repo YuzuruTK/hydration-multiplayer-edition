@@ -40,7 +40,7 @@ export default function ContainerGrid({
 
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [containers.length]);
 
   // Fit the entire hand inside the available width and height, including rotated corners.
   const availableWidth = Math.max(bounds.width - 24, 0);
