@@ -26,7 +26,7 @@ export default function ContainerGrid({
             {containers.map((container, index) => {
               const offset = index - center;
               const rotation = Math.max(-10, Math.min(10, offset * 3.5));
-              const lift = Math.abs(offset) * 8;
+              const lift = Math.min(Math.abs(offset) * 5, 12);
               const deckStyle = {
                 '--deck-angle': rotation + 'deg',
                 '--deck-offset-y': lift + 'px',
