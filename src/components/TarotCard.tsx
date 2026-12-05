@@ -38,6 +38,7 @@ export default function TarotCard({
       style={style}
       onClick={onClick}
     >
+      <span className="tarot-card-texture" aria-hidden="true" />
       {topMark !== undefined && (
         <span className="tarot-card-mark tarot-card-mark--top">{topMark}</span>
       )}
