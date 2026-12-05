@@ -443,7 +443,7 @@
     grid-column: 1 / -1;
     grid-row: 2;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
     width: 100%;
   }
@@ -929,4 +929,24 @@
   .container-modal-buttons {
     margin-left: 0;
   }
+}
+
+
+/* Daily activity and long-term history are grouped in the profile. */
+.profile-activity-section,
+.profile-history-section {
+  margin-top: 42px;
+}
+
+.profile-activity-section > .page-heading,
+.profile-history-section > .page-heading {
+  margin-bottom: 18px;
+}
+
+.profile-history-section .history-page > .page-heading {
+  display: none;
+}
+
+.profile-history-section .history-page {
+  margin-top: 0;
 }
