@@ -19,8 +19,8 @@ export default function HomePage({
   onOpenInventory,
 }: HomePageProps) {
   return (
-    <>
-      <div className="page-heading">
+    <div className="home-screen">
+      <div className="page-heading home-screen-heading">
         <div>
           <h1>{getGreeting()}, {greetingName}</h1>
         </div>
@@ -51,7 +51,6 @@ export default function HomePage({
         onUse={addWater}
         onOpenInventory={onOpenInventory}
       />
-
-    </>
+    </div>
   );
 }
