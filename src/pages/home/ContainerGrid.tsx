@@ -44,7 +44,7 @@ export default function ContainerGrid({
 
   // Fit the entire hand inside the available width and height, including rotated corners.
   const availableWidth = Math.max(bounds.width - 24, 0);
-  const availableHeight = Math.max(bounds.height - 28, 0);
+  const availableHeight = Math.max(bounds.height - 42, 0);
   const horizontalCardWidth = availableWidth / (1.24 + Math.max(containers.length - 1, 0) * 0.58);
   const verticalCardWidth = availableHeight / 1.58;
   const cardWidth = bounds.width > 0 && bounds.height > 0
