@@ -1,7 +1,7 @@
-import { CalendarDays, LogOut, Package, Settings2, UserRound } from 'lucide-react';
+import { LogOut, Package, Settings2, UserRound } from 'lucide-react';
 import { useTheme } from '../../theme/ThemeProvider';
 
-type MainScreen = 'home' | 'inventory' | 'ranking' | 'history' | 'settings' | 'profile';
+type MainScreen = 'home' | 'inventory' | 'ranking' | 'settings' | 'profile';
 
 interface TopBenchProps {
   screen: MainScreen;
@@ -60,15 +60,6 @@ export default function TopBench({
           >
             <RankingIcon size={17} strokeWidth={config.iconStrokeWidth} />
             <span>Ranking</span>
-          </button>
-          <button
-            type="button"
-            className={screen === 'history' ? 'top-bench-tab active' : 'top-bench-tab'}
-            aria-current={screen === 'history' ? 'page' : undefined}
-            onClick={() => onNavigate('history')}
-          >
-            <CalendarDays size={17} strokeWidth={config.iconStrokeWidth} />
-            <span>Histórico</span>
           </button>
           <button
             type="button"
