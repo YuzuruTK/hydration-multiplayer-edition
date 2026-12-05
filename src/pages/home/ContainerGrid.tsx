@@ -1,4 +1,5 @@
 import { PackageOpen } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import type { WaterContainer } from '../../types';
 import ContainerTarotCard from '../../components/ContainerTarotCard';
 
@@ -15,27 +16,36 @@ export default function ContainerGrid({
   onUse,
   onOpenInventory,
 }: ContainerGridProps) {
-  return (
-    <section className="home-container-deck" aria-labelledby="home-containers-title">
-      <div className="section-heading home-container-heading">
-        <div>
-          <h2 id="home-containers-title">Seus recipientes</h2>
-          <span className="section-side-note">Escolha uma carta para registrar água</span>
-        </div>
-      </div>
+  const center = (containers.length - 1) / 2;
 
+  return (
+    <section className="home-container-deck" aria-label="Deck de recipientes">
       {containers.length > 0 ? (
-        <div className="home-container-grid" aria-label="Recipientes disponíveis">
-          {containers.map((container, index) => (
-            <ContainerTarotCard
-              key={container.id}
-              container={container}
-              number={index + 1}
-              formatMl={formatMl}
-              intent="use"
-              onClick={onUse}
-            />
-          ))}
+        <div className="home-container-grid" aria-label="Escolha um recipiente para registrar água">
+          <div className="home-container-hand">
+            {containers.map((container, index) => {
+              const offset = index - center;
+              const rotation = Math.max(-10, Math.min(10, offset * 3.5));
+              const lift = Math.abs(offset) * 8;
+              const deckStyle = {
+                '--deck-angle': rotation + 'deg',
+                '--deck-offset-y': lift + 'px',
+                zIndex: containers.length - Math.round(Math.abs(offset) * 2),
+              } as CSSProperties;
+
+              return (
+                <ContainerTarotCard
+                  key={container.id}
+                  container={container}
+                  number={index + 1}
+                  formatMl={formatMl}
+                  intent="use"
+                  onClick={onUse}
+                  style={deckStyle}
+                />
+              );
+            })}
+          </div>
         </div>
       ) : (
         <div className="home-container-empty">
