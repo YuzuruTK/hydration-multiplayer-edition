@@ -332,9 +332,6 @@
   .auth-theme-arrow { width: 34px; height: 34px; }
   .auth-theme-stage { overflow: hidden; }
   .auth-theme-option { margin-left: 0; }
-  .auth-theme-roman { font-size: 16px; }
-  .auth-theme-roman--top { right: 15px; }
-  .auth-theme-roman--bottom { left: 15px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .auth-theme-overlay, .auth-theme-modal { animation: none; }
