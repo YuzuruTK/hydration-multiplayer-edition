@@ -1067,7 +1067,7 @@
 .home-container-grid {
   display: block;
   width: 100%;
-  height: clamp(205px, 27vh, 270px);
+  height: clamp(220px, 30vh, 290px);
   min-height: 0;
   overflow-x: auto;
   overflow-y: hidden;
@@ -1294,7 +1294,7 @@
   }
 
   .home-container-grid {
-    height: 145px;
+    height: 155px;
   }
 
   .home-container-hand .container-card-slot {
