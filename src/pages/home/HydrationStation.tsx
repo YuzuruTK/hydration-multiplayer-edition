@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react';
-import WaterGlass from '../../components/WaterGlass';
+import ArcaneSpring from '../../components/ArcaneSpring';
 import type { ThemeConfig } from '../../theme/themeConfig';
 
 interface HydrationStationProps {
@@ -19,7 +19,6 @@ export default function HydrationStation({
   formatMl,
   themeConfig,
 }: HydrationStationProps) {
-  const ActivityIcon = themeConfig.icons.activity;
   const progressValue = Math.min(Math.max(progress, 0), 100);
 
   return (
@@ -32,7 +31,6 @@ export default function HydrationStation({
           </span>
           <strong className="hydration-station-total">{formatMl(totalToday)}</strong>
           <span className="hydration-station-goal">de {formatMl(goal)} da meta diária</span>
-
           <div
             className="hydration-station-track"
             role="progressbar"
@@ -43,12 +41,10 @@ export default function HydrationStation({
           >
             <span className="hydration-station-fill" style={{ width: progressValue + '%' }} />
           </div>
-
           <div className="hydration-station-foot">
             <strong>{Math.round(progress)}% concluído</strong>
             <span>{remaining > 0 ? formatMl(remaining) + ' restantes' : 'Meta alcançada!'}</span>
           </div>
-
           {totalToday >= goal && (
             <div className="goal-reached">
               <Check size={15} />
@@ -56,18 +52,7 @@ export default function HydrationStation({
             </div>
           )}
         </div>
-
-        <div className="hydration-vessel-display">
-          <div className="hydration-vessel-halo halo-one" aria-hidden="true" />
-          <div className="hydration-vessel-halo halo-two" aria-hidden="true" />
-          <span className="hydration-vessel-sparkle sparkle-one" aria-hidden="true">✦</span>
-          <span className="hydration-vessel-sparkle sparkle-two" aria-hidden="true">✧</span>
-          <WaterGlass progress={progress} consumedMl={totalToday} goalMl={goal} />
-          <div className="glass-label">
-            <ActivityIcon size={14} strokeWidth={themeConfig.iconStrokeWidth} />
-            cada gole conta
-          </div>
-        </div>
+        <ArcaneSpring progress={progressValue} themeName={themeConfig.name} />
       </div>
     </section>
   );

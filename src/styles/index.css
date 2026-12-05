@@ -4,6 +4,7 @@
 @import './base.css';
 @import './pages/auth.css';
 @import './pages/app-world.css';
+@import './pages/arcane-spring.css';
 
 @import './components/cabinet.css';
 @import './components/tarot-card.css';
