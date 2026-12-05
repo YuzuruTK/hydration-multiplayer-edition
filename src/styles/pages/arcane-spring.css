@@ -1,0 +1,244 @@
+.hydration-station {
+  margin: 0;
+}
+
+.hydration-counter {
+  display: grid;
+  grid-template-columns: minmax(250px, .72fr) minmax(0, 1.28fr);
+  align-items: center;
+  gap: clamp(18px, 3vw, 42px);
+  min-height: 390px;
+  padding: 8px 0 24px;
+}
+
+.hydration-progress {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 360px);
+  padding: 20px 22px;
+  border: 1px solid var(--color-border);
+  border-radius: 13px;
+  background: var(--color-surface-overlay);
+  box-shadow: 0 9px 24px var(--color-shadow-overlay);
+  backdrop-filter: blur(12px);
+}
+
+.hydration-station-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-muted);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .13em;
+}
+
+.hydration-station-total {
+  display: block;
+  margin-top: 13px;
+  color: var(--color-primary);
+  font-size: clamp(28px, 3.1vw, 39px);
+  font-weight: 850;
+  letter-spacing: -.055em;
+  line-height: 1.1;
+}
+
+.hydration-station-goal {
+  display: block;
+  margin-top: 5px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.hydration-station-track {
+  width: 100%;
+  height: 10px;
+  margin-top: 21px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 999px;
+  background: var(--color-progress-track);
+}
+
+.hydration-station-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-success));
+  transition: width .65s cubic-bezier(.2, .8, .2, 1);
+}
+
+.hydration-station-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 9px;
+  color: var(--color-text-muted);
+  font-size: 9px;
+}
+
+.hydration-station-foot strong {
+  color: var(--color-primary);
+  font-size: 10px;
+}
+
+.goal-reached {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 13px;
+  color: var(--color-success);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.arcane-spring {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.arcane-spring-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.arcane-circle {
+  transform-origin: 450px 142px;
+  filter: drop-shadow(0 0 calc(3px + var(--progress-glow, 0) * 10px) var(--color-primary-glow));
+  transition: opacity .5s ease, filter .5s ease;
+}
+
+.arcane-circle-glow {
+  fill: var(--color-primary-glow-soft);
+  filter: blur(9px);
+  transition: opacity .5s ease;
+}
+
+.arcane-line,
+.arcane-runes {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+}
+
+.arcane-line-inner { stroke-width: 1.1; opacity: .85; }
+.arcane-line-faint { stroke-width: .8; opacity: .5; }
+.arcane-runes { fill: var(--color-primary); stroke-width: .8; }
+.arcane-core { fill: var(--color-primary-soft); stroke: var(--color-primary); stroke-width: 1.5; }
+.arcane-core-dot { fill: var(--color-primary); }
+
+.arcane-spring-stars {
+  fill: var(--color-primary);
+  color: var(--color-primary);
+  transition: opacity .5s ease;
+}
+
+.arcane-source-rock {
+  fill: var(--color-surface-raised);
+  stroke: var(--color-border-strong);
+  stroke-width: 2;
+}
+
+.arcane-source-water {
+  fill: var(--color-water-mid);
+  stroke: var(--color-primary);
+  stroke-width: 1.5;
+}
+
+.arcane-source-halo {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 7;
+  opacity: .7;
+}
+
+.arcane-source-spark { fill: var(--color-primary); }
+
+.arcane-channel-bed {
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-width: 19;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.arcane-channel-flow {
+  fill: none;
+  stroke: url(#arcane-channel);
+  stroke: var(--color-water-mid);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .85;
+}
+
+.arcane-channel-highlight {
+  fill: none;
+  stroke: var(--color-water-start);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: .8;
+}
+
+.arcane-basin-outline {
+  fill: var(--color-surface-overlay);
+  stroke: var(--color-border-strong);
+  stroke-width: 3;
+}
+
+.arcane-basin-water {
+  opacity: .94;
+  transition: y .7s cubic-bezier(.2, .8, .2, 1), height .7s cubic-bezier(.2, .8, .2, 1);
+}
+
+.arcane-water-surface {
+  fill: none;
+  stroke: var(--color-water-start);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.arcane-water-ripple {
+  fill: none;
+  stroke: var(--color-water-start);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: .55;
+}
+
+.arcane-water-shimmer { fill: var(--color-surface-raised); }
+.arcane-basin-rim { fill: none; stroke: var(--color-primary); stroke-width: 2; opacity: .8; }
+.arcane-basin-base { fill: none; stroke: var(--color-border-strong); stroke-width: 2; }
+
+@media (max-width: 760px) {
+  .hydration-counter {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+    min-height: 0;
+    padding: 0 0 22px;
+  }
+
+  .hydration-progress {
+    width: min(100%, 520px);
+    margin: 0 auto;
+    padding: 17px 18px;
+  }
+
+  .hydration-station-total { margin-top: 9px; font-size: 29px; }
+  .hydration-station-track { margin-top: 15px; }
+  .arcane-spring { width: min(100%, 720px); margin: 0 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcane-circle,
+  .arcane-circle-glow,
+  .arcane-spring-stars,
+  .arcane-basin-water { transition: none; }
+}
