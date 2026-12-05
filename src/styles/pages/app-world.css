@@ -1065,6 +1065,7 @@
 }
 
 .home-container-grid {
+  display: block;
   width: 100%;
   height: clamp(205px, 27vh, 270px);
   min-height: 0;
@@ -1220,7 +1221,7 @@
   }
 
   .home-container-hand {
-    justify-content: flex-start;
+    justify-content: center;
     padding: 0 38px 7px;
   }
 
