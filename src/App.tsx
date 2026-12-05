@@ -27,7 +27,7 @@ import { getDateKey, formatHistoryDate } from './lib/history';
 import { getErrorMessage } from './lib/errors';
 
 
-type MainScreen = 'home' | 'inventory' | 'ranking' | 'history' | 'settings' | 'profile';
+type MainScreen = 'home' | 'inventory' | 'ranking' | 'settings' | 'profile';
 type ModalType = 'container' | 'goal' | 'log' | 'changelog' | null;
 
 const shortDateFormatter = new Intl.DateTimeFormat('pt-BR', {
@@ -164,7 +164,7 @@ function App() {
   });
   const { entries: rankingEntries, currentUser: currentUserRanking, loading: rankingLoading, error: rankingError, lastRefresh } = rankingData;
   const historyDataState = useHistoryData({
-    userId: state.user?.id, isDemoMode, enabled: screen === 'history',
+    userId: state.user?.id, isDemoMode, enabled: screen === 'profile',
     logs: state.logs, goalMl: state.goalMl, dayCount: historyDayCount, refreshVersion: historyRefreshVersion,
   });
   const { data: historyData, loading: historyLoading, error: historyError, lastRefresh: historyLastRefresh } = historyDataState;
@@ -505,9 +505,8 @@ function App() {
 
   const homePageProps: HomePageProps = {
     getGreeting, greetingName, openGoalModal, openChangelog, formatMl, totalToday, goal, progress, remaining,
-    themeConfig, ActivityIcon, todayLogs, state, addWater,
+    themeConfig, state, addWater,
     onOpenInventory: () => setScreen('inventory'),
-    HomeIcon, openEditLog, deleteLog,
   };
   const rankingPageProps: RankingPageProps = {
     refreshRanking, isDemoMode, refreshing, rankingLoading, rankingPeriod, setRankingPeriod, today,
@@ -527,6 +526,7 @@ function App() {
     profileGoal: profileForm.profileGoal, setProfileGoal: profileForm.setProfileGoal,
     profileSaved: profileForm.profileSaved, resetProfile: profileForm.reset,
     profileSaving: profileForm.profileSaving, calculateProfileGoal: profileForm.calculateProfileGoal,
+    todayLogs, ActivityIcon, HomeIcon, formatMl, themeConfig, openEditLog, deleteLog, historyPageProps,
   };
 
   if (isInitializing) {
@@ -570,7 +570,6 @@ function App() {
             />
           )}
           {screen === 'ranking' && <RankingPage {...rankingPageProps} />}
-          {screen === 'history' && <HistoryPage {...historyPageProps} />}
           {screen === 'profile' && <ProfilePage {...profilePageProps} />}
           {screen === 'settings' && <SettingsPage openGoalModal={openGoalModal} openChangelog={openChangelog} />}
         </main>
