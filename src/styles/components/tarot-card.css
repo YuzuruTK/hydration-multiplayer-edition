@@ -216,11 +216,6 @@
   position: relative;
   width: 100%;
   min-width: 0;
-  height: 100%;
-}
-
-.container-card-slot > .tarot-card {
-  height: 100%;
 }
 
 @media (max-width: 760px) {
