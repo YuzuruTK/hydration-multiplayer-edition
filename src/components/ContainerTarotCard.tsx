@@ -26,7 +26,7 @@ export default function ContainerTarotCard({
     <div className="container-card-slot">
       <TarotCard
         className="container-card container-tarot-card"
-        topMark={String(number).padStart(2, '0')}
+        topMark={toRomanNumeral(number)}
         bottomMark={toRomanNumeral(number)}
         ariaLabel={actionLabel + ' ' + container.name + ', ' + formatMl(container.amountMl)}
         title={container.name}
