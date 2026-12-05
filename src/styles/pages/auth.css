@@ -324,10 +324,6 @@
   .auth-theme-trigger { align-self: flex-end; margin-bottom: 12px; }
   .auth-theme-modal { width: 100%; padding: 12px 26px; }
   .auth-theme-coverflow, .auth-theme-stage { min-height: 300px; height: 300px; }
-  .auth-theme-option { width: 174px; height: 252px; padding: 28px 8px; }
-  .auth-theme-vessel { height: 154px; }
-  .auth-theme-vessel .water-glass-wrap { width: 94px; height: 141px; }
-  .auth-theme-option-name { font-size: 10px; }
   .auth-theme-arrow { width: 34px; height: 34px; }
   .auth-theme-stage { overflow: hidden; }
   .auth-theme-option { margin-left: 0; }
