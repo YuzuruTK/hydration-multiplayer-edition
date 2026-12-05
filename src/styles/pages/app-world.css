@@ -950,3 +950,369 @@
 .profile-history-section .history-page {
   margin-top: 0;
 }
+
+
+/* Home battle layout: fixed viewport, hydration stage above a hand of cards. */
+.app-main:has(.main-content-home) {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app-main:has(.main-content-home) .top-bench {
+  flex: 0 0 auto;
+}
+
+.app-main:has(.main-content-home) .app-footer {
+  display: none;
+}
+
+.main-content-home {
+  display: flex;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 18px clamp(20px, 4vw, 58px) 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.home-screen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(8px, 1.5vh, 16px);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.home-screen-heading {
+  align-items: center;
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.home-screen .hydration-station {
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.home-screen .hydration-counter {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(250px, 1.08fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 78px);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 8px clamp(18px, 5vw, 72px) 10px;
+}
+
+.home-screen .hydration-progress {
+  width: min(100%, 430px);
+  margin: 0 auto;
+  padding: clamp(16px, 2.2vw, 25px);
+}
+
+.home-screen .hydration-station-total {
+  font-size: clamp(30px, 3.5vw, 46px);
+}
+
+.home-screen .hydration-vessel-display {
+  height: 100%;
+  min-height: 0;
+  justify-content: center;
+  padding: 0;
+}
+
+.home-screen .hydration-vessel-display .hydration-vessel {
+  transform: scale(1.48);
+  transform-origin: center center;
+}
+
+.home-screen .hydration-vessel-halo {
+  bottom: auto;
+  width: 290px;
+  height: 290px;
+}
+
+.home-screen .hydration-vessel-halo.halo-two {
+  width: 230px;
+  height: 230px;
+}
+
+.home-screen .hydration-vessel-sparkle.sparkle-one {
+  top: 15%;
+}
+
+.home-screen .hydration-vessel-sparkle.sparkle-two {
+  top: 36%;
+}
+
+.home-screen .hydration-vessel-display .glass-label {
+  margin-top: 10px;
+}
+
+.home-container-deck {
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 8px;
+}
+
+.home-container-grid {
+  width: 100%;
+  height: clamp(205px, 27vh, 270px);
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 8px 8px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primary-muted) transparent;
+}
+
+.home-container-hand {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: max-content;
+  min-width: 100%;
+  height: 100%;
+  padding: 0 clamp(42px, 5vw, 72px) 8px;
+}
+
+.home-container-hand .container-card-slot {
+  width: clamp(112px, min(15vw, 18vh), 170px);
+  flex: 0 0 auto;
+  margin-left: clamp(-82px, -6.2vw, -48px);
+  position: relative;
+  transform: translateY(var(--deck-offset-y, 0)) rotate(var(--deck-angle, 0deg));
+  transform-origin: center 85%;
+  transition: transform .24s cubic-bezier(.2, .75, .25, 1), filter .24s ease;
+}
+
+.home-container-hand .container-card-slot:first-child {
+  margin-left: 0;
+}
+
+.home-container-hand .container-card-slot:hover,
+.home-container-hand .container-card-slot:focus-within {
+  z-index: 100 !important;
+  transform: translateY(-18px) rotate(0deg);
+  filter: brightness(1.06);
+}
+
+.home-container-hand .container-tarot-card {
+  width: 100%;
+}
+
+.home-container-empty {
+  width: min(100%, 680px);
+  margin: 0 auto 12px;
+}
+
+@media (max-width: 760px) {
+  .main-content-home {
+    padding: 12px 12px 0;
+  }
+
+  .home-screen {
+    gap: 4px;
+  }
+
+  .home-screen-heading {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+  }
+
+  .home-screen-heading h1 {
+    font-size: clamp(17px, 5vw, 22px);
+  }
+
+  .home-screen-heading .page-heading-actions {
+    width: auto;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+
+  .home-screen-heading .page-heading-actions .button {
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 8px;
+  }
+
+  .home-screen .hydration-counter {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0;
+    padding: 4px 6px 0;
+  }
+
+  .home-screen .hydration-progress {
+    width: min(100%, 500px);
+    padding: 11px 15px;
+  }
+
+  .home-screen .hydration-station-kicker {
+    font-size: 8px;
+  }
+
+  .home-screen .hydration-station-total {
+    margin-top: 5px;
+    font-size: 27px;
+  }
+
+  .home-screen .hydration-station-goal {
+    margin-top: 2px;
+    font-size: 9px;
+  }
+
+  .home-screen .hydration-station-track {
+    height: 8px;
+    margin-top: 10px;
+  }
+
+  .home-screen .hydration-station-foot {
+    margin-top: 5px;
+    font-size: 8px;
+  }
+
+  .home-screen .hydration-station-foot strong {
+    font-size: 9px;
+  }
+
+  .home-screen .hydration-vessel-display {
+    min-height: 0;
+  }
+
+  .home-screen .hydration-vessel-display .hydration-vessel {
+    transform: scale(1.12);
+  }
+
+  .home-screen .hydration-vessel-halo {
+    width: 210px;
+    height: 210px;
+  }
+
+  .home-screen .hydration-vessel-halo.halo-two {
+    width: 168px;
+    height: 168px;
+  }
+
+  .home-screen .hydration-vessel-display .glass-label {
+    margin-top: 0;
+    font-size: 9px;
+  }
+
+  .home-container-deck {
+    padding-bottom: 4px;
+  }
+
+  .home-container-grid {
+    height: clamp(164px, 25vh, 205px);
+    padding: 5px 0 8px;
+  }
+
+  .home-container-hand {
+    justify-content: flex-start;
+    padding: 0 38px 7px;
+  }
+
+  .home-container-hand .container-card-slot {
+    width: clamp(100px, min(29vw, 16vh), 126px);
+    margin-left: clamp(-54px, -13vw, -44px);
+  }
+
+  .home-container-hand .container-card-slot:first-child {
+    margin-left: 0;
+  }
+
+  .home-container-hand .container-card-slot:hover,
+  .home-container-hand .container-card-slot:focus-within {
+    transform: translateY(-12px) rotate(0deg);
+  }
+
+  .home-container-hand .container-tarot-card {
+    gap: 8px;
+    padding: 22px 9px 19px;
+  }
+
+  .home-container-hand .container-tarot-artwork {
+    width: 58px;
+    height: 58px;
+  }
+
+  .home-container-hand .container-tarot-capacity {
+    font-size: 11px;
+  }
+}
+
+@media (max-height: 720px) and (min-width: 761px) {
+  .main-content-home {
+    padding-top: 10px;
+  }
+
+  .home-screen {
+    gap: 4px;
+  }
+
+  .home-screen .hydration-vessel-display .hydration-vessel {
+    transform: scale(1.12);
+  }
+
+  .home-screen .hydration-progress {
+    padding: 14px 18px;
+  }
+
+  .home-container-grid {
+    height: 190px;
+  }
+
+  .home-container-hand .container-card-slot {
+    width: clamp(112px, min(12vw, 16vh), 150px);
+  }
+}
+
+@media (max-height: 720px) and (max-width: 760px) {
+  .main-content-home {
+    padding-top: 6px;
+  }
+
+  .home-screen .hydration-station-total {
+    font-size: 23px;
+  }
+
+  .home-screen .hydration-vessel-display .hydration-vessel {
+    transform: scale(.88);
+  }
+
+  .home-container-grid {
+    height: 145px;
+  }
+
+  .home-container-hand .container-card-slot {
+    width: 100px;
+  }
+
+  .home-container-hand .container-tarot-card {
+    gap: 5px;
+    padding: 18px 7px 15px;
+  }
+
+  .home-container-hand .container-tarot-artwork {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-container-hand .container-card-slot {
+    transition: none;
+  }
+}
