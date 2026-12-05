@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { WaterContainer } from '../types';
 import ContainerArtwork from './ContainerArtwork';
 import TarotCard from './TarotCard';
@@ -11,6 +12,7 @@ interface ContainerTarotCardProps {
   formatMl: (amount: number) => string;
   intent: ContainerCardIntent;
   onClick: (container: WaterContainer) => void;
+  style?: CSSProperties;
 }
 
 export default function ContainerTarotCard({
@@ -19,11 +21,12 @@ export default function ContainerTarotCard({
   formatMl,
   intent,
   onClick,
+  style,
 }: ContainerTarotCardProps) {
   const actionLabel = intent === 'use' ? 'Registrar consumo com' : 'Editar';
 
   return (
-    <div className="container-card-slot">
+    <div className="container-card-slot" style={style}>
       <TarotCard
         className="container-card container-tarot-card"
         topMark={toRomanNumeral(number)}
