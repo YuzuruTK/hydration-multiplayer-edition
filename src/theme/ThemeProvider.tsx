@@ -36,6 +36,7 @@ export function ThemeProvider({ children }: PropsWithChildren) {
     root.style.colorScheme = config.colorScheme;
     root.style.setProperty('--theme-brand-asset', `url("${config.assets.brand}")`);
     root.style.setProperty('--theme-watermark-asset', `url("${config.assets.watermark}")`);
+    root.style.setProperty('--theme-card-texture-asset', `url("${config.assets.cardTexture}")`);
     root.style.setProperty('--theme-cabinet-frame-asset', `url("${config.assets.cabinet.frame}")`);
     root.style.setProperty('--theme-cabinet-shelf-asset', `url("${config.assets.cabinet.shelfSurface}")`);
     root.style.setProperty(
