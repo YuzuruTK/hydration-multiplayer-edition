@@ -1,4 +1,9 @@
 @import './tokens.css';
 @import './themes.css';
+@import './tokens/cabinet.css';
 @import './base.css';
 @import './pages/auth.css';
+@import './pages/app-world.css';
+
+@import './components/cabinet.css';
+@import './components/tarot-card.css';
