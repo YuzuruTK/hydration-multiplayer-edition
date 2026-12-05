@@ -209,7 +209,7 @@
   content: '';
 }
 
-.container-shelf .container-card {
+.container-shelf .container-card:not(.tarot-card) {
   position: relative;
   z-index: 1;
   min-width: 0;
@@ -221,7 +221,7 @@
   transition: background var(--duration-fast);
 }
 
-.container-shelf .container-card:hover {
+.container-shelf .container-card:not(.tarot-card):hover {
   transform: none;
   border-color: transparent;
   background: var(--color-primary-softer);
@@ -279,7 +279,7 @@
     row-gap: 13px;
   }
 
-  .container-shelf .container-card,
+  .container-shelf .container-card:not(.tarot-card),
   .container-shelf .add-container-card {
     min-height: 151px;
   }
@@ -302,11 +302,11 @@
   column-gap: var(--cabinet-item-gap);
 }
 
-.container-shelf-items > .container-card {
+.container-shelf-items > .container-card-slot {
   position: relative;
 }
 
-.container-shelf-items > .container-card:not(:last-child)::after {
+.container-shelf-items > .container-card-slot:not(:last-child)::after {
   position: absolute;
   z-index: 1;
   top: -13px;
@@ -327,7 +327,7 @@
   content: '';
 }
 
-.container-shelf-items > .container-card:nth-child(4n)::after {
+.container-shelf-items > .container-card-slot:nth-child(4n)::after {
   display: none;
 }
 
@@ -344,7 +344,7 @@
     display: block;
   }
 
-  .container-shelf-items > .container-card:nth-child(2n)::after {
+  .container-shelf-items > .container-card-slot:nth-child(2n)::after {
     display: none;
   }
 }
