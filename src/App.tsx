@@ -14,7 +14,6 @@ import HomePage from './pages/HomePage';
 import InventoryPage from './pages/InventoryPage';
 import RankingPage from './pages/RankingPage';
 import { buildDemoRanking } from './pages/ranking/demoRanking';
-import HistoryPage from './pages/HistoryPage';
 import ProfilePage from './pages/ProfilePage';
 import SettingsPage from './pages/SettingsPage';
 import AuthPage from './pages/AuthPage';
