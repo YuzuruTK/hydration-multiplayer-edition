@@ -557,7 +557,7 @@ function App() {
           onLogout={logout}
         />
 
-        <main className="main-content">
+        <main className={screen === 'home' ? 'main-content main-content-home' : 'main-content'}>
           {appError && <p className="form-error" role="alert">{appError}</p>}
           {screen === 'home' && <HomePage {...homePageProps} />}
           {screen === 'inventory' && (
