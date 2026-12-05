@@ -170,8 +170,8 @@
   position: relative;
   z-index: 1;
   display: grid;
-  width: 66px;
-  height: 66px;
+  width: 88px;
+  height: 88px;
   flex: 0 0 auto;
   place-items: center;
   color: var(--color-primary);
@@ -212,8 +212,8 @@
   position: relative;
   z-index: 1;
   display: grid;
-  width: 66px;
-  height: 66px;
+  width: 72px;
+  height: 72px;
   place-items: center;
   border: 1px solid var(--color-primary-border);
   border-radius: 50%;
@@ -274,10 +274,14 @@
     padding: 26px 12px 23px;
   }
 
-  .container-tarot-artwork,
+  .container-tarot-artwork {
+    width: 74px;
+    height: 74px;
+  }
+
   .container-tarot-add-icon {
-    width: 58px;
-    height: 58px;
+    width: 64px;
+    height: 64px;
   }
 
   .container-tarot-capacity {
