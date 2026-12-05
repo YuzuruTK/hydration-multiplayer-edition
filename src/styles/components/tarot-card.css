@@ -129,10 +129,11 @@
   white-space: nowrap;
 }
 
-/* Container cards reuse the same shell with a more compact portrait ratio. */
+/* Container cards use the same portrait proportions as the theme tarot cards. */
 .container-tarot-card {
-  height: clamp(205px, 20vw, 250px);
-  min-height: 205px;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 220 / 310;
   gap: 13px;
   padding: 29px 16px 25px;
   color: var(--color-text);
@@ -251,7 +252,7 @@
   }
 
   .container-tarot-card {
-    min-height: 205px;
+    min-height: 0;
     gap: 11px;
     padding: 26px 12px 23px;
   }
