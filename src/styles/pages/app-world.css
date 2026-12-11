@@ -1068,7 +1068,7 @@
   position: relative;
   display: block;
   width: 100%;
-  height: clamp(220px, 30vh, 290px);
+  height: clamp(260px, 38vh, 360px);
   min-height: 0;
   overflow: visible;
   padding: 0;
@@ -1207,7 +1207,7 @@
   }
 
   .home-container-grid {
-    height: clamp(164px, 25vh, 205px);
+    height: clamp(190px, 30vh, 250px);
   }
 
   .home-container-hand .container-tarot-card {
@@ -1216,8 +1216,8 @@
   }
 
   .home-container-hand .container-tarot-artwork {
-    width: 58px;
-    height: 58px;
+    width: 68px;
+    height: 68px;
   }
 
   .home-container-hand .container-tarot-capacity {
@@ -1243,7 +1243,7 @@
   }
 
   .home-container-grid {
-    height: 190px;
+    height: 230px;
   }
 }
 
@@ -1261,7 +1261,7 @@
   }
 
   .home-container-grid {
-    height: 155px;
+    height: 180px;
   }
 
   .home-container-hand .container-tarot-card {
@@ -1270,8 +1270,8 @@
   }
 
   .home-container-hand .container-tarot-artwork {
-    width: 48px;
-    height: 48px;
+    width: 56px;
+    height: 56px;
   }
 }
 
