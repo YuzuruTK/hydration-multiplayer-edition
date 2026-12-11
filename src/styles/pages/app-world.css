@@ -1070,7 +1070,7 @@
   width: 100%;
   height: clamp(320px, 46vh, 440px);
   min-height: 0;
-  overflow: visible;
+  overflow: hidden;
   padding: 0;
 }
 
@@ -1079,11 +1079,8 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-}
-
-/* The lower edge intentionally lets 7% of the cards sit below the viewport. */
-.home-container-hand {
-  transform: translateY(7%);
+  /* Move the cards down inside this clipped deck window, not the page. */
+  transform: translateY(12%);
 }
 
 .home-container-hand .container-card-slot {
