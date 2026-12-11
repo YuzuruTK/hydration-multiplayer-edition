@@ -1,0 +1,1284 @@
+/* The authenticated app uses the same theme identity and Hydra watermark as Login. */
+.app-shell {
+  display: block;
+  position: relative;
+  min-height: 100vh;
+  isolation: isolate;
+  overflow-x: clip;
+  background:
+    radial-gradient(ellipse at 50% 42%, var(--color-primary-glow-soft), transparent 65%),
+    linear-gradient(145deg, var(--color-surface-soft), var(--color-background));
+}
+
+.app-watermark {
+  position: fixed;
+  z-index: -1;
+  inset: -7%;
+  pointer-events: none;
+  background: var(--color-primary);
+  opacity: .075;
+  -webkit-mask: var(--theme-watermark-asset, var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg'))) center / min(90%, 900px) auto no-repeat;
+  mask: var(--theme-watermark-asset, var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg'))) center / min(90%, 900px) auto no-repeat;
+}
+
+.app-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+}
+
+.top-bench {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  width: 100%;
+  padding: 0 clamp(18px, 4vw, 58px);
+  border-bottom: 1px solid var(--color-border-strong);
+  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+  box-shadow: 0 8px 22px var(--color-shadow-overlay);
+  backdrop-filter: blur(16px);
+}
+
+.top-bench-inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(14px, 2.2vw, 34px);
+  width: min(100%, 1320px);
+  min-height: 84px;
+  margin: 0 auto;
+}
+
+.top-bench-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: max-content;
+  color: var(--color-text);
+}
+
+.top-bench-brand-symbol {
+  display: block;
+  width: 41px;
+  height: 41px;
+  flex: 0 0 auto;
+  background: var(--color-primary);
+  -webkit-mask: var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg')) center / contain no-repeat;
+  mask: var(--theme-brand-asset, url('/assets/themes/shared/hydra-mark.svg')) center / contain no-repeat;
+}
+
+.top-bench-brand-copy strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: -.04em;
+  line-height: 1.1;
+}
+
+.top-bench-brand-copy span {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-text-muted);
+  font-size: 9px;
+  letter-spacing: .025em;
+}
+
+.top-bench-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(5px, 1vw, 12px);
+  min-width: 0;
+}
+
+.top-bench-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 clamp(11px, 1.5vw, 19px);
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--color-text-secondary);
+  background: transparent;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+  transition: color var(--duration-fast), background var(--duration-fast), border-color var(--duration-fast), transform var(--duration-fast);
+}
+
+.top-bench-tab:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-softer);
+  transform: translateY(-1px);
+}
+
+.top-bench-tab.active {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary-border);
+  box-shadow: inset 0 -3px var(--color-primary);
+}
+
+.top-bench-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.top-bench .top-bench-theme-trigger {
+  min-height: 39px;
+  margin: 0;
+  padding: 0 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  color: var(--color-text-secondary);
+  background: var(--color-surface-soft);
+  font-size: 10px;
+  box-shadow: none;
+}
+
+.top-bench .top-bench-theme-trigger:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary-border);
+}
+
+.top-bench-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  max-width: 180px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--color-text-secondary);
+  background: transparent;
+  font-size: 10px;
+  font-weight: 700;
+  transition: color var(--duration-fast), background var(--duration-fast), border-color var(--duration-fast);
+}
+
+.top-bench-profile:hover,
+.top-bench-profile.active {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary-border);
+}
+
+.top-bench-profile-icon {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--color-primary-border);
+  border-radius: 50%;
+  color: var(--color-primary);
+  background: var(--color-surface);
+}
+
+.top-bench-profile-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top-bench-logout {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  color: var(--color-text-muted);
+  background: var(--color-surface-soft);
+  transition: color var(--duration-fast), background var(--duration-fast), border-color var(--duration-fast);
+}
+
+.top-bench-logout:hover {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger);
+}
+
+.main-content {
+  width: min(1220px, 100%);
+  margin: 0 auto;
+  padding: 40px clamp(22px, 4vw, 58px) 54px;
+  flex: 1;
+}
+
+.app-footer {
+  border-top: 1px solid var(--color-border-soft);
+  background: var(--color-surface-overlay);
+}
+
+.hydration-station {
+  margin: 0;
+}
+
+.hydration-counter {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(245px, .9fr) minmax(210px, 1.1fr);
+  align-items: end;
+  gap: clamp(24px, 5vw, 72px);
+  min-height: 316px;
+  padding: 18px clamp(20px, 5.5vw, 76px) 28px;
+}
+
+.hydration-progress {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  width: min(100%, 390px);
+  margin-bottom: 34px;
+  padding: 20px 22px 19px;
+  border: 1px solid var(--color-border);
+  border-radius: 13px;
+  background: var(--color-surface-overlay);
+  box-shadow: 0 9px 24px var(--color-shadow-overlay);
+  backdrop-filter: blur(12px);
+}
+
+.hydration-station-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-muted);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .13em;
+}
+
+.hydration-station-total {
+  display: block;
+  margin-top: 13px;
+  color: var(--color-primary);
+  font-family: var(--font-body);
+  font-size: clamp(28px, 3.1vw, 39px);
+  font-weight: 850;
+  letter-spacing: -.055em;
+  line-height: 1.1;
+}
+
+.hydration-station-goal {
+  display: block;
+  margin-top: 5px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.hydration-station-track {
+  width: 100%;
+  height: 10px;
+  margin-top: 21px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 999px;
+  background: var(--color-progress-track);
+}
+
+.hydration-station-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-success));
+  transition: width .65s cubic-bezier(.2, .8, .2, 1);
+}
+
+.hydration-station-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 9px;
+  color: var(--color-text-muted);
+  font-size: 9px;
+}
+
+.hydration-station-foot strong {
+  color: var(--color-primary);
+  font-size: 10px;
+}
+
+.hydration-vessel-display {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 270px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 24px;
+}
+
+.hydration-vessel-display .hydration-vessel {
+  transform: scale(1.18);
+  transform-origin: center bottom;
+}
+
+.hydration-vessel-halo {
+  position: absolute;
+  bottom: 66px;
+  width: 228px;
+  height: 228px;
+  border: 1px dashed var(--color-primary-glow);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hydration-vessel-halo.halo-two {
+  width: 178px;
+  height: 178px;
+  border-style: solid;
+  border-color: var(--color-primary-glow-soft);
+}
+
+.hydration-vessel-sparkle {
+  position: absolute;
+  z-index: 2;
+  color: var(--color-primary);
+  pointer-events: none;
+}
+
+.hydration-vessel-sparkle.sparkle-one {
+  top: 27px;
+  right: 23%;
+  font-size: 21px;
+}
+
+.hydration-vessel-sparkle.sparkle-two {
+  top: 92px;
+  left: 19%;
+  font-size: 17px;
+}
+
+.hydration-vessel-display .glass-label {
+  position: relative;
+  z-index: 2;
+  margin-top: 13px;
+}
+
+.container-cabinet-section {
+  width: 100%;
+  margin: 0;
+}
+
+.hourly-chart-section {
+  margin-top: 43px;
+}
+
+@media (max-width: 900px) {
+  .top-bench-inner {
+    gap: 12px;
+  }
+
+  .top-bench-brand-copy span {
+    display: none;
+  }
+
+  .top-bench-tab {
+    gap: 6px;
+    padding: 0 11px;
+    font-size: 10px;
+  }
+
+  .top-bench .top-bench-theme-trigger {
+    width: 40px;
+    min-width: 40px;
+    overflow: hidden;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .top-bench .top-bench-theme-trigger span:not(.auth-theme-trigger-dot) {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .top-bench {
+    padding: 0 17px;
+  }
+
+  .top-bench-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    gap: 7px 12px;
+    min-height: 0;
+    padding: 11px 0 9px;
+  }
+
+  .top-bench-brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .top-bench-brand-symbol {
+    width: 34px;
+    height: 34px;
+  }
+
+  .top-bench-brand-copy strong {
+    font-size: 14px;
+  }
+
+  .top-bench-actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .top-bench-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+  }
+
+  .top-bench-tab {
+    display: flex;
+    min-width: 0;
+    min-height: 42px;
+    flex-direction: column;
+    gap: 2px;
+    padding: 3px 1px;
+    border-radius: 7px;
+    font-size: 7.5px;
+  }
+
+  .top-bench-tab svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .top-bench-profile {
+    min-height: 37px;
+    max-width: 140px;
+    padding: 0 7px;
+  }
+
+  .top-bench-profile-icon {
+    width: 25px;
+    height: 25px;
+  }
+
+  .top-bench-logout,
+  .top-bench .top-bench-theme-trigger {
+    width: 37px;
+    min-width: 37px;
+    height: 37px;
+    min-height: 37px;
+  }
+
+  .main-content {
+    padding: 29px 18px 40px;
+  }
+
+  .hydration-station {
+    margin-top: 9px;
+  }
+
+  .hydration-counter {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    min-height: 0;
+    padding: 0 9px 24px;
+  }
+
+  .hydration-progress {
+    width: min(100%, 520px);
+    margin: 0 auto;
+    padding: 17px 18px;
+  }
+
+  .hydration-station-total {
+    margin-top: 9px;
+    font-size: 29px;
+  }
+
+  .hydration-station-track {
+    margin-top: 15px;
+  }
+
+  .hydration-vessel-display {
+    min-height: 260px;
+    padding-bottom: 14px;
+  }
+
+  .hydration-vessel-display .hydration-vessel {
+    transform: scale(1.08);
+  }
+
+  .container-shelf {
+    padding: 15px 12px 27px;
+  }
+
+  .container-shelf-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    row-gap: 13px;
+  }
+
+  .container-shelf .container-card,
+  .container-shelf .add-container-card {
+    min-height: 151px;
+  }
+
+  .container-shelf .container-actions {
+    opacity: 1;
+  }
+
+  .hourly-chart-section {
+    margin-top: 32px;
+  }
+
+  .app-footer {
+    padding: 12px 18px 18px;
+  }
+}
+
+@media (max-width: 430px) {
+  .top-bench-profile-name {
+    display: none;
+  }
+
+  .top-bench-profile {
+    width: 37px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .top-bench-brand-copy span {
+    display: none;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .page-heading-actions {
+    width: 100%;
+  }
+
+  .page-heading-actions .button {
+    flex: 1;
+    padding: 0 9px;
+    font-size: 9px;
+  }
+
+  .hydration-counter {
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .hydration-station-foot {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .section-side-note {
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top-bench-tab,
+  .top-bench-profile,
+  .top-bench-logout,
+  .hydration-station-fill {
+    transition: none;
+  }
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.settings-card {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 22px;
+  border: 1px solid var(--color-border);
+  border-radius: 13px;
+  background: var(--color-surface-overlay);
+  box-shadow: 0 8px 22px var(--color-shadow-overlay);
+}
+
+.settings-card:first-child {
+  grid-column: 1 / -1;
+}
+
+.settings-card-icon {
+  display: grid;
+  width: 43px;
+  height: 43px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--color-primary-border);
+  border-radius: 11px;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.settings-card-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.settings-card-copy .eyebrow {
+  margin-bottom: 6px;
+}
+
+.settings-card-copy h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 16px;
+  letter-spacing: -.025em;
+}
+
+.settings-card-copy p {
+  max-width: 620px;
+  margin: 7px 0 0;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.settings-current-theme {
+  display: block;
+  margin-top: 12px;
+  color: var(--color-text-muted);
+  font-size: 10px;
+}
+
+.settings-current-theme strong {
+  color: var(--color-primary);
+}
+
+.settings-card > .button,
+.settings-card > .settings-theme-trigger {
+  flex: 0 0 auto;
+  align-self: center;
+}
+
+.settings-card .settings-theme-trigger {
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid var(--color-primary-border);
+  border-radius: 9px;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  font-size: 10px;
+  box-shadow: none;
+}
+
+.settings-card .settings-theme-trigger:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-softer);
+}
+
+@media (max-width: 760px) {
+  .settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .settings-card:first-child {
+    grid-column: auto;
+  }
+
+  .settings-card {
+    padding: 17px;
+    gap: 12px;
+  }
+
+  .settings-card-icon {
+    width: 37px;
+    height: 37px;
+  }
+}
+
+@media (max-width: 520px) {
+  .settings-card {
+    flex-wrap: wrap;
+  }
+
+  .settings-card-copy {
+    flex-basis: calc(100% - 54px);
+  }
+
+  .settings-card > .button,
+  .settings-card > .settings-theme-trigger {
+    margin-left: 49px;
+    align-self: flex-start;
+  }
+}
+
+/* A page containing the cabinet uses the full available width. */
+.main-content:has(.container-cabinet) {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding: 0;
+}
+
+
+
+/* Inventory: management lives here; the home shelf only uses the cards. */
+.inventory-page {
+  width: 100%;
+  margin: 0;
+}
+
+.inventory-cabinet {
+  min-height: calc(100vh - 128px);
+}
+
+.inventory-cabinet .container-cabinet-content {
+  display: flex;
+  min-height: inherit;
+  flex-direction: column;
+  padding: 19px 0 25px;
+}
+
+.inventory-cabinet-heading {
+  width: min(100%, 1320px);
+  margin: 0 auto 20px;
+  padding-inline: clamp(28px, 5vw, 66px);
+}
+
+.inventory-cabinet .container-shelf-list {
+  flex: 1;
+}
+
+.inventory-cabinet .container-shelf:last-child {
+  flex: 1;
+}
+
+
+.home-container-deck {
+  margin-top: 8px;
+}
+
+.home-container-heading {
+  margin-bottom: 15px;
+}
+
+.home-container-heading .section-side-note {
+  display: inline-block;
+  margin-top: 5px;
+}
+
+.home-container-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 22px);
+  align-items: stretch;
+}
+
+.home-container-empty {
+  display: flex;
+  min-height: 104px;
+  align-items: center;
+  gap: 15px;
+  padding: 18px 20px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 12px;
+  background: var(--color-surface-overlay);
+}
+
+.home-container-empty-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--color-primary-border);
+  border-radius: 11px;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.home-container-empty > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.home-container-empty strong {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.home-container-empty p {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: 10px;
+}
+
+.home-activity-section {
+  margin-top: 34px;
+}
+
+.container-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.container-modal-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.button-danger {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger);
+}
+
+.button-danger:hover {
+  background: var(--color-danger-soft);
+  box-shadow: 0 4px 12px var(--color-shadow-overlay);
+}
+
+@media (max-width: 900px) {
+  .home-container-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .inventory-cabinet {
+    min-height: calc(100vh - 154px);
+  }
+
+  .inventory-cabinet .container-cabinet-content {
+    padding: 15px 0 20px;
+  }
+
+  .inventory-cabinet-heading {
+    padding-inline: 19px;
+  }
+
+  .inventory-grid,
+  .home-container-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .home-container-empty {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    padding: 15px;
+  }
+
+  .home-container-empty > div {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .home-container-empty > .button {
+    margin-left: 59px;
+  }
+}
+
+@media (max-width: 420px) {
+  .container-modal-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .container-modal-actions > .button,
+  .container-modal-buttons,
+  .container-modal-buttons .button {
+    width: 100%;
+  }
+
+  .container-modal-buttons {
+    margin-left: 0;
+  }
+}
+
+
+/* Daily activity and long-term history are grouped in the profile. */
+.profile-activity-section,
+.profile-history-section {
+  margin-top: 42px;
+}
+
+.profile-activity-section > .page-heading,
+.profile-history-section > .page-heading {
+  margin-bottom: 18px;
+}
+
+.profile-history-section .history-page > .page-heading {
+  display: none;
+}
+
+.profile-history-section .history-page {
+  margin-top: 0;
+}
+
+
+/* Home battle layout: fixed viewport, hydration stage above a centered card hand. */
+.app-main:has(.main-content-home) {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app-main:has(.main-content-home) .top-bench {
+  flex: 0 0 auto;
+}
+
+.app-main:has(.main-content-home) .app-footer {
+  display: none;
+}
+
+.main-content-home {
+  display: flex;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 18px clamp(20px, 4vw, 58px) 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.home-screen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(8px, 1.5vh, 16px);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.home-screen-heading {
+  align-items: center;
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.home-screen .hydration-station {
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.home-screen .hydration-counter {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(250px, 1.08fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 78px);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 8px clamp(18px, 5vw, 72px) 10px;
+}
+
+.home-screen .hydration-progress {
+  width: min(100%, 430px);
+  margin: 0 auto;
+  padding: clamp(16px, 2.2vw, 25px);
+}
+
+.home-screen .hydration-station-total {
+  font-size: clamp(30px, 3.5vw, 46px);
+}
+
+.home-screen .hydration-vessel-display {
+  height: 100%;
+  min-height: 0;
+  justify-content: center;
+  padding: 0;
+}
+
+.home-screen .hydration-vessel-display .hydration-vessel {
+  transform: scale(1.48);
+  transform-origin: center center;
+}
+
+.home-screen .hydration-vessel-halo {
+  bottom: auto;
+  width: 290px;
+  height: 290px;
+}
+
+.home-screen .hydration-vessel-halo.halo-two {
+  width: 230px;
+  height: 230px;
+}
+
+.home-screen .hydration-vessel-sparkle.sparkle-one {
+  top: 15%;
+}
+
+.home-screen .hydration-vessel-sparkle.sparkle-two {
+  top: 36%;
+}
+
+.home-screen .hydration-vessel-display .glass-label {
+  margin-top: 10px;
+}
+
+.home-container-deck {
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.home-container-grid {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(320px, 46vh, 440px);
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.home-container-hand {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  /* Move the cards down inside this clipped deck window, not the page. */
+  transform: translateY(12%);
+}
+
+.home-container-hand .container-card-slot {
+  position: absolute;
+  min-width: 0;
+  margin: 0;
+  transform: translate(-50%, -50%) translateY(var(--deck-offset-y, 0px)) rotate(var(--deck-angle, 0deg));
+  transform-origin: center 85%;
+  transition: transform .24s cubic-bezier(.2, .75, .25, 1), filter .24s ease;
+}
+
+.home-container-hand .container-card-slot:hover,
+.home-container-hand .container-card-slot:focus-within {
+  z-index: 100 !important;
+  transform: translate(-50%, calc(-50% - 14px)) rotate(0deg);
+  filter: brightness(1.06);
+}
+
+.home-container-hand .container-tarot-card {
+  width: 100%;
+  min-width: 0;
+}
+
+.home-container-empty {
+  width: min(100%, 680px);
+  margin: 0 auto 12px;
+}
+
+@media (max-width: 760px) {
+  .main-content-home {
+    padding: 12px 12px 0;
+  }
+
+  .home-screen {
+    gap: 4px;
+  }
+
+  .home-screen-heading {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+  }
+
+  .home-screen-heading h1 {
+    font-size: clamp(17px, 5vw, 22px);
+  }
+
+  .home-screen-heading .page-heading-actions {
+    width: auto;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+
+  .home-screen-heading .page-heading-actions .button {
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 8px;
+  }
+
+  .home-screen .hydration-counter {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0;
+    padding: 4px 6px 0;
+  }
+
+  .home-screen .hydration-progress {
+    width: min(100%, 500px);
+    padding: 11px 15px;
+  }
+
+  .home-screen .hydration-station-kicker {
+    font-size: 8px;
+  }
+
+  .home-screen .hydration-station-total {
+    margin-top: 5px;
+    font-size: 27px;
+  }
+
+  .home-screen .hydration-station-goal {
+    margin-top: 2px;
+    font-size: 9px;
+  }
+
+  .home-screen .hydration-station-track {
+    height: 8px;
+    margin-top: 10px;
+  }
+
+  .home-screen .hydration-station-foot {
+    margin-top: 5px;
+    font-size: 8px;
+  }
+
+  .home-screen .hydration-station-foot strong {
+    font-size: 9px;
+  }
+
+  .home-screen .hydration-vessel-display {
+    min-height: 0;
+  }
+
+  .home-screen .hydration-vessel-display .hydration-vessel {
+    transform: scale(1.12);
+  }
+
+  .home-screen .hydration-vessel-halo {
+    width: 210px;
+    height: 210px;
+  }
+
+  .home-screen .hydration-vessel-halo.halo-two {
+    width: 168px;
+    height: 168px;
+  }
+
+  .home-screen .hydration-vessel-display .glass-label {
+    margin-top: 0;
+    font-size: 9px;
+  }
+
+  .home-container-deck {
+    padding-bottom: 4px;
+  }
+
+  .home-container-grid {
+    height: clamp(230px, 36vh, 310px);
+  }
+
+  .home-container-hand .container-tarot-card {
+    gap: 8px;
+    padding: 22px 9px 19px;
+  }
+
+  .home-container-hand .container-tarot-artwork {
+    width: 68px;
+    height: 68px;
+  }
+
+  .home-container-hand .container-tarot-capacity {
+    font-size: 11px;
+  }
+}
+
+@media (max-height: 720px) and (min-width: 761px) {
+  .main-content-home {
+    padding-top: 10px;
+  }
+
+  .home-screen {
+    gap: 4px;
+  }
+
+  .home-screen .hydration-vessel-display .hydration-vessel {
+    transform: scale(1.12);
+  }
+
+  .home-screen .hydration-progress {
+    padding: 14px 18px;
+  }
+
+  .home-container-grid {
+    height: 270px;
+  }
+}
+
+@media (max-height: 720px) and (max-width: 760px) {
+  .main-content-home {
+    padding-top: 6px;
+  }
+
+  .home-screen .hydration-station-total {
+    font-size: 23px;
+  }
+
+  .home-screen .hydration-vessel-display .hydration-vessel {
+    transform: scale(.88);
+  }
+
+  .home-container-grid {
+    height: 215px;
+  }
+
+  .home-container-hand .container-tarot-card {
+    gap: 5px;
+    padding: 18px 7px 15px;
+  }
+
+  .home-container-hand .container-tarot-artwork {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-container-hand .container-card-slot {
+    transition: none;
+  }
+}

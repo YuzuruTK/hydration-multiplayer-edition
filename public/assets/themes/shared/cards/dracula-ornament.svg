@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 240">
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="1.2" d="M90 18C66 38 66 58 90 76C114 58 114 38 90 18ZM90 76C54 88 44 116 62 138C78 130 87 115 90 96C93 115 102 130 118 138C136 116 126 88 90 76ZM90 96V174M90 174C66 158 46 164 40 188C62 198 80 190 90 174ZM90 174C114 158 134 164 140 188C118 198 100 190 90 174Z"/>
+    <path stroke-width=".8" d="M20 30C36 42 42 58 38 76M160 30C144 42 138 58 142 76M20 210C36 198 42 182 38 164M160 210C144 198 138 182 142 164"/>
+    <circle cx="90" cy="18" r="3" stroke-width="1"/>
+    <circle cx="90" cy="222" r="3" stroke-width="1"/>
+  </g>
+</svg>

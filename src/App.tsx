@@ -1,25 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
-import {
-  CalendarDays,
-  Check,
-  LogOut,
-  UserRound,
-} from 'lucide-react';
+import { Check, Trash2 } from 'lucide-react';
 import { clearDemoState, createInitialState, loadState, saveState } from './lib/storage';
 import { clearSessionToken, login, logout as apiLogout, registerAccount, restoreSession, loadAccountData, createContainer as apiCreateContainer, updateContainer as apiUpdateContainer, deleteContainer as apiDeleteContainer, createWaterLog, updateWaterLog, deleteWaterLog, updateProfile, requestPasswordReset, resetPassword } from './lib/api';
 import type { RankingEntry, RankingPeriod } from './lib/api';
 import type { ContainerKind, PersistedState, User, WaterContainer, WaterLog } from './types';
 import { useTheme } from './theme/ThemeProvider';
-import ThemePicker from './components/ThemePicker';
+import TopBench from './components/navigation/TopBench';
 import Modal from './components/Modal';
 import GoalInput from './components/GoalInput';
 import ChangelogEntries from './components/ChangelogEntries';
 import HomePage from './pages/HomePage';
+import InventoryPage from './pages/InventoryPage';
 import RankingPage from './pages/RankingPage';
 import { buildDemoRanking } from './pages/ranking/demoRanking';
-import HistoryPage from './pages/HistoryPage';
 import ProfilePage from './pages/ProfilePage';
+import SettingsPage from './pages/SettingsPage';
 import AuthPage from './pages/AuthPage';
 import type { AuthPageProps, HomePageProps, HistoryPageProps, ProfilePageProps, RankingPageProps } from './pages/types';
 import { getSystemMessage, SYSTEM_MESSAGE_ROTATION } from './lib/systemMessages';
@@ -30,14 +26,8 @@ import { getDateKey, formatHistoryDate } from './lib/history';
 import { getErrorMessage } from './lib/errors';
 
 
-type MainScreen = 'home' | 'ranking' | 'history' | 'profile';
+type MainScreen = 'home' | 'inventory' | 'ranking' | 'settings' | 'profile';
 type ModalType = 'container' | 'goal' | 'log' | 'changelog' | null;
-
-const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-});
 
 const shortDateFormatter = new Intl.DateTimeFormat('pt-BR', {
   day: '2-digit',
@@ -69,20 +59,6 @@ function formatTime(date: Date): string {
 
 function formatMl(amount: number): string {
   return numberFormatter.format(Math.round(amount)) + ' ml';
-}
-
-function BrandMark() {
-  const { config } = useTheme();
-  const BrandIcon = config.icons.brand;
-
-  return (
-    <div className="brand-lockup">
-      <div className="brand-mark">
-        <BrandIcon size={22} fill={config.fillBrandIcon ? 'currentColor' : 'none'} strokeWidth={config.iconStrokeWidth} />
-      </div>
-      <div><strong>hydration</strong><span>um gole de cada vez</span></div>
-    </div>
-  );
 }
 
 function App() {
@@ -187,7 +163,7 @@ function App() {
   });
   const { entries: rankingEntries, currentUser: currentUserRanking, loading: rankingLoading, error: rankingError, lastRefresh } = rankingData;
   const historyDataState = useHistoryData({
-    userId: state.user?.id, isDemoMode, enabled: screen === 'history',
+    userId: state.user?.id, isDemoMode, enabled: screen === 'profile',
     logs: state.logs, goalMl: state.goalMl, dayCount: historyDayCount, refreshVersion: historyRefreshVersion,
   });
   const { data: historyData, loading: historyLoading, error: historyError, lastRefresh: historyLastRefresh } = historyDataState;
@@ -461,6 +437,8 @@ function App() {
         ...current,
         containers: current.containers.filter((container) => container.id !== containerId),
       }));
+      setEditingContainer(null);
+      setModal(null);
     } catch (error) {
       setAppError(getErrorMessage(error));
     }
@@ -526,8 +504,8 @@ function App() {
 
   const homePageProps: HomePageProps = {
     getGreeting, greetingName, openGoalModal, openChangelog, formatMl, totalToday, goal, progress, remaining,
-    themeConfig, ActivityIcon, todayLogs, state, addWater, openEditContainer, removeContainer, openNewContainer,
-    HomeIcon, openEditLog, deleteLog,
+    themeConfig, state, addWater,
+    onOpenInventory: () => setScreen('inventory'),
   };
   const rankingPageProps: RankingPageProps = {
     refreshRanking, isDemoMode, refreshing, rankingLoading, rankingPeriod, setRankingPeriod, today,
@@ -547,6 +525,7 @@ function App() {
     profileGoal: profileForm.profileGoal, setProfileGoal: profileForm.setProfileGoal,
     profileSaved: profileForm.profileSaved, resetProfile: profileForm.reset,
     profileSaving: profileForm.profileSaving, calculateProfileGoal: profileForm.calculateProfileGoal,
+    todayLogs, ActivityIcon, HomeIcon, formatMl, themeConfig, openEditLog, deleteLog, historyPageProps,
   };
 
   if (isInitializing) {
@@ -568,47 +547,33 @@ function App() {
 
   return (
     <div className="app-shell" data-icon-treatment={themeConfig.visual.iconTreatment} data-surface-treatment={themeConfig.visual.surfaceTreatment}>
-      <aside className="sidebar">
-        <BrandMark />
-        <div className="sidebar-label">MENU</div>
-        <nav className="side-nav" aria-label="Navegação principal">
-          <button type="button" className={screen === 'home' ? 'nav-item active' : 'nav-item'} onClick={() => setScreen('home')}>
-            <HomeIcon size={19} strokeWidth={themeConfig.iconStrokeWidth} /> <span>Minha hidratação</span>
-          </button>
-          <button type="button" className={screen === 'ranking' ? 'nav-item active' : 'nav-item'} onClick={() => setScreen('ranking')}>
-            <RankingIcon size={19} strokeWidth={themeConfig.iconStrokeWidth} /> <span>Ranking</span><span className="nav-pill">Ao vivo</span>
-          </button>
-          <button type="button" className={screen === 'history' ? 'nav-item active' : 'nav-item'} onClick={() => setScreen('history')}>
-            <CalendarDays size={19} strokeWidth={themeConfig.iconStrokeWidth} /> <span>Histórico</span>
-          </button>
-          <button type="button" className={screen === 'profile' ? 'nav-item active' : 'nav-item'} onClick={openProfile}>
-            <UserRound size={19} strokeWidth={themeConfig.iconStrokeWidth} /> <span>Perfil</span>
-          </button>
-        </nav>
-
-      </aside>
-
+      <div className="app-watermark" aria-hidden="true" />
       <div className="app-main">
-        <header className="topbar">
-          <div className="topbar-date"><CalendarDays size={17} /><span>{dateFormatter.format(today)}</span></div>
-          <div className="topbar-user">
-            <div className="avatar">{getInitials(state.user.name)}</div>
-            <div className="topbar-user-copy"><strong>{state.user.name}</strong></div>
-            <ThemePicker triggerClassName="theme-control" />
-            <button type="button" className="icon-button topbar-logout" aria-label="Sair" onClick={logout}><LogOut size={17} /></button>
-          </div>
-        </header>
+        <TopBench
+          screen={screen}
+          onNavigate={setScreen}
+          userName={state.user.name}
+          onProfile={openProfile}
+          onLogout={logout}
+        />
 
-        <main className="main-content">
+        <main className={screen === 'home' ? 'main-content main-content-home' : 'main-content'}>
           {appError && <p className="form-error" role="alert">{appError}</p>}
           {screen === 'home' && <HomePage {...homePageProps} />}
+          {screen === 'inventory' && (
+            <InventoryPage
+              containers={state.containers}
+              formatMl={formatMl}
+              onCreate={openNewContainer}
+              onEdit={openEditContainer}
+            />
+          )}
           {screen === 'ranking' && <RankingPage {...rankingPageProps} />}
-          {screen === 'history' && <HistoryPage {...historyPageProps} />}
           {screen === 'profile' && <ProfilePage {...profilePageProps} />}
+          {screen === 'settings' && <SettingsPage openGoalModal={openGoalModal} openChangelog={openChangelog} />}
         </main>
         <footer className="app-footer"><span>Feito com cuidado <span className="footer-heart">♥</span></span><span>HYDRATION · PROTÓTIPO</span></footer>
       </div>
-
       {modal && (
         <Modal
           eyebrow={modal === 'changelog' ? 'ACOMPANHE O PROJETO' : modal === 'goal' ? 'SEU RITMO, SUAS REGRAS' : modal === 'log' ? 'AJUSTE SEU REGISTRO' : 'PERSONALIZE SEU DIA'}
@@ -650,7 +615,21 @@ function App() {
                   </div>
                 </div>
                 <p className="field-hint">Alterar ou excluir um recipiente não modifica os registros anteriores.</p>
-                <div className="modal-actions"><button type="button" className="button button-outline" onClick={() => setModal(null)}>Cancelar</button><button type="submit" className="button button-primary"><Check size={16} /> Salvar recipiente</button></div>
+                <div className="modal-actions container-modal-actions">
+                  {editingContainer && (
+                    <button
+                      type="button"
+                      className="button button-danger"
+                      onClick={() => void removeContainer(editingContainer.id)}
+                    >
+                      <Trash2 size={15} /> Excluir recipiente
+                    </button>
+                  )}
+                  <div className="container-modal-buttons">
+                    <button type="button" className="button button-outline" onClick={() => setModal(null)}>Cancelar</button>
+                    <button type="submit" className="button button-primary"><Check size={16} /> Salvar recipiente</button>
+                  </div>
+                </div>
               </form>
             )}
         </Modal>
