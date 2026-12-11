@@ -48,7 +48,7 @@ export default function ContainerGrid({
   const horizontalCardWidth = availableWidth / (1.24 + Math.max(containers.length - 1, 0) * 0.58);
   const verticalCardWidth = availableHeight / 1.58;
   const cardWidth = bounds.width > 0 && bounds.height > 0
-    ? Math.max(0, Math.min(170, horizontalCardWidth, verticalCardWidth))
+    ? Math.max(0, Math.min(220, horizontalCardWidth, verticalCardWidth))
     : 0;
 
   return (
