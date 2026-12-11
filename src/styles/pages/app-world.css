@@ -1061,14 +1061,14 @@
   width: 100%;
   min-height: 0;
   margin: 0;
-  padding: 0 0 8px;
+  padding: 0;
 }
 
 .home-container-grid {
   position: relative;
   display: block;
   width: 100%;
-  height: clamp(260px, 38vh, 360px);
+  height: clamp(320px, 46vh, 440px);
   min-height: 0;
   overflow: visible;
   padding: 0;
@@ -1079,6 +1079,11 @@
   width: 100%;
   height: 100%;
   overflow: visible;
+}
+
+/* The lower edge intentionally lets 7% of the cards sit below the viewport. */
+.home-container-hand {
+  transform: translateY(7%);
 }
 
 .home-container-hand .container-card-slot {
@@ -1207,7 +1212,7 @@
   }
 
   .home-container-grid {
-    height: clamp(190px, 30vh, 250px);
+    height: clamp(230px, 36vh, 310px);
   }
 
   .home-container-hand .container-tarot-card {
@@ -1243,7 +1248,7 @@
   }
 
   .home-container-grid {
-    height: 230px;
+    height: 270px;
   }
 }
 
@@ -1261,7 +1266,7 @@
   }
 
   .home-container-grid {
-    height: 180px;
+    height: 215px;
   }
 
   .home-container-hand .container-tarot-card {
